@@ -1,6 +1,6 @@
 (()=> {
 "use strict";
-// Original meditation tracks and locally synthesized Baroque arrangements. No remote audio or recordings.
+// Original meditation tracks and locally synthesized Baroque arrangements. YouTube streams are loaded separately on demand.
 const $=id=>document.getElementById(id),button=$("music-toggle"),label=$("music-label"),list=$("music-list"),panel=$("music-panel"),tracksEl=$("music-tracks"),now=$("music-now"),volumeEl=$("music-volume"),volumeText=$("music-volume-text");
 if(!button||!list||!panel)return;
 const Audio=window.AudioContext||window.webkitAudioContext,Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
@@ -24,69 +24,155 @@ try{const p=JSON.parse(localStorage.getItem(STORAGE)||"{}");if(tracks.some(t=>t.
 function save(){try{localStorage.setItem(STORAGE,JSON.stringify({track:selected,volume}))}catch{}}
 const getTrack=()=>tracks.find(t=>t.id===selected)||tracks[0];
 const cache=new Map(),pending=new Map();
-// Authorised Spotify players. No recordings or copyrighted game/anime audio are copied.
-const officialAlbums={
-  alpha:{name:"Minecraft – Volume Alpha",id:"3Gt7rOjcZQoHCfnKl5AkK7",type:"album"},
-  beta:{name:"Minecraft – Volume Beta",id:"7CYDRyFCKtAYJBSpfovLyX",type:"album"},
-  deja:{name:"Deja Vu",desc:"Dave Rodgers · Extended Mix",id:"3DiRCruTo0uaJdYPp9LyCo",type:"track",icon:"⚡"},
-  running:{name:"Running in the 90's",desc:"Max Coveri · bản phát hành Initial D",id:"6DlPa2rrVK3BygXJ48WYo3",type:"track",icon:"🏁"},
-  gas:{name:"Gas Gas Gas",desc:"Manuel · Extended Mix",id:"5A32buYzWvtkJizBkX8OCQ",type:"track",icon:"🔥"},
-  rodgers:{name:"Dave Rodgers Selection",desc:"SUPER EUROBEAT presents INITIAL D · album",id:"5IWYS5uU24ol0NotfK8XqV",type:"album",icon:"💿"},
-  hits3:{name:"Initial D – World Hits 3",desc:"SUPER EUROBEAT · Deja Vu, Burning Desire…",id:"0GYleAGNGEkHkOpqVH9lk7",type:"album",icon:"💿"},
-  hits5:{name:"Initial D – World Hits 5",desc:"SUPER EUROBEAT · Gas Gas Gas, Forever Young…",id:"3l4gaNOfeUbV2Nnd9jBPIz",type:"album",icon:"💿"},
-  fourth:{name:"Initial D – Fourth Stage",desc:"SUPER EUROBEAT · Takumi, Go Beat Crazy…",id:"1qGlfJw44t0tUP1SdPsvh1",type:"album",icon:"💿"},
-  sinclaire:{name:"Initial D Style",desc:"SinclaireStyle · Night of Fire, Heartbeat…",id:"0Bl3xipmYBtPyIDgZEJeiN",type:"playlist",icon:"🎧"}
-};
-const initialDKeys=["deja","running","gas","rodgers","hits3","hits5","fourth","sinclaire"];
-const officialBox=$("official-player"),officialFrame=$("official-frame"),officialAlpha=$("official-alpha"),officialBeta=$("official-beta"),officialTitle=$("official-title"),officialStop=$("official-stop"),officialLink=$("official-link");
+// Selection of YouTube uploads from artists and labels; no remote playback on page load.
+const catalog={"alpha":{"Sweden":"5w3rRFWzjcM","Minecraft":"2S54N2mFV_A","Wet Hands":"lq1vZxM-Iic","Mice on Venus":"eMGRt0A9Yns","Subwoofer Lullaby":"lXoVugTertI","Haggstrom":"X9oPIMxTY5w","Moog City":"oqU153M-o1k","Chris":"CF_RobqAGWk","Key":"-CKR-McWeYk","Door":"oF5MfzRJ8dg","Death":"aFm67UOJ1V8","Living Mice":"SF0SohPjmiU","Oxygène":"t1o1P0tHKTc","Équinoxe":"VkynjYWG9ac","Dry Hands":"2j8im-7KS9Y","Thirteen":"c48_L4K1wPU","Excuse":"qmFedaouEK4","Cat":"GaGfUbgLyCE","Dog":"srYRe34pg_s","Danny":"Hm7QRNlcD9Y","Beginning":"ZVwZ8-D8rII","Droopy Likes Ricochet":"f8NsSxp5vtk","Droopy Likes Your Face":"fBvwipWtHoU"},"beta":{"Aria Math":"maWHojZTnTg","Taswell":"kXPNWJtC7gs","Floating Trees":"1JsoFfSiDz4","Moog City 2":"ML0ljUFlv8k","Dreiton":"VRYs-QfdToc","Alpha":"q6o7qpPHd7g","Ki":"92nm3GdTc8E","Dead Voxel":"j1s5w6E6cT0","Blind Spots":"vFFqBW1njo0","Flake":"7FiPwdmyFps","Concrete Halls":"CU3ZqbigBoY","Biome Fest":"_SeUeOvc98U","Mutation":"U2D8YssH7EU","Haunt Muskie":"YYfBJBj3emg","Warmth":"GNsXUj7My5E","Kyoto":"skvmfuYLZqU","Ballad of the Cats":"a_ivGUneSVo","The End":"HMFlksIzpkE","Chirp":"haqAwYh5WGw","Wait":"LB_zpWQ45us","Mellohi":"12KU49sLA1U","Stal":"R6AjFn99hGY","Strad":"x6N52XRku8A","Eleven":"IVlOByjuE0c","Ward":"ARFf0mnEsV4","Blocks":"0dd5KI2LkKE","Far":"J3CD2423Aww","Intro":"J1wZma12aXY"},"initiald":{"Deja Vu":["kZTfTBZIu9A","Dave Rodgers"],"Running in the 90's":["8WEe-MmC4ag","Max Coveri"],"Gas Gas Gas":["fTFxE32onKs","Manuel"],"Night of Fire":["YdHO0R4FeyQ","Niko"],"Heartbeat":["zYtOIAblUHs","Nathalie"],"The Top":["He2auyenXA0","Ken Blast"],"Forever Young":["ERpKRoI0xk0","Symbol"],"Space Boy":["TCoZoL2RFOU","Dave Rodgers"],"Killing My Love":["PCQVVN2jCxg","Leslie Parrish"],"Takumi":["x65LYqJ0Xlk","Neo"],"No One Sleep in Tokyo":["IZ8k6iJQXXU","Edo Boys"],"Burning Desire":["k11DZAB61dI","Mega NRG Man"]}};
+const collections={alpha:"Minecraft · Alpha",beta:"Minecraft · Beta",initiald:"Initial D"};
+const officialBox=$("official-player"),officialTitle=$("official-title");
+const picker=$("yt-pick"),input=$("yt-url"),error=$("yt-error"),customForm=$("yt-custom");
 let officialAlbum=null;
+function parseYouTube(value){
+ try{
+  let text=value.trim();if(!/^https?:\/\//i.test(text))text="https://"+text;
+  const u=new URL(text),host=u.hostname.toLowerCase(),parts=u.pathname.split("/").filter(Boolean);
+  if(!["youtube.com","www.youtube.com","m.youtube.com","music.youtube.com","youtu.be","youtube-nocookie.com","www.youtube-nocookie.com"].includes(host)||u.username||u.password||u.port)return null;
+  let id=host==="youtu.be"?parts[0]:["shorts","live","embed"].includes(parts[0])?parts[1]:parts[0]==="watch"?u.searchParams.get("v"):null;
+  const listId=u.searchParams.get("list");
+  if(id&&!/^[a-zA-Z0-9_-]{11}$/.test(id))return null;
+  if(listId&&!/^[a-zA-Z0-9_-]{10,128}$/.test(listId))return null;
+  if(!id&&!listId)return null;
+  return {id,listId}
+ }catch{return null}
+}
+// Use YouTube's official IFrame API. The standard player works even if the optional JS API is blocked.
+const previous=$("yt-prev"),next=$("yt-next"),switcher=$("yt-play"),errorText=$("yt-status");
+let api=null,isReady=false,loadingApi=false,frame=null,epoch=0;
+function controls(on){
+ isReady=on;
+ const inQueue=!!(officialAlbum?.group||officialAlbum?.listId);
+ previous.disabled=next.disabled=!on||!inQueue;
+ switcher.disabled=!on;
+ if(!on)switcher.textContent="Phát";
+}
+function idlePlayer(){
+ epoch++;controls(false);
+ const old=api;api=null;
+ try{old?.destroy?.()}catch{}
+ if(frame){frame.remove();frame=null}
+}
+function updateName(){
+ const item=officialAlbum;
+ if(!isReady||!item)return;
+ const queue=api.getPlaylist?.(),n=api.getPlaylistIndex?.();
+ if(item.group&&Array.isArray(queue)&&Number.isInteger(n)&&n>=0){
+   const entries=Object.entries(catalog[item.group]);
+   const i=entries.findIndex(([,v])=>(typeof v==="string"?v:v[0])===queue[n]);
+   if(i>=0){
+     item.index=i;item.name=collections[item.group]+" · "+entries[i][0];
+     if($("yt-collection").value===item.group)picker.value=String(i);
+     officialTitle.textContent=item.name;ui();
+   }
+ }
+}
+function bindPlayer(){
+ if(!officialAlbum||!frame||api||!window.YT?.Player)return;
+ const stamp=epoch;
+ const events={
+  onReady(e){if(stamp!==epoch)return;api=e.target;controls(true);api.setVolume?.(volume);errorText.hidden=true;updateName();ui()},
+  onStateChange(e){if(stamp!==epoch)return;switcher.textContent=e.data===1?"Tạm dừng":"Phát";if(e.data===1){errorText.hidden=true;updateName()}},
+  onError(e){if(stamp!==epoch)return;errorText.hidden=false;errorText.textContent=[101,150].includes(e.data)?"Video không cho phát nhúng. Chọn bài khác nhé.":"Không phát được video này. Kiểm tra kết nối hoặc chọn bài khác."},
+  onAutoplayBlocked(){if(stamp!==epoch)return;errorText.hidden=false;errorText.textContent="Nhấn nút phát trong khung video để bắt đầu."}
+ };
+ try{api=new window.YT.Player(frame,{events})}catch{controls(false)}
+}
+function loadPlayerApi(){
+ if(window.YT?.Player){bindPlayer();return}
+ if(loadingApi)return;
+ loadingApi=true;const script=document.createElement("script");
+ script.src="https://www.youtube.com/iframe_api";script.async=true;
+ window.onYouTubeIframeAPIReady=()=>{loadingApi=false;bindPlayer()};
+ script.onerror=()=>{loadingApi=false;script.remove();if(officialAlbum){errorText.hidden=false;errorText.textContent="Dùng các nút trong khung video để điều khiển."}};
+ document.head.appendChild(script);
+}
 function closeOfficial(render=true){
-  if(!officialAlbum)return;
-  officialAlbum=null;officialFrame.removeAttribute("src");officialBox.hidden=true;
-  officialAlpha.setAttribute("aria-pressed","false");officialBeta.setAttribute("aria-pressed","false");if(render)ui();
+ if(!officialAlbum)return;
+ officialAlbum=null;idlePlayer();officialBox.hidden=true;
+ document.body.classList.remove("yt-active");if(render)ui()
 }
-function openOfficial(key){
-  if(!officialAlbums[key])return;
-  if(key===officialAlbum){closeOfficial();return}
-  stop();closeOfficial(false);officialAlbum=key;
-  const album=officialAlbums[key];officialTitle.textContent=album.name;
-  officialAlpha.setAttribute("aria-pressed",String(key==="alpha"));officialBeta.setAttribute("aria-pressed",String(key==="beta"));
-  officialBox.hidden=false;officialFrame.height=album.type==="track"?"152":"352";
-  officialFrame.title=album.name+" – Spotify";
-  officialFrame.src="https://open.spotify.com/embed/"+album.type+"/"+album.id;
-  officialLink.href="https://open.spotify.com/"+album.type+"/"+album.id;ui();
-  officialBox.scrollIntoView?.({block:"nearest",behavior:"smooth"});
+function playVideo(item){
+ stop();closeOfficial(false);officialAlbum=item;
+ const {id,listId,queue=[],name}=item;
+ const params=new URLSearchParams({playsinline:"1",rel:"0",controls:"1",enablejsapi:"1",origin:location.origin});
+ if(listId){params.set("listType","playlist");params.set("list",listId)}
+ else if(queue.length)params.set("playlist",queue.join(","));
+ officialTitle.textContent=name;
+ officialBox.hidden=false;document.body.classList.add("yt-active");controls(false);
+ frame=document.createElement("iframe");frame.id="official-frame";frame.title=name+" – YouTube";
+ frame.width="100%";frame.height="204";frame.allow="autoplay; encrypted-media; fullscreen; picture-in-picture";frame.allowFullscreen=true;
+ frame.referrerPolicy="strict-origin-when-cross-origin";frame.src="https://www.youtube-nocookie.com/embed/"+(id||"videoseries")+"?"+params;
+ $("yt-stage").replaceChildren(frame);errorText.hidden=true;openPanel(false);ui();loadPlayerApi()
 }
-const filters=$("music-filters"),groupNames={meditation:"Nhạc thiền",baroque:"Baroque",ambient:"Ambient · piano thư giãn",initiald:"⚡ Initial D · nhạc gốc trên Spotify"};let musicFilter="all";
+switcher.addEventListener("click",()=>{if(isReady){if(api.getPlayerState()===1)api.pauseVideo();else api.playVideo()}});
+function step(direction){
+ if(!isReady||!officialAlbum)return;
+ const queue=api.getPlaylist?.();
+ if(queue?.length>1){
+  const i=Math.max(0,api.getPlaylistIndex());api.playVideoAt((i+direction+queue.length)%queue.length)
+ }else if(officialAlbum.group){
+  const group=officialAlbum.group,n=Object.keys(catalog[group]).length;
+  openOfficial(group,(officialAlbum.index+direction+n)%n);
+ }else if(direction>0)api.nextVideo();else api.previousVideo();
+}
+previous.addEventListener("click",()=>step(-1));next.addEventListener("click",()=>step(1));
+function openOfficial(group,index=0){
+ const items=Object.entries(catalog[group]||{});if(!items[index])return;
+ const ids=items.map(([,v])=>typeof v==="string"?v:v[0]);
+ const queue=ids.slice(index+1).concat(ids.slice(0,index));
+ playVideo({group,index,id:ids[index],queue,name:collections[group]+" · "+items[index][0]});
+}
+function fillPicker(group){
+ picker.replaceChildren();
+ Object.keys(catalog[group]).forEach((name,i)=>{const opt=document.createElement("option");opt.value=String(i);opt.textContent=name;picker.appendChild(opt)});
+}
+function showCollection(group){$("yt-collection").value=group;fillPicker(group)}
+$("yt-collection").addEventListener("change",e=>fillPicker(e.target.value));
+$("yt-go").addEventListener("click",()=>openOfficial($("yt-collection").value,Number(picker.value)));
+$("official-stop").addEventListener("click",()=>closeOfficial());
+customForm.addEventListener("submit",e=>{
+ e.preventDefault();const parsed=parseYouTube(input.value);
+ error.hidden=!!parsed;if(!parsed){input.focus();return}
+ playVideo({...parsed,name:parsed.listId?"Playlist YouTube":"Video YouTube"})
+});
+input.addEventListener("input",()=>{error.hidden=true});
+showCollection("alpha");
+const filters=$("music-filters"),groupNames={meditation:"Nhạc thiền",baroque:"Baroque",ambient:"Ambient · piano thư giãn",initiald:"⚡ Initial D · nhạc gốc trên YouTube"};let musicFilter="all";
 function renderTracks(){
   let last="";
   const locals=tracks.filter(t=>musicFilter==="all"||(t.group||"meditation")===musicFilter).map(t=>{const group=t.group||"meditation",heading=group!==last?'<h3 class="music-group">'+groupNames[group]+'</h3>':"";last=group;return heading+'<button type="button" class="music-track" data-track="'+t.id+'" aria-pressed="false"><span class="music-track-icon" aria-hidden="true">'+t.icon+'</span><span class="music-track-info"><b>'+t.name+'</b><small>'+t.desc+'</small></span><span class="music-track-state" aria-hidden="true">▷</span></button>'}).join("");
-  const external=musicFilter==="all"||musicFilter==="initiald"?'<h3 class="music-group">'+groupNames.initiald+'</h3>'+initialDKeys.map(id=>{const t=officialAlbums[id];return '<button type="button" class="music-track" data-spotify="'+id+'" aria-pressed="false"><span class="music-track-icon" aria-hidden="true">'+t.icon+'</span><span class="music-track-info"><b>'+t.name+'</b><small>'+t.desc+'</small></span><span class="music-track-state" aria-hidden="true">▷</span></button>'}).join(""):"";
+  const external=musicFilter==="all"||musicFilter==="initiald"?'<h3 class="music-group">'+groupNames.initiald+'</h3>'+Object.entries(catalog.initiald).map(([name,[id,artist]],i)=>'<button type="button" class="music-track" data-youtube="'+i+'" aria-pressed="false"><span class="music-track-icon" aria-hidden="true">▶</span><span class="music-track-info"><b>'+name+'</b><small>'+artist+'</small></span><span class="music-track-state" aria-hidden="true">▷</span></button>').join(""):"";
   tracksEl.innerHTML=locals+external;
 }
 function ui(){
-  button.setAttribute("aria-pressed",String(wanted||!!officialAlbum));label.textContent=officialAlbum?"Spotify":loading?"Đang tải…":wanted?"Nhạc: bật":"Nhạc: tắt";
-  const action=officialAlbum?"Tắt trình phát Spotify":wanted?"Tắt nhạc nền":"Bật nhạc nền";button.setAttribute("aria-label",action);button.title=action+" · "+(officialAlbum?officialAlbums[officialAlbum].name:getTrack().name);
-  now.textContent=officialAlbum?"Mở trình phát: "+officialAlbums[officialAlbum].name:(loading?"Đang chuẩn bị: ":wanted?"Đang phát: ":"Đã chọn: ")+getTrack().name;
+  button.setAttribute("aria-pressed",String(wanted||!!officialAlbum));label.textContent=officialAlbum?"YouTube":loading?"Đang tải…":wanted?"Nhạc: bật":"Nhạc: tắt";
+  const action=officialAlbum?"Tắt trình phát YouTube":wanted?"Tắt nhạc nền":"Bật nhạc nền";button.setAttribute("aria-label",action);button.title=action+" · "+(officialAlbum?officialAlbum.name:getTrack().name);
+  now.textContent=officialAlbum?"Mở trình phát: "+officialAlbum.name:(loading?"Đang chuẩn bị: ":wanted?"Đang phát: ":"Đã chọn: ")+getTrack().name;
   tracksEl.querySelectorAll("[data-track]").forEach(b=>{
     const active=!officialAlbum&&b.dataset.track===selected;if(!Audio||!Offline)b.disabled=true;b.setAttribute("aria-pressed",String(active));
     const state=b.querySelector(".music-track-state");state.textContent=active?(loading?"…":wanted?"♪":"✓"):"▷";
   });
-  tracksEl.querySelectorAll("[data-spotify]").forEach(b=>{
-    const active=b.dataset.spotify===officialAlbum;b.setAttribute("aria-pressed",String(active));b.querySelector(".music-track-state").textContent=active?"♪":"▷";
+  tracksEl.querySelectorAll("[data-youtube]").forEach(b=>{
+    const active=officialAlbum?.group==="initiald"&&Number(b.dataset.youtube)===officialAlbum.index;b.setAttribute("aria-pressed",String(active));b.querySelector(".music-track-state").textContent=active?"♪":"▷";
   });
-  volumeEl.value=volume;volumeText.textContent=officialAlbum?"Trong Spotify":volume+"%";volumeEl.disabled=!!officialAlbum||!Audio||!Offline;
+  volumeEl.value=volume;volumeText.textContent=officialAlbum&&!isReady?"Trong YouTube":volume+"%";volumeEl.disabled=officialAlbum?!isReady:!Audio||!Offline;
 }
 function notice(text){const el=$("toast");if(el){el.textContent=text;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}}
 function openPanel(open){panel.hidden=!open;list.setAttribute("aria-expanded",String(open));list.setAttribute("aria-label",open?"Đóng danh sách nhạc nền":"Mở danh sách nhạc nền")}
 renderTracks();ui();
 filters.addEventListener("click",e=>{const b=e.target.closest("[data-music-filter]");if(!b)return;const id=b.dataset.musicFilter;if(id!=="all"&&!groupNames[id])return;musicFilter=id;filters.querySelectorAll("[data-music-filter]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.musicFilter===id)));renderTracks();ui()});
-officialAlpha.addEventListener("click",()=>openOfficial("alpha"));officialBeta.addEventListener("click",()=>openOfficial("beta"));officialStop.addEventListener("click",()=>closeOfficial());
-tracksEl.addEventListener("click",e=>{const b=e.target.closest("[data-spotify]");if(b&&initialDKeys.includes(b.dataset.spotify))openOfficial(b.dataset.spotify)});
+tracksEl.addEventListener("click",e=>{const b=e.target.closest("[data-youtube]");if(b){showCollection("initiald");picker.value=b.dataset.youtube;openOfficial("initiald",Number(b.dataset.youtube))}});
 list.addEventListener("click",()=>openPanel(panel.hidden));$("music-close").addEventListener("click",()=>{openPanel(false);list.focus()});
 document.addEventListener("click",e=>{if(!panel.hidden&&!panel.contains(e.target)&&!list.contains(e.target)&&!button.contains(e.target))openPanel(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden){openPanel(false);list.focus()}});
-if(!Audio||!Offline){button.addEventListener("click",()=>{if(officialAlbum)closeOfficial()});tracksEl.querySelectorAll("[data-track]").forEach(b=>b.disabled=true);volumeEl.disabled=true;label.textContent="Nhạc không hỗ trợ";now.textContent="Trình duyệt chưa hỗ trợ phát nhạc.";return}
+if(!Audio||!Offline){volumeEl.addEventListener("input",()=>{volume=Number(volumeEl.value);save();if(isReady)api.setVolume(volume);ui()});button.addEventListener("click",()=>{if(officialAlbum)closeOfficial()});tracksEl.querySelectorAll("[data-track]").forEach(b=>b.disabled=true);volumeEl.disabled=true;label.textContent="Nhạc không hỗ trợ";now.textContent="Trình duyệt chưa hỗ trợ phát nhạc.";return}
 const hz=note=>440*2**((note-69)/12);
 async function compose(track){
   if(track.piece)return composeBaroque(track.piece);
@@ -212,5 +298,5 @@ async function start(){
 }
 button.addEventListener("click",()=>{if(officialAlbum)closeOfficial();else if(wanted)stop();else start()});
 tracksEl.addEventListener("click",e=>{const b=e.target.closest("[data-track]");if(!b||!tracks.some(t=>t.id===b.dataset.track))return;const id=b.dataset.track;if(id===selected&&wanted&&(loading||playingId===id))return;selected=id;save();start()});
-volumeEl.addEventListener("input",()=>{volume=Math.max(0,Math.min(100,Math.round(Number(volumeEl.value)||0)));save();volumeText.textContent=volume+"%";if(gain&&ctx){gain.gain.cancelScheduledValues(ctx.currentTime);gain.gain.setTargetAtTime(targetVolume(),ctx.currentTime,.08)}});
+volumeEl.addEventListener("input",()=>{volume=Math.max(0,Math.min(100,Math.round(Number(volumeEl.value)||0)));save();volumeText.textContent=volume+"%";if(isReady&&officialAlbum){api.setVolume(volume);if(volume>0)api.unMute?.()}else if(gain&&ctx){gain.gain.cancelScheduledValues(ctx.currentTime);gain.gain.setTargetAtTime(targetVolume(),ctx.currentTime,.08)}});
 })();
