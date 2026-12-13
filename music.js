@@ -13,7 +13,13 @@ const tracks=[
 {id:"sen-no",name:"Sen nở",desc:"Đàn gảy ấm · tiết tấu thư giãn",icon:"🌸",chords:[[48,55,60,64],[45,52,57,60],[41,48,57,60],[43,50,55,62]],melody:[[1,60],[2.5,67],[4.6,72],[7.4,76],[10.1,72],[13,57],[15.2,64],[17.5,69],[20.7,72],[25,60],[27.4,65],[29.6,69],[33,72],[37,62],[39.7,67],[42,74],[45,72]],voice:"pluck"},
 {id:"bach-prelude",group:"baroque",name:"Prelude cung Đô trưởng",desc:"J. S. Bach · BWV 846 · toàn bài",icon:"🎹",piece:"bach"},
 {id:"pachelbel-canon",group:"baroque",name:"Canon in D",desc:"J. Pachelbel · phối chủ đề",icon:"🎻",piece:"canon"},
-{id:"baroque-largo",group:"baroque",name:"Largo Baroque",desc:"Đàn dây & harpsichord · bản mới",icon:"🎼",piece:"largo"}
+{id:"baroque-largo",group:"baroque",name:"Largo Baroque",desc:"Đàn dây & harpsichord · bản mới",icon:"🎼",piece:"largo"},
+{id:"dong-co-som",group:"ambient",name:"Đồng cỏ sớm",desc:"Piano ambient · tự biên soạn",icon:"🌿",chords:[[48,55,62,67],[45,52,60,64],[53,60,67,69],[50,57,64,67]],melody:[[1.7,72],[5,79],[8.2,76],[11,74],[14.6,69],[18.9,72],[23.4,76],[26.5,77],[29.3,72],[33.9,74],[38,69],[42.1,67],[45,72]],voice:"piano"},
+{id:"ho-duoi-trang",group:"ambient",name:"Hồ dưới trăng",desc:"Piano chậm · sóng nước dịu",icon:"🌙",chords:[[47,54,62,66],[43,50,57,59],[50,57,64,66],[45,52,59,64]],melody:[[2,66],[6.2,74],[11.4,71],[15.2,67],[20.4,71],[26,69],[29.7,76],[34.4,74],[40.3,71],[44.7,64]],voice:"piano",noise:"stream"},
+{id:"noi-tru-chan",group:"ambient",name:"Nơi trú chân",desc:"Synth ấm · piano thưa",icon:"🏕️",chords:[[41,48,55,60],[45,52,57,64],[48,55,62,64],[43,50,57,62]],melody:[[1.2,65],[4.8,72],[8.4,69],[15.6,64],[19.1,69],[23.2,76],[27,72],[31.4,74],[34.9,67],[39.1,71],[43.8,69],[46,62]],voice:"piano"},
+{id:"deadline-rush",group:"eurobeat",name:"Deadline Rush",desc:"Eurobeat · 152 BPM · bản mới",icon:"⚡",bpm:152,bass:[45,41,48,43],harmony:[[57,60,64],[53,57,60],[60,64,67],[55,59,62]],riff:[[76,79,81,79,76,74,72,74],[72,76,77,76,72,69,72,76],[79,76,84,81,79,76,74,76],[74,79,83,81,79,74,71,74]]},
+{id:"nuoc-rut",group:"eurobeat",name:"Nước rút phút 89",desc:"Eurobeat · 158 BPM · bản mới",icon:"🏁",bpm:158,bass:[50,46,53,48],harmony:[[62,65,69],[58,62,65],[65,69,72],[60,64,67]],riff:[[77,81,86,84,81,77,79,81],[82,77,74,77,82,84,81,77],[84,81,77,76,77,81,84,88],[79,76,72,76,79,84,82,81]]},
+{id:"chot-deadline",group:"eurobeat",name:"Chốt deadline",desc:"Eurobeat · 164 BPM · bản mới",icon:"🔥",bpm:164,bass:[40,48,50,47],harmony:[[52,55,59],[60,64,67],[62,66,69],[59,63,66]],riff:[[76,83,79,76,78,79,83,86],[84,79,76,79,84,88,86,84],[86,81,78,81,86,90,88,86],[83,78,75,78,83,87,86,83]]}
 ];
 const STORAGE="cau-qua-mon-music-v2";
 let selected=tracks[0].id,volume=50,ctx,source,gain,wanted=false,loading=false,serial=0,playingId=null;
@@ -21,29 +27,50 @@ try{const p=JSON.parse(localStorage.getItem(STORAGE)||"{}");if(tracks.some(t=>t.
 function save(){try{localStorage.setItem(STORAGE,JSON.stringify({track:selected,volume}))}catch{}}
 const getTrack=()=>tracks.find(t=>t.id===selected)||tracks[0];
 const cache=new Map(),pending=new Map();
+const officialAlbums={alpha:{name:"Minecraft – Volume Alpha",id:"3Gt7rOjcZQoHCfnKl5AkK7"},beta:{name:"Minecraft – Volume Beta",id:"7CYDRyFCKtAYJBSpfovLyX"}};
+const officialBox=$("official-player"),officialFrame=$("official-frame"),officialAlpha=$("official-alpha"),officialBeta=$("official-beta"),officialTitle=$("official-title"),officialStop=$("official-stop");
+let officialAlbum=null;
+function closeOfficial(render=true){
+  if(!officialAlbum)return;
+  officialAlbum=null;officialFrame.removeAttribute("src");officialBox.hidden=true;
+  officialAlpha.setAttribute("aria-pressed","false");officialBeta.setAttribute("aria-pressed","false");if(render)ui();
+}
+function openOfficial(key){
+  if(!officialAlbums[key])return;
+  if(key===officialAlbum){closeOfficial();return}
+  stop();closeOfficial(false);officialAlbum=key;
+  const album=officialAlbums[key];officialTitle.textContent=album.name;
+  officialAlpha.setAttribute("aria-pressed",String(key==="alpha"));officialBeta.setAttribute("aria-pressed",String(key==="beta"));
+  officialBox.hidden=false;officialFrame.src="https://open.spotify.com/embed/album/"+album.id;ui();
+}
+
+const filters=$("music-filters"),groupNames={meditation:"Nhạc thiền",baroque:"Baroque",ambient:"Ambient · piano thư giãn",eurobeat:"⚡ Eurobeat · chạy deadline"};let musicFilter="all";
 function renderTracks(){
-  tracksEl.innerHTML=tracks.map((t,i)=>(i===0?'<h3 class="music-group">Nhạc thiền</h3>':i===6?'<h3 class="music-group">Baroque</h3>':'')+'<button type="button" class="music-track" data-track="'+t.id+'" aria-pressed="false"><span class="music-track-icon" aria-hidden="true">'+t.icon+'</span><span class="music-track-info"><b>'+t.name+'</b><small>'+t.desc+'</small></span><span class="music-track-state" aria-hidden="true">▷</span></button>').join("");
+  let last="";tracksEl.innerHTML=tracks.filter(t=>musicFilter==="all"||(t.group||"meditation")===musicFilter).map(t=>{const group=t.group||"meditation",heading=group!==last?'<h3 class="music-group">'+groupNames[group]+'</h3>':"";last=group;return heading+'<button type="button" class="music-track" data-track="'+t.id+'" aria-pressed="false"><span class="music-track-icon" aria-hidden="true">'+t.icon+'</span><span class="music-track-info"><b>'+t.name+'</b><small>'+t.desc+'</small></span><span class="music-track-state" aria-hidden="true">▷</span></button>'}).join("");
 }
 function ui(){
-  button.setAttribute("aria-pressed",String(wanted));label.textContent=loading?"Đang tải…":wanted?"Nhạc: bật":"Nhạc: tắt";
-  const action=wanted?"Tắt nhạc nền":"Bật nhạc nền";button.setAttribute("aria-label",action);button.title=action+" · "+getTrack().name;
-  now.textContent=(loading?"Đang chuẩn bị: ":wanted?"Đang phát: ":"Đã chọn: ")+getTrack().name;
+  button.setAttribute("aria-pressed",String(wanted||!!officialAlbum));label.textContent=officialAlbum?"Spotify":loading?"Đang tải…":wanted?"Nhạc: bật":"Nhạc: tắt";
+  const action=officialAlbum?"Tắt trình phát Spotify":wanted?"Tắt nhạc nền":"Bật nhạc nền";button.setAttribute("aria-label",action);button.title=action+" · "+(officialAlbum?officialAlbums[officialAlbum].name:getTrack().name);
+  now.textContent=officialAlbum?"Mở trình phát: "+officialAlbums[officialAlbum].name:(loading?"Đang chuẩn bị: ":wanted?"Đang phát: ":"Đã chọn: ")+getTrack().name;
   tracksEl.querySelectorAll("[data-track]").forEach(b=>{
-    const active=b.dataset.track===selected;b.setAttribute("aria-pressed",String(active));
+    const active=!officialAlbum&&b.dataset.track===selected;b.setAttribute("aria-pressed",String(active));
     const state=b.querySelector(".music-track-state");state.textContent=active?(loading?"…":wanted?"♪":"✓"):"▷";
   });
-  volumeEl.value=volume;volumeText.textContent=volume+"%";
+  volumeEl.value=volume;volumeText.textContent=officialAlbum?"Trong Spotify":volume+"%";volumeEl.disabled=!!officialAlbum||!Audio||!Offline;
 }
 function notice(text){const el=$("toast");if(el){el.textContent=text;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}}
 function openPanel(open){panel.hidden=!open;list.setAttribute("aria-expanded",String(open));list.setAttribute("aria-label",open?"Đóng danh sách nhạc nền":"Mở danh sách nhạc nền")}
 renderTracks();ui();
+filters.addEventListener("click",e=>{const b=e.target.closest("[data-music-filter]");if(!b)return;const id=b.dataset.musicFilter;if(id!=="all"&&!groupNames[id])return;musicFilter=id;filters.querySelectorAll("[data-music-filter]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.musicFilter===id)));renderTracks();ui()});
+officialAlpha.addEventListener("click",()=>openOfficial("alpha"));officialBeta.addEventListener("click",()=>openOfficial("beta"));officialStop.addEventListener("click",()=>closeOfficial());
 list.addEventListener("click",()=>openPanel(panel.hidden));$("music-close").addEventListener("click",()=>{openPanel(false);list.focus()});
 document.addEventListener("click",e=>{if(!panel.hidden&&!panel.contains(e.target)&&!list.contains(e.target)&&!button.contains(e.target))openPanel(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden){openPanel(false);list.focus()}});
-if(!Audio||!Offline){button.disabled=true;tracksEl.querySelectorAll("button").forEach(b=>b.disabled=true);volumeEl.disabled=true;label.textContent="Nhạc không hỗ trợ";now.textContent="Trình duyệt chưa hỗ trợ phát nhạc.";return}
+if(!Audio||!Offline){button.addEventListener("click",()=>{if(officialAlbum)closeOfficial()});tracksEl.querySelectorAll("button").forEach(b=>b.disabled=true);volumeEl.disabled=true;label.textContent="Nhạc không hỗ trợ";now.textContent="Trình duyệt chưa hỗ trợ phát nhạc.";return}
 const hz=note=>440*2**((note-69)/12);
 async function compose(track){
   if(track.piece)return composeBaroque(track.piece);
+  if(track.bpm)return composeEurobeat(track);
   const rate=22050,duration=48,offline=new Offline(2,rate*duration,rate),output=offline.createGain();output.gain.value=.72;output.connect(offline.destination);
   function tone(note,start,length,level,attack,release,pan,kind="sine",detune=0){
     length=Math.min(length,duration-start);if(length<=0)return;
@@ -52,7 +79,7 @@ async function compose(track){
     g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(level,start+a);g.gain.setValueAtTime(level,Math.max(start+a,end-r));g.gain.linearRampToValueAtTime(0,end);p.start(start);p.stop(end);
   }
   track.chords.forEach((ch,i)=>ch.forEach((n,j)=>{
-    const pad=track.voice==="bowl"?.028:track.noise?.033:.042;
+    const pad=track.voice==="bowl"?.028:track.voice==="piano"?.024:track.noise?.033:.042;
     tone(n,i*12,12,pad,3,4.1,(j-1.5)*.33);
     tone(n,i*12,12,pad*.27,3.9,4.8,(1.5-j)*.26,"sine",3);
   }));
@@ -64,6 +91,11 @@ async function compose(track){
       tone(n,t,2.9,.035,.65,1.25,pan);tone(n+12,t,2.9,.006,.7,1.25,pan);tone(n+19,t,2.9,.002,.7,1.25,-pan);
     }else if(track.voice==="pluck"){
       tone(n,t,2.5,.03,.018,2.45,pan,"triangle");tone(n+12,t,1.2,.008,.018,1.15,pan);
+    }else if(track.voice==="piano"){
+      tone(n,t,3.5,.027,.026,3.35,pan);
+      tone(n+12,t,1.65,.007,.023,1.55,pan);
+      tone(n+19,t,.7,.002,.018,.65,-pan);
+      tone(n,t+.29,2.8,.004,.08,2.65,-pan);
     }else if(track.voice==="soft"){
       tone(n,t,5.0,.019,1.1,3.8,pan);tone(n+12,t,3.8,.004,.9,2.8,-pan);
     }else{
@@ -141,6 +173,46 @@ function composeBaroque(piece){
   if(peak>0){const scale=.25/peak;for(let i=0;i<l.length;i++){l[i]*=scale;r[i]*=scale}}
   return buffer;
 }
+// Original fast dance arrangement: four-on-the-floor, offbeat bass and synth leads.
+function composeEurobeat(track){
+  const rate=22050,beat=60/track.bpm,bars=32,len=Math.ceil(rate*beat*4*bars),buffer=ctx.createBuffer(2,len,rate),L=buffer.getChannelData(0),R=buffer.getChannelData(1);
+  const N=2048,M=N-1,tables={};let seed=20981;
+  function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2147483648-1}
+  for(const [kind,h] of Object.entries({bass:[1,.5,.24,.17,.12,.06],lead:[1,.57,.31,.21,.15,.12,.08,.06],stab:[1,.38,.24,.17,.1,.07],arp:[1,.2,.15,.06]})){const t=new Float32Array(N),norm=h.reduce((a,b)=>a+b,0);for(let i=0;i<N;i++){for(let j=0;j<h.length;j++)t[i]+=h[j]*Math.sin(2*Math.PI*(j+1)*i/N)/norm}tables[kind]=t}
+  function synth(note,start,dur,vol,kind,pan=0,detune=0){
+    const pos=Math.round(start*rate),count=Math.min(Math.round(dur*rate),len-pos);if(count<1)return;const w=tables[kind],inc=hz(note)*2**(detune/1200)*N/rate;
+    const atk=Math.max(1,Math.min(rate*.012,count*.18)),rel=Math.max(1,Math.min(rate*.055,count*.45)),lv=vol*Math.sqrt((1-pan)/2),rv=vol*Math.sqrt((1+pan)/2);let phase=0;
+    for(let j=0;j<count;j++){const envelope=Math.min(1,j/atk,(count-1-j)/rel)*(kind==="stab"||kind==="arp"?1-.62*j/count:1);const v=w[Math.floor(phase)&M]*envelope;L[pos+j]+=v*lv;R[pos+j]+=v*rv;phase+=inc}
+  }
+  function drum(kind,seconds){const out=new Float32Array(Math.ceil(rate*seconds));let wave=0,prev=0;for(let i=0;i<out.length;i++){const t=i/rate;let v;if(kind==="kick"){wave+=2*Math.PI*(47+132*Math.exp(-t*36))/rate;v=Math.sin(wave)*Math.exp(-t*12)+rand()*.08*Math.exp(-t*85)}
+    else if(kind==="clap"){const raw=rand();v=(raw-prev*.5)*Math.exp(-t*17)*(1+.2*Math.sin(t*280));prev=raw;v+=.12*Math.sin(2*Math.PI*181*t)*Math.exp(-t*25)}
+    else{const raw=rand();v=(raw-prev)*.62*Math.exp(-t*(kind==="open"?16:62));prev=raw}
+    out[i]=v*Math.min(1,i/15,(out.length-1-i)/50)
+  }return out}
+  const drums={kick:drum("kick",.28),clap:drum("clap",.19),closed:drum("closed",.067),open:drum("open",.18)};
+  function hit(kind,start,vol,pan=0){const a=drums[kind],pos=Math.round(start*rate),lv=vol*Math.sqrt((1-pan)/2),rv=vol*Math.sqrt((1+pan)/2);for(let i=0;i<a.length&&pos+i<len;i++){L[pos+i]+=a[i]*lv;R[pos+i]+=a[i]*rv}}
+  for(let bar=0;bar<bars;bar++){
+    const t=bar*4*beat,k=bar%4,bass=track.bass[k],chord=track.harmony[k],riff=track.riff[k],bridge=bar>=12&&bar<16;
+    for(let b=0;b<4;b++){
+      const at=t+b*beat;hit("kick",at,.27);if(b%2===1)hit("clap",at,.105,.08);
+      hit("closed",at+beat*.25,.048,-.2);hit("open",at+beat*.5,.085,.24);hit("closed",at+beat*.75,.043,-.24);
+      synth(bass+(b%2===1?12:0),at+beat*.5,beat*.43,.13,"bass");synth(bass,at+beat*.76,beat*.22,.077,"bass");
+      if(!bridge)chord.forEach((n,i)=>synth(n,at+beat*.51,beat*.34,.044,"stab",(i-1)*.38,i-1));
+      else for(let j=0;j<4;j++)synth(chord[j%3]+12,at+j*beat*.25,beat*.21,.055,"arp",(j-1.5)*.25);
+    }
+    for(let i=0;i<8;i++){
+      if(bridge&&i%2===1)continue;
+      const note=riff[bar>=24?(i+2)%8:i],start=t+i*beat*.5,dur=beat*(i%3===0?.47:.38);
+      const level=bridge?.048:.079;synth(note,start,dur,level,"lead",-.21,-4);synth(note,start,dur,level*.72,"lead",.22,5);
+      if(bar>=16&&!bridge&&i%2===1)synth(note-12,start,dur,level*.34,"arp",.0);
+    }
+    if(bar%8===7){hit("clap",t+beat*3.5,.075,-.1);hit("closed",t+beat*3.75,.05,.2)}
+  }
+  let peak=0;for(let i=0;i<len;i++)peak=Math.max(peak,Math.abs(L[i]),Math.abs(R[i]));
+  const scale=peak>0?.32/peak:1,fade=Math.round(rate*.018);
+  for(let i=0;i<len;i++){const env=Math.min(1,i/fade,(len-1-i)/fade);L[i]*=scale*env;R[i]*=scale*env}
+  return buffer;
+}
 function getBuffer(track){
   if(cache.has(track.id)){const b=cache.get(track.id);cache.delete(track.id);cache.set(track.id,b);return Promise.resolve(b)}
   if(pending.has(track.id))return pending.get(track.id);
@@ -152,14 +224,14 @@ function stopSource(){
 }
 function stop(){wanted=false;loading=false;serial++;stopSource();ui()}
 async function start(){
-  const track=getTrack();wanted=true;loading=true;const attempt=++serial;stopSource();ui();
+  closeOfficial(false);const track=getTrack();wanted=true;loading=true;const attempt=++serial;stopSource();ui();
   try{
     ctx??=new Audio();await ctx.resume();const buffer=await getBuffer(track);
     if(!wanted||attempt!==serial)return;
     source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;gain=ctx.createGain();gain.gain.setValueAtTime(0,ctx.currentTime);gain.gain.linearRampToValueAtTime(targetVolume(),ctx.currentTime+.8);source.connect(gain);gain.connect(ctx.destination);source.start();playingId=track.id;loading=false;ui();
   }catch(err){if(attempt!==serial)return;stop();notice("Không thể phát nhạc trên trình duyệt này. Em thử lại nhé.")}
 }
-button.addEventListener("click",()=>{if(wanted)stop();else start()});
+button.addEventListener("click",()=>{if(officialAlbum)closeOfficial();else if(wanted)stop();else start()});
 tracksEl.addEventListener("click",e=>{const b=e.target.closest("[data-track]");if(!b||!tracks.some(t=>t.id===b.dataset.track))return;const id=b.dataset.track;if(id===selected&&wanted&&(loading||playingId===id))return;selected=id;save();start()});
 volumeEl.addEventListener("input",()=>{volume=Math.max(0,Math.min(100,Math.round(Number(volumeEl.value)||0)));save();volumeText.textContent=volume+"%";if(gain&&ctx){gain.gain.cancelScheduledValues(ctx.currentTime);gain.gain.setTargetAtTime(targetVolume(),ctx.currentTime,.08)}});
 })();
