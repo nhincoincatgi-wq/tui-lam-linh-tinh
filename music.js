@@ -77,8 +77,11 @@ function bindPlayer(){
  if(!officialAlbum||!frame||api||!window.YT?.Player)return;
  const stamp=epoch;
  const events={
-  onReady(e){if(stamp!==epoch)return;api=e.target;controls(true);api.setVolume?.(volume);errorText.hidden=true;updateName();ui()},
-  onStateChange(e){if(stamp!==epoch)return;switcher.textContent=e.data===1?"Tạm dừng":"Phát";if(e.data===1){errorText.hidden=true;updateName()}},
+  onReady(e){if(stamp!==epoch)return;api=e.target;controls(true);api.setVolume?.(volume);errorText.hidden=true;
+    if(officialAlbum?.group)api.cuePlaylist([officialAlbum.id,...officialAlbum.queue],0,0);
+    else updateName();
+    ui()},
+  onStateChange(e){if(stamp!==epoch)return;switcher.textContent=e.data===1?"Tạm dừng":"Phát";if(e.data===1||e.data===5){errorText.hidden=true;updateName()}},
   onError(e){if(stamp!==epoch)return;errorText.hidden=false;errorText.textContent=[101,150].includes(e.data)?"Video không cho phát nhúng. Chọn bài khác nhé.":"Không phát được video này. Kiểm tra kết nối hoặc chọn bài khác."},
   onAutoplayBlocked(){if(stamp!==epoch)return;errorText.hidden=false;errorText.textContent="Nhấn nút phát trong khung video để bắt đầu."}
  };
@@ -103,7 +106,7 @@ function playVideo(item){
  const {id,listId,queue=[],name}=item;
  const params=new URLSearchParams({playsinline:"1",rel:"0",controls:"1",enablejsapi:"1",origin:location.origin});
  if(listId){params.set("listType","playlist");params.set("list",listId)}
- else if(queue.length)params.set("playlist",queue.join(","));
+
  officialTitle.textContent=name;
  officialBox.hidden=false;document.body.classList.add("yt-active");controls(false);
  frame=document.createElement("iframe");frame.id="official-frame";frame.title=name+" – YouTube";
