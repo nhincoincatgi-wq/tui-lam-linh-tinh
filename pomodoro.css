@@ -1,0 +1,54 @@
+#cqm-pomo{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:45;color:#f5f2e8;font:14px/1.4 "Be Vietnam Pro",system-ui,sans-serif;--pomo-accent:#e9c179;--pomo-border:#ffffff24}
+#cqm-pomo *{box-sizing:border-box}
+#cqm-pomo[data-phase=short],#cqm-pomo[data-phase=long]{--pomo-accent:#a4d9b5}
+#cqm-pomo button,#cqm-pomo input{font:inherit}
+#cqm-pomo button{cursor:pointer}
+#cqm-pomo button:focus-visible,#cqm-pomo input:focus-visible,#cqm-pomo summary:focus-visible{outline:2px solid #f5cd80;outline-offset:2px}
+#cqm-pomo button:disabled{opacity:.45;cursor:not-allowed}
+#cqm-pomo .pomo-badge{position:relative;border:1px solid #69887a;background:#1c4033;color:#fff8ed;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:17px;min-width:144px;box-shadow:0 10px 30px #172c2550;transition:background .2s}
+#cqm-pomo .pomo-badge:hover{background:#245441}
+#cqm-pomo .pomo-badge-icon{font-size:25px;line-height:1;color:var(--pomo-accent)}
+#cqm-pomo .pomo-badge-copy{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+#cqm-pomo .pomo-badge-copy>span{font-size:10px;color:#c6d7cd}
+#cqm-pomo .pomo-badge-copy strong{color:#fdf8ed;font-size:19px;font-variant-numeric:tabular-nums;line-height:1.1;letter-spacing:.01em}
+#cqm-pomo .pomo-dot{width:7px;height:7px;border-radius:50%;background:#94afa1;margin-left:auto}
+#cqm-pomo[data-running=true] .pomo-dot{background:var(--pomo-accent);box-shadow:0 0 0 4px #e9c17925}
+#cqm-pomo[data-finished=true] .pomo-badge{border-color:var(--pomo-accent)}
+#cqm-pomo[data-finished=true] .pomo-dot{background:var(--pomo-accent)}
+#cqm-pomo .pomo-panel[hidden]{display:none!important}
+#cqm-pomo .pomo-panel{position:absolute;right:0;bottom:calc(100% + 9px);background:#18352a;border:1px solid #587666;border-radius:22px;width:330px;max-width:calc(100vw - 28px);max-height:calc(100dvh - 105px - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;padding:18px;box-shadow:0 20px 55px #07181080}
+#cqm-pomo .pomo-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+#cqm-pomo .pomo-head h2{font-size:21px;margin:0;color:#fff9e9;font-weight:800;letter-spacing:-.04em}
+#cqm-pomo .pomo-head p{font-size:11px;margin:4px 0 0;color:#bad0c3;line-height:1.4}
+#cqm-pomo .pomo-icon{border:1px solid var(--pomo-border);background:#ffffff10;border-radius:9px;width:31px;height:31px;font:24px/1 system-ui;color:#fff8e8}
+#cqm-pomo .pomo-modes{display:flex;gap:5px;margin:15px 0 12px;padding:4px;background:#0f271f;border:1px solid var(--pomo-border);border-radius:12px}
+#cqm-pomo .pomo-modes button{flex:1;border:none;background:transparent;color:#a9c1b4;padding:8px 5px;border-radius:8px;font-size:11px;font-weight:700;white-space:nowrap}
+#cqm-pomo .pomo-modes button[aria-pressed=true]{background:#315445;color:#f8e5b7}
+#cqm-pomo .pomo-ring{--pomo-progress:0%;width:177px;height:177px;margin:14px auto 19px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--pomo-accent) var(--pomo-progress),#486455 0);padding:6px}
+#cqm-pomo .pomo-ring-inner{width:100%;height:100%;border-radius:50%;background:#18352a;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px}
+#cqm-pomo .pomo-ring-inner span:first-child{font-size:11px;font-weight:700;color:var(--pomo-accent);text-transform:uppercase;letter-spacing:.07em}
+#cqm-pomo .pomo-ring-inner strong{font-size:41px;font-variant-numeric:tabular-nums;letter-spacing:-.035em;color:#fff8e8;line-height:1;font-weight:800}
+#cqm-pomo #pomo-state{font-size:10px;color:#b8ccbe}
+#cqm-pomo .pomo-actions{display:flex;gap:8px}
+#cqm-pomo .pomo-primary,#cqm-pomo .pomo-secondary{border-radius:10px;padding:11px 13px;text-align:center;font-weight:700;font-size:13px}
+#cqm-pomo .pomo-primary{flex:1;border:0;background:var(--pomo-accent);color:#132d23}
+#cqm-pomo .pomo-secondary{border:1px solid #668474;background:#27483b;color:#eff5e9}
+#cqm-pomo .pomo-message{padding:9px 10px;border-radius:10px;margin-top:10px;color:#f9eac7;background:#e7bb6020;border:1px solid #e9c17960;font-size:12px;font-weight:600;line-height:1.45}
+#cqm-pomo .pomo-message[hidden]{display:none!important}
+#cqm-pomo .pomo-stats{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-top:14px;padding:12px 0;border-top:1px solid var(--pomo-border);border-bottom:1px solid var(--pomo-border)}
+#cqm-pomo .pomo-stats small{display:block;color:#b5cbbd;font-size:10px;margin-bottom:5px}
+#cqm-pomo .pomo-stats b{font-size:12px;color:#fff4d8;display:block}
+#cqm-pomo .pomo-rounds{display:flex;gap:5px}
+#cqm-pomo .pomo-rounds i{width:12px;height:12px;border-radius:50%;border:1px solid #7d9b89;background:#345746}
+#cqm-pomo .pomo-rounds i.active{background:#e9c179;border-color:#e9c179}
+#cqm-pomo .pomo-config{margin-top:11px;font-size:12px}
+#cqm-pomo .pomo-config summary{cursor:pointer;font-weight:600;color:#dbe8dc;line-height:1.5}
+#cqm-pomo .pomo-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 9px}
+#cqm-pomo .pomo-fields label{font-size:10px;color:#c2d6c7}
+#cqm-pomo .pomo-fields input{display:block;margin-top:4px;padding:8px 5px;color:#f9f4e8;background:#102c21;border:1px solid #688879;border-radius:8px;width:100%;min-width:0;text-align:center;font-variant-numeric:tabular-nums}
+#cqm-pomo .pomo-check{display:flex;gap:8px;align-items:center;color:#e0e9dd;font-size:12px;margin:10px 0}
+#cqm-pomo .pomo-check input{accent-color:var(--pomo-accent);width:15px;height:15px;margin:0}
+#cqm-pomo #pomo-apply{padding:8px 10px;font-size:11px}
+#cqm-pomo #pomo-setting-hint{font-size:10px;color:#a9c1b1;margin:6px 0 0;line-height:1.4}
+@media(max-width:400px){#cqm-pomo{right:9px;bottom:calc(9px + env(safe-area-inset-bottom,0px))}#cqm-pomo .pomo-badge{padding:8px 10px;min-width:122px;gap:7px}#cqm-pomo .pomo-badge-copy strong{font-size:17px}#cqm-pomo .pomo-panel{max-width:calc(100vw - 18px);padding:15px}#cqm-pomo .pomo-ring{width:154px;height:154px}#cqm-pomo .pomo-ring-inner strong{font-size:37px}}
+@media(prefers-reduced-motion:reduce){#cqm-pomo *{transition:none!important}}
