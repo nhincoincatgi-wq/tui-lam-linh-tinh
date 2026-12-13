@@ -16,10 +16,7 @@ const tracks=[
 {id:"baroque-largo",group:"baroque",name:"Largo Baroque",desc:"Đàn dây & harpsichord · bản mới",icon:"🎼",piece:"largo"},
 {id:"dong-co-som",group:"ambient",name:"Đồng cỏ sớm",desc:"Piano ambient · tự biên soạn",icon:"🌿",chords:[[48,55,62,67],[45,52,60,64],[53,60,67,69],[50,57,64,67]],melody:[[1.7,72],[5,79],[8.2,76],[11,74],[14.6,69],[18.9,72],[23.4,76],[26.5,77],[29.3,72],[33.9,74],[38,69],[42.1,67],[45,72]],voice:"piano"},
 {id:"ho-duoi-trang",group:"ambient",name:"Hồ dưới trăng",desc:"Piano chậm · sóng nước dịu",icon:"🌙",chords:[[47,54,62,66],[43,50,57,59],[50,57,64,66],[45,52,59,64]],melody:[[2,66],[6.2,74],[11.4,71],[15.2,67],[20.4,71],[26,69],[29.7,76],[34.4,74],[40.3,71],[44.7,64]],voice:"piano",noise:"stream"},
-{id:"noi-tru-chan",group:"ambient",name:"Nơi trú chân",desc:"Synth ấm · piano thưa",icon:"🏕️",chords:[[41,48,55,60],[45,52,57,64],[48,55,62,64],[43,50,57,62]],melody:[[1.2,65],[4.8,72],[8.4,69],[15.6,64],[19.1,69],[23.2,76],[27,72],[31.4,74],[34.9,67],[39.1,71],[43.8,69],[46,62]],voice:"piano"},
-{id:"deadline-rush",group:"eurobeat",name:"Deadline Rush",desc:"Eurobeat · 152 BPM · bản mới",icon:"⚡",bpm:152,bass:[45,41,48,43],harmony:[[57,60,64],[53,57,60],[60,64,67],[55,59,62]],riff:[[76,79,81,79,76,74,72,74],[72,76,77,76,72,69,72,76],[79,76,84,81,79,76,74,76],[74,79,83,81,79,74,71,74]]},
-{id:"nuoc-rut",group:"eurobeat",name:"Nước rút phút 89",desc:"Eurobeat · 158 BPM · bản mới",icon:"🏁",bpm:158,bass:[50,46,53,48],harmony:[[62,65,69],[58,62,65],[65,69,72],[60,64,67]],riff:[[77,81,86,84,81,77,79,81],[82,77,74,77,82,84,81,77],[84,81,77,76,77,81,84,88],[79,76,72,76,79,84,82,81]]},
-{id:"chot-deadline",group:"eurobeat",name:"Chốt deadline",desc:"Eurobeat · 164 BPM · bản mới",icon:"🔥",bpm:164,bass:[40,48,50,47],harmony:[[52,55,59],[60,64,67],[62,66,69],[59,63,66]],riff:[[76,83,79,76,78,79,83,86],[84,79,76,79,84,88,86,84],[86,81,78,81,86,90,88,86],[83,78,75,78,83,87,86,83]]}
+{id:"noi-tru-chan",group:"ambient",name:"Nơi trú chân",desc:"Synth ấm · piano thưa",icon:"🏕️",chords:[[41,48,55,60],[45,52,57,64],[48,55,62,64],[43,50,57,62]],melody:[[1.2,65],[4.8,72],[8.4,69],[15.6,64],[19.1,69],[23.2,76],[27,72],[31.4,74],[34.9,67],[39.1,71],[43.8,69],[46,62]],voice:"piano"}
 ];
 const STORAGE="cau-qua-mon-music-v2";
 let selected=tracks[0].id,volume=50,ctx,source,gain,wanted=false,loading=false,serial=0,playingId=null;
@@ -27,8 +24,21 @@ try{const p=JSON.parse(localStorage.getItem(STORAGE)||"{}");if(tracks.some(t=>t.
 function save(){try{localStorage.setItem(STORAGE,JSON.stringify({track:selected,volume}))}catch{}}
 const getTrack=()=>tracks.find(t=>t.id===selected)||tracks[0];
 const cache=new Map(),pending=new Map();
-const officialAlbums={alpha:{name:"Minecraft – Volume Alpha",id:"3Gt7rOjcZQoHCfnKl5AkK7"},beta:{name:"Minecraft – Volume Beta",id:"7CYDRyFCKtAYJBSpfovLyX"}};
-const officialBox=$("official-player"),officialFrame=$("official-frame"),officialAlpha=$("official-alpha"),officialBeta=$("official-beta"),officialTitle=$("official-title"),officialStop=$("official-stop");
+// Authorised Spotify players. No recordings or copyrighted game/anime audio are copied.
+const officialAlbums={
+  alpha:{name:"Minecraft – Volume Alpha",id:"3Gt7rOjcZQoHCfnKl5AkK7",type:"album"},
+  beta:{name:"Minecraft – Volume Beta",id:"7CYDRyFCKtAYJBSpfovLyX",type:"album"},
+  deja:{name:"Deja Vu",desc:"Dave Rodgers · Extended Mix",id:"3DiRCruTo0uaJdYPp9LyCo",type:"track",icon:"⚡"},
+  running:{name:"Running in the 90's",desc:"Max Coveri · bản phát hành Initial D",id:"6DlPa2rrVK3BygXJ48WYo3",type:"track",icon:"🏁"},
+  gas:{name:"Gas Gas Gas",desc:"Manuel · Extended Mix",id:"5A32buYzWvtkJizBkX8OCQ",type:"track",icon:"🔥"},
+  rodgers:{name:"Dave Rodgers Selection",desc:"SUPER EUROBEAT presents INITIAL D · album",id:"5IWYS5uU24ol0NotfK8XqV",type:"album",icon:"💿"},
+  hits3:{name:"Initial D – World Hits 3",desc:"SUPER EUROBEAT · Deja Vu, Burning Desire…",id:"0GYleAGNGEkHkOpqVH9lk7",type:"album",icon:"💿"},
+  hits5:{name:"Initial D – World Hits 5",desc:"SUPER EUROBEAT · Gas Gas Gas, Forever Young…",id:"3l4gaNOfeUbV2Nnd9jBPIz",type:"album",icon:"💿"},
+  fourth:{name:"Initial D – Fourth Stage",desc:"SUPER EUROBEAT · Takumi, Go Beat Crazy…",id:"1qGlfJw44t0tUP1SdPsvh1",type:"album",icon:"💿"},
+  sinclaire:{name:"Initial D Style",desc:"SinclaireStyle · Night of Fire, Heartbeat…",id:"0Bl3xipmYBtPyIDgZEJeiN",type:"playlist",icon:"🎧"}
+};
+const initialDKeys=["deja","running","gas","rodgers","hits3","hits5","fourth","sinclaire"];
+const officialBox=$("official-player"),officialFrame=$("official-frame"),officialAlpha=$("official-alpha"),officialBeta=$("official-beta"),officialTitle=$("official-title"),officialStop=$("official-stop"),officialLink=$("official-link");
 let officialAlbum=null;
 function closeOfficial(render=true){
   if(!officialAlbum)return;
@@ -41,20 +51,29 @@ function openOfficial(key){
   stop();closeOfficial(false);officialAlbum=key;
   const album=officialAlbums[key];officialTitle.textContent=album.name;
   officialAlpha.setAttribute("aria-pressed",String(key==="alpha"));officialBeta.setAttribute("aria-pressed",String(key==="beta"));
-  officialBox.hidden=false;officialFrame.src="https://open.spotify.com/embed/album/"+album.id;ui();
+  officialBox.hidden=false;officialFrame.height=album.type==="track"?"152":"352";
+  officialFrame.title=album.name+" – Spotify";
+  officialFrame.src="https://open.spotify.com/embed/"+album.type+"/"+album.id;
+  officialLink.href="https://open.spotify.com/"+album.type+"/"+album.id;ui();
+  officialBox.scrollIntoView?.({block:"nearest",behavior:"smooth"});
 }
-
-const filters=$("music-filters"),groupNames={meditation:"Nhạc thiền",baroque:"Baroque",ambient:"Ambient · piano thư giãn",eurobeat:"⚡ Eurobeat · chạy deadline"};let musicFilter="all";
+const filters=$("music-filters"),groupNames={meditation:"Nhạc thiền",baroque:"Baroque",ambient:"Ambient · piano thư giãn",initiald:"⚡ Initial D · nhạc gốc trên Spotify"};let musicFilter="all";
 function renderTracks(){
-  let last="";tracksEl.innerHTML=tracks.filter(t=>musicFilter==="all"||(t.group||"meditation")===musicFilter).map(t=>{const group=t.group||"meditation",heading=group!==last?'<h3 class="music-group">'+groupNames[group]+'</h3>':"";last=group;return heading+'<button type="button" class="music-track" data-track="'+t.id+'" aria-pressed="false"><span class="music-track-icon" aria-hidden="true">'+t.icon+'</span><span class="music-track-info"><b>'+t.name+'</b><small>'+t.desc+'</small></span><span class="music-track-state" aria-hidden="true">▷</span></button>'}).join("");
+  let last="";
+  const locals=tracks.filter(t=>musicFilter==="all"||(t.group||"meditation")===musicFilter).map(t=>{const group=t.group||"meditation",heading=group!==last?'<h3 class="music-group">'+groupNames[group]+'</h3>':"";last=group;return heading+'<button type="button" class="music-track" data-track="'+t.id+'" aria-pressed="false"><span class="music-track-icon" aria-hidden="true">'+t.icon+'</span><span class="music-track-info"><b>'+t.name+'</b><small>'+t.desc+'</small></span><span class="music-track-state" aria-hidden="true">▷</span></button>'}).join("");
+  const external=musicFilter==="all"||musicFilter==="initiald"?'<h3 class="music-group">'+groupNames.initiald+'</h3>'+initialDKeys.map(id=>{const t=officialAlbums[id];return '<button type="button" class="music-track" data-spotify="'+id+'" aria-pressed="false"><span class="music-track-icon" aria-hidden="true">'+t.icon+'</span><span class="music-track-info"><b>'+t.name+'</b><small>'+t.desc+'</small></span><span class="music-track-state" aria-hidden="true">▷</span></button>'}).join(""):"";
+  tracksEl.innerHTML=locals+external;
 }
 function ui(){
   button.setAttribute("aria-pressed",String(wanted||!!officialAlbum));label.textContent=officialAlbum?"Spotify":loading?"Đang tải…":wanted?"Nhạc: bật":"Nhạc: tắt";
   const action=officialAlbum?"Tắt trình phát Spotify":wanted?"Tắt nhạc nền":"Bật nhạc nền";button.setAttribute("aria-label",action);button.title=action+" · "+(officialAlbum?officialAlbums[officialAlbum].name:getTrack().name);
   now.textContent=officialAlbum?"Mở trình phát: "+officialAlbums[officialAlbum].name:(loading?"Đang chuẩn bị: ":wanted?"Đang phát: ":"Đã chọn: ")+getTrack().name;
   tracksEl.querySelectorAll("[data-track]").forEach(b=>{
-    const active=!officialAlbum&&b.dataset.track===selected;b.setAttribute("aria-pressed",String(active));
+    const active=!officialAlbum&&b.dataset.track===selected;if(!Audio||!Offline)b.disabled=true;b.setAttribute("aria-pressed",String(active));
     const state=b.querySelector(".music-track-state");state.textContent=active?(loading?"…":wanted?"♪":"✓"):"▷";
+  });
+  tracksEl.querySelectorAll("[data-spotify]").forEach(b=>{
+    const active=b.dataset.spotify===officialAlbum;b.setAttribute("aria-pressed",String(active));b.querySelector(".music-track-state").textContent=active?"♪":"▷";
   });
   volumeEl.value=volume;volumeText.textContent=officialAlbum?"Trong Spotify":volume+"%";volumeEl.disabled=!!officialAlbum||!Audio||!Offline;
 }
@@ -63,14 +82,14 @@ function openPanel(open){panel.hidden=!open;list.setAttribute("aria-expanded",St
 renderTracks();ui();
 filters.addEventListener("click",e=>{const b=e.target.closest("[data-music-filter]");if(!b)return;const id=b.dataset.musicFilter;if(id!=="all"&&!groupNames[id])return;musicFilter=id;filters.querySelectorAll("[data-music-filter]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.musicFilter===id)));renderTracks();ui()});
 officialAlpha.addEventListener("click",()=>openOfficial("alpha"));officialBeta.addEventListener("click",()=>openOfficial("beta"));officialStop.addEventListener("click",()=>closeOfficial());
+tracksEl.addEventListener("click",e=>{const b=e.target.closest("[data-spotify]");if(b&&initialDKeys.includes(b.dataset.spotify))openOfficial(b.dataset.spotify)});
 list.addEventListener("click",()=>openPanel(panel.hidden));$("music-close").addEventListener("click",()=>{openPanel(false);list.focus()});
 document.addEventListener("click",e=>{if(!panel.hidden&&!panel.contains(e.target)&&!list.contains(e.target)&&!button.contains(e.target))openPanel(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden){openPanel(false);list.focus()}});
-if(!Audio||!Offline){button.addEventListener("click",()=>{if(officialAlbum)closeOfficial()});tracksEl.querySelectorAll("button").forEach(b=>b.disabled=true);volumeEl.disabled=true;label.textContent="Nhạc không hỗ trợ";now.textContent="Trình duyệt chưa hỗ trợ phát nhạc.";return}
+if(!Audio||!Offline){button.addEventListener("click",()=>{if(officialAlbum)closeOfficial()});tracksEl.querySelectorAll("[data-track]").forEach(b=>b.disabled=true);volumeEl.disabled=true;label.textContent="Nhạc không hỗ trợ";now.textContent="Trình duyệt chưa hỗ trợ phát nhạc.";return}
 const hz=note=>440*2**((note-69)/12);
 async function compose(track){
   if(track.piece)return composeBaroque(track.piece);
-  if(track.bpm)return composeEurobeat(track);
   const rate=22050,duration=48,offline=new Offline(2,rate*duration,rate),output=offline.createGain();output.gain.value=.72;output.connect(offline.destination);
   function tone(note,start,length,level,attack,release,pan,kind="sine",detune=0){
     length=Math.min(length,duration-start);if(length<=0)return;
@@ -171,46 +190,6 @@ function composeBaroque(piece){
   // Keep a comfortable peak across tracks; a short release avoids a loop click.
   let peak=0;for(let i=0;i<l.length;i++)peak=Math.max(peak,Math.abs(l[i]),Math.abs(r[i]));
   if(peak>0){const scale=.25/peak;for(let i=0;i<l.length;i++){l[i]*=scale;r[i]*=scale}}
-  return buffer;
-}
-// Original fast dance arrangement: four-on-the-floor, offbeat bass and synth leads.
-function composeEurobeat(track){
-  const rate=22050,beat=60/track.bpm,bars=32,len=Math.ceil(rate*beat*4*bars),buffer=ctx.createBuffer(2,len,rate),L=buffer.getChannelData(0),R=buffer.getChannelData(1);
-  const N=2048,M=N-1,tables={};let seed=20981;
-  function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2147483648-1}
-  for(const [kind,h] of Object.entries({bass:[1,.5,.24,.17,.12,.06],lead:[1,.57,.31,.21,.15,.12,.08,.06],stab:[1,.38,.24,.17,.1,.07],arp:[1,.2,.15,.06]})){const t=new Float32Array(N),norm=h.reduce((a,b)=>a+b,0);for(let i=0;i<N;i++){for(let j=0;j<h.length;j++)t[i]+=h[j]*Math.sin(2*Math.PI*(j+1)*i/N)/norm}tables[kind]=t}
-  function synth(note,start,dur,vol,kind,pan=0,detune=0){
-    const pos=Math.round(start*rate),count=Math.min(Math.round(dur*rate),len-pos);if(count<1)return;const w=tables[kind],inc=hz(note)*2**(detune/1200)*N/rate;
-    const atk=Math.max(1,Math.min(rate*.012,count*.18)),rel=Math.max(1,Math.min(rate*.055,count*.45)),lv=vol*Math.sqrt((1-pan)/2),rv=vol*Math.sqrt((1+pan)/2);let phase=0;
-    for(let j=0;j<count;j++){const envelope=Math.min(1,j/atk,(count-1-j)/rel)*(kind==="stab"||kind==="arp"?1-.62*j/count:1);const v=w[Math.floor(phase)&M]*envelope;L[pos+j]+=v*lv;R[pos+j]+=v*rv;phase+=inc}
-  }
-  function drum(kind,seconds){const out=new Float32Array(Math.ceil(rate*seconds));let wave=0,prev=0;for(let i=0;i<out.length;i++){const t=i/rate;let v;if(kind==="kick"){wave+=2*Math.PI*(47+132*Math.exp(-t*36))/rate;v=Math.sin(wave)*Math.exp(-t*12)+rand()*.08*Math.exp(-t*85)}
-    else if(kind==="clap"){const raw=rand();v=(raw-prev*.5)*Math.exp(-t*17)*(1+.2*Math.sin(t*280));prev=raw;v+=.12*Math.sin(2*Math.PI*181*t)*Math.exp(-t*25)}
-    else{const raw=rand();v=(raw-prev)*.62*Math.exp(-t*(kind==="open"?16:62));prev=raw}
-    out[i]=v*Math.min(1,i/15,(out.length-1-i)/50)
-  }return out}
-  const drums={kick:drum("kick",.28),clap:drum("clap",.19),closed:drum("closed",.067),open:drum("open",.18)};
-  function hit(kind,start,vol,pan=0){const a=drums[kind],pos=Math.round(start*rate),lv=vol*Math.sqrt((1-pan)/2),rv=vol*Math.sqrt((1+pan)/2);for(let i=0;i<a.length&&pos+i<len;i++){L[pos+i]+=a[i]*lv;R[pos+i]+=a[i]*rv}}
-  for(let bar=0;bar<bars;bar++){
-    const t=bar*4*beat,k=bar%4,bass=track.bass[k],chord=track.harmony[k],riff=track.riff[k],bridge=bar>=12&&bar<16;
-    for(let b=0;b<4;b++){
-      const at=t+b*beat;hit("kick",at,.27);if(b%2===1)hit("clap",at,.105,.08);
-      hit("closed",at+beat*.25,.048,-.2);hit("open",at+beat*.5,.085,.24);hit("closed",at+beat*.75,.043,-.24);
-      synth(bass+(b%2===1?12:0),at+beat*.5,beat*.43,.13,"bass");synth(bass,at+beat*.76,beat*.22,.077,"bass");
-      if(!bridge)chord.forEach((n,i)=>synth(n,at+beat*.51,beat*.34,.044,"stab",(i-1)*.38,i-1));
-      else for(let j=0;j<4;j++)synth(chord[j%3]+12,at+j*beat*.25,beat*.21,.055,"arp",(j-1.5)*.25);
-    }
-    for(let i=0;i<8;i++){
-      if(bridge&&i%2===1)continue;
-      const note=riff[bar>=24?(i+2)%8:i],start=t+i*beat*.5,dur=beat*(i%3===0?.47:.38);
-      const level=bridge?.048:.079;synth(note,start,dur,level,"lead",-.21,-4);synth(note,start,dur,level*.72,"lead",.22,5);
-      if(bar>=16&&!bridge&&i%2===1)synth(note-12,start,dur,level*.34,"arp",.0);
-    }
-    if(bar%8===7){hit("clap",t+beat*3.5,.075,-.1);hit("closed",t+beat*3.75,.05,.2)}
-  }
-  let peak=0;for(let i=0;i<len;i++)peak=Math.max(peak,Math.abs(L[i]),Math.abs(R[i]));
-  const scale=peak>0?.32/peak:1,fade=Math.round(rate*.018);
-  for(let i=0;i<len;i++){const env=Math.min(1,i/fade,(len-1-i)/fade);L[i]*=scale*env;R[i]*=scale*env}
   return buffer;
 }
 function getBuffer(track){
