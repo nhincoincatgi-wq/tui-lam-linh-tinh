@@ -52,3 +52,28 @@
 #cqm-pomo #pomo-setting-hint{font-size:10px;color:#a9c1b1;margin:6px 0 0;line-height:1.4}
 @media(max-width:400px){#cqm-pomo{right:9px;bottom:calc(9px + env(safe-area-inset-bottom,0px))}#cqm-pomo .pomo-badge{padding:8px 10px;min-width:122px;gap:7px}#cqm-pomo .pomo-badge-copy strong{font-size:17px}#cqm-pomo .pomo-panel{max-width:calc(100vw - 18px);padding:15px}#cqm-pomo .pomo-ring{width:154px;height:154px}#cqm-pomo .pomo-ring-inner strong{font-size:37px}}
 @media(prefers-reduced-motion:reduce){#cqm-pomo *{transition:none!important}}
+
+/* Pomodoro break room */
+#cqm-pomo #pm-open{display:block;width:100%;margin-top:10px;background:#315947;color:#ffebbc;border-color:#729480}
+#cqm-pomo #pm-open[hidden],#cqm-pomo #pm-game[hidden],#cqm-pomo[data-game=on] .pomo-panel>:not(#pm-game):not(.pomo-head){display:none!important}
+#cqm-pomo #pm-game{margin-top:10px;color:#f8f2e5}
+#cqm-pomo .pm-strip{display:flex;justify-content:space-between;align-items:center;padding:8px 0 12px;margin-bottom:14px;border-bottom:1px solid #ffffff26}
+#cqm-pomo #pm-leave{font-size:12px;padding:7px 12px}
+#cqm-pomo #pm-clock{font-size:20px;letter-spacing:.02em;color:#f4cf88;font-variant-numeric:tabular-nums}
+#cqm-pomo #pm-board h3{color:#fff4d8;font-size:17px;margin:0 0 10px}
+#cqm-pomo #pm-board p,#cqm-pomo #pm-board small{font-size:12px;color:#ccdfd3;line-height:1.55;margin:8px 0 12px}
+#cqm-pomo #pm-board p.pm-prompt{font-size:15px;font-weight:600;color:white}
+#cqm-pomo #pm-board .pm-pick,#cqm-pomo #pm-board .pm-option{display:flex;align-items:center;gap:12px;background:#264b3c;color:#fff9e9;border:1px solid #507563;border-radius:14px;padding:12px;text-align:left;width:100%;margin:8px 0;font-size:13px;line-height:1.5}
+#cqm-pomo #pm-board .pm-pick>span:first-child{font-size:30px}
+#cqm-pomo #pm-board .pm-pick small{display:block;margin:2px 0 0;font-size:11px}
+#cqm-pomo #pm-board button:disabled{opacity:1}
+#cqm-pomo #pm-board .pm-option.pm-ok{background:#216043;border-color:#90ecae}
+#cqm-pomo #pm-board .pm-option.pm-wrong{background:#633938;border-color:#e3a295}
+#cqm-pomo .pm-cards,#cqm-pomo .pm-sea{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:15px 0}
+#cqm-pomo .pm-cards button{aspect-ratio:4/5;border-radius:12px;background:linear-gradient(135deg,#42765d,#29533e);border:1px solid #678973;box-shadow:inset 0 0 0 4px #123f3040;color:#e8c781;font-size:25px;min-width:0;padding:0;touch-action:manipulation}
+#cqm-pomo .pm-cards button.pm-up{background:#f7efd5}
+#cqm-pomo .pm-cards button.pm-done{background:#bfd8b8}
+#cqm-pomo .pm-sea{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);aspect-ratio:1;align-items:center;justify-items:center;border-radius:18px;background:radial-gradient(ellipse at top left,#539687,transparent 60%),linear-gradient(#1b626d,#163b50);border:1px solid #77a9a8}
+#cqm-pomo .pm-orb{width:78%;aspect-ratio:1;touch-action:manipulation;border-radius:50%;border:2px solid #b5f4ee;background:radial-gradient(circle at 30% 22%,#fff 3%,#ffffff66 10%,transparent 17%),radial-gradient(circle at 60% 75%,#fff6ab80,transparent 48%),#b8fdff40;box-shadow:0 0 18px #97e6dc69,inset -4px -6px 14px #8af2fc88;animation:mist-pulse 2.1s ease-out both}
+@keyframes mist-pulse{0%{transform:scale(.7)}25%,65%{transform:scale(1)}100%{transform:scale(.85);opacity:.65}}
+@media(prefers-reduced-motion:reduce){#cqm-pomo .pm-orb{animation:none}}
