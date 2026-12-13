@@ -1,11 +1,5 @@
 # Cầu qua môn — Nhi khoa Y6
 
-Web ôn tập tĩnh với trang chủ lạy Phật tích công đức tượng trưng, danh mục chủ đề, bộ trắc nghiệm cũ, tiến độ học tập, tự kiểm tra vấn đáp và ghi chú cá nhân.
+17 chủ đề của 6 khoa lâm sàng, lý thuyết trọng tâm, ghi chép tổng ôn được phép công khai, 85 câu trắc nghiệm mới, 17 ca tự luận giả định kèm gợi ý đáp án; giữ các bộ trắc nghiệm cũ.
 
-## Mở web
-Dùng GitHub Pages từ thư mục gốc nhánh main, hoặc phục vụ thư mục qua HTTP. Trang chính: index.html.
-
-## Quyền riêng tư
-Không sao chép nội dung tài liệu Google Docs lên repo. Có thể thêm đường dẫn tài liệu riêng và ghi chú riêng trong website; mọi thứ được lưu localStorage trong trình duyệt, không có máy chủ hoặc tài khoản. Bộ trắc nghiệm công khai cũ trong on-thi/ được giữ nguyên. Ảnh tượng Phật được tạo cho giao diện.
-
-Các nội dung học tập không thay thế phác đồ điều trị thực tế. Dự án truyện cũ đã được thay thế trên nhánh main; vẫn có thể khôi phục qua lịch sử commit.
+Triển khai GitHub Pages từ nhánh main. Các bài được lưu trong content/; các nguồn học thuật công khai ghi cuối bài. Không nhúng URL Google Docs riêng và không thay đổi quyền truy cập của tài liệu. Liên kết riêng, ghi chú, câu trả lời case, công đức và tiến độ chỉ lưu localStorage. Các y lệnh/liều chưa kiểm chứng không được coi là chỉ định. Nội dung dành cho ôn thi, không thay thế quy trình thực tế.
