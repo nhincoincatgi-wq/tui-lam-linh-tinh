@@ -124,5 +124,5 @@ document.addEventListener("input",e=>{if(e.target.dataset?.case){const [id,j]=e.
 document.addEventListener("change",e=>{if(e.target.dataset.check!==undefined){const i=Number(e.target.dataset.check),list=state.oral[current]||[];state.oral[current]=e.target.checked?[...new Set([...list,i])]:list.filter(x=>x!==i);save();route(false)}});
 window.addEventListener("storage",e=>{if(e.key===pathKey){loadJourney();if(location.hash==="#path")route(false);return}if(e.key!==key||!e.newValue)return;try{const latest=JSON.parse(e.newValue);for(const k of ["prayerCredits","earnedDay","earnedTotal","merit","today","date"])if(latest[k]!==undefined)state[k]=latest[k];if(!location.hash||location.hash==="#home"){resetDay();root.innerHTML=home()}}catch{}});
 window.addEventListener("hashchange",()=>{openCase=false;loadJourney();if(!location.hash.startsWith("#study"))query="";if(location.hash.startsWith("#lesson/")){tab="theory";openCase=false;}route()});route();
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=20261213-mini15").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=20261213-float16").catch(()=>{});
 })();

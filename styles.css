@@ -87,3 +87,23 @@ body.yt-active.yt-small{--music-width:224px}
 .yt-small .yt-bar #yt-park{width:auto;flex:1;font:600 11px system-ui;background:transparent}
 .yt-small .yt-bar #yt-play{width:60px}
 @media(max-width:740px){.yt-small #official-player{margin-left:6px;margin-right:auto}}
+
+body.yt-active.yt-free #official-player{position:fixed;inset:var(--box-y) auto auto var(--box-x);margin:0;z-index:45;max-width:calc(100vw - 8px);border-radius:12px}
+body.yt-free:not(.yt-small) #official-player{width:clamp(260px,23vw,350px)}
+body.yt-free main#app{margin-inline:auto;padding-left:26px}
+@media(max-width:740px){body.yt-free main#app{padding-left:13px}}
+#official-player{background:transparent;border-color:color-mix(in srgb,var(--border) var(--bar-fill,100%),transparent);box-shadow:0 5px 18px color-mix(in srgb,#10251f36 var(--bar-fill,100%),transparent)}
+#official-player .yt-bar{gap:3px;padding:4px;background:color-mix(in srgb,var(--panel) var(--bar-fill,100%),transparent)}
+#official-player .yt-bar button{width:27px;height:30px}
+#official-player .yt-bar #yt-play{width:58px}
+#official-player .yt-bar #yt-park{width:27px;flex:none;background:var(--soft)}
+#official-player .yt-bar #yt-grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:20px}
+#official-player .yt-bar #yt-grip:active{cursor:grabbing;background:var(--gold);color:var(--dark)}
+#yt-options{font-size:19px}
+#yt-settings[hidden]{display:none}
+#yt-status,#yt-settings{background:var(--panel)}
+#yt-settings{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;padding:7px 10px;font-size:12px}
+#yt-settings label,#yt-clear{grid-column:1/-1;display:flex;justify-content:space-between;width:100%;accent-color:var(--green);margin:0}
+#yt-settings button{border:0;border-radius:7px;padding:6px;background:var(--soft);color:var(--text);font:inherit}
+#yt-settings #yt-done{background:var(--dark);color:white}
+@media(max-width:1100px){.yt-bar #official-title{display:none}#official-player .yt-bar{justify-content:space-between}}

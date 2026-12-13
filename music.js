@@ -97,9 +97,69 @@ function loadPlayerApi(){
  script.onerror=()=>{loadingApi=false;script.remove();if(officialAlbum){errorText.hidden=false;errorText.textContent="Dùng các nút trong khung video để điều khiển."}};
  document.head.appendChild(script);
 }
+// Position relative to the available space, so saved corners survive resizing.
+const grip=$("yt-grip"),options=$("yt-options"),settings=$("yt-settings"),clearance=$("yt-clear");
+const prefKey="nhi-player-layout-v1",clamp=(n,max)=>Math.min(Math.max(0,n),max);
+let pos=null,drag=null;
+try{
+ const p=JSON.parse(localStorage.getItem(prefKey));
+ if(Number.isFinite(p?.x)&&Number.isFinite(p?.y))pos={x:clamp(p.x,1),y:clamp(p.y,1)};
+ if(Number.isFinite(p?.clear))clearance.value=clamp(p.clear,100);
+}catch{}
+function persistLayout(){
+ try{localStorage.setItem(prefKey,JSON.stringify({...pos,clear:Number(clearance.value)}))}catch{}
+}
+function paint(){
+ const n=Number(clearance.value);
+ $("yt-percent").textContent=n+"%";
+ officialBox.style.setProperty("--bar-fill",(100-n)+"%");
+}
+function locate(x,y){
+ if(officialBox.hidden)return;
+ if(!pos&&x===undefined){document.body.classList.remove("yt-free");return}
+ document.body.classList.add("yt-free");
+ const box=officialBox.getBoundingClientRect();
+ const w=Math.max(0,document.documentElement.clientWidth-box.width-8);
+ const h=Math.max(0,window.innerHeight-box.height-8);
+ if(x!==undefined)pos={x:w?clamp(x-4,w)/w:0,y:h?clamp(y-4,h)/h:0};
+ officialBox.style.setProperty("--box-x",Math.round(4+w*pos.x)+"px");
+ officialBox.style.setProperty("--box-y",Math.round(4+h*pos.y)+"px");
+}
+function toggleSettings(show){
+ settings.hidden=!show;options.setAttribute("aria-expanded",String(show));locate();
+}
+function home(){pos=null;toggleSettings(false);persistLayout();grip.focus({preventScroll:true})}
+function finishDrag(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ drag=null;persistLayout();
+}
+grip.addEventListener("pointerdown",e=>{
+ if(drag||e.button!==0)return;
+ const b=officialBox.getBoundingClientRect();
+ grip.setPointerCapture(e.pointerId);
+ drag={id:e.pointerId,x:e.clientX-b.left,y:e.clientY-b.top};
+});
+grip.addEventListener("pointermove",e=>{
+ if(drag&&drag.id===e.pointerId)locate(e.clientX-drag.x,e.clientY-drag.y);
+});
+for(const ev of ["pointerup","pointercancel","lostpointercapture"])grip.addEventListener(ev,finishDrag);
+grip.addEventListener("keydown",e=>{
+ const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[e.key];
+ if(!dir)return;
+ e.preventDefault();const b=officialBox.getBoundingClientRect(),step=e.shiftKey?40:10;
+ locate(b.left+dir[0]*step,b.top+dir[1]*step);persistLayout();
+});
+options.addEventListener("click",()=>toggleSettings(settings.hidden));
+$("yt-done").addEventListener("click",()=>{toggleSettings(false);options.focus({preventScroll:true})});
+$("yt-home").addEventListener("click",home);
+clearance.addEventListener("input",()=>{paint();persistLayout()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!settings.hidden)toggleSettings(false)});
+window.addEventListener("resize",()=>locate());
+if(window.ResizeObserver)new window.ResizeObserver(()=>locate()).observe(officialBox);
+paint();
 function closeOfficial(render=true){
  if(!officialAlbum)return;
- resizePlayer(false);officialAlbum=null;dock.hidden=true;idlePlayer();officialBox.hidden=true;
+ resizePlayer(false);officialAlbum=null;dock.hidden=true;idlePlayer();officialBox.hidden=true;document.body.classList.remove("yt-free");drag=null;
  document.body.classList.remove("yt-active");if(render)ui()
 }
 const sizeButton=$("yt-min"),parkButton=$("yt-park");
@@ -109,7 +169,7 @@ function resizePlayer(small){
  parkButton.hidden=!small;
  sizeButton.textContent=small?"⤢":"−";
  sizeButton.title=small?"Phóng to trình phát":"Thu nhỏ, vẫn phát nhạc";
- sizeButton.setAttribute("aria-label",sizeButton.title);
+ sizeButton.setAttribute("aria-label",sizeButton.title);toggleSettings(false);
 }
 sizeButton.addEventListener("click",()=>{
  if(officialAlbum&&!officialBox.hidden)resizePlayer(parkButton.hidden);
@@ -130,7 +190,7 @@ function parkPlayer(){
    api.pauseVideo?.();
   }catch{}
  }
- resizePlayer(false);idlePlayer();officialBox.hidden=true;document.body.classList.remove("yt-active");
+ resizePlayer(false);idlePlayer();officialBox.hidden=true;document.body.classList.remove("yt-free");drag=null;document.body.classList.remove("yt-active");
  dock.hidden=false;disc.title="Mở lại: "+officialAlbum.name;ui();disc.focus({preventScroll:true});
 }
 parkButton.addEventListener("click",parkPlayer);
@@ -151,7 +211,7 @@ function playVideo(item){
  frame=document.createElement("iframe");frame.id="official-frame";frame.title=name+" – YouTube";
  frame.width="100%";frame.height="204";frame.allow="autoplay; encrypted-media; fullscreen; picture-in-picture";frame.allowFullscreen=true;
  frame.referrerPolicy="strict-origin-when-cross-origin";frame.src="https://www.youtube-nocookie.com/embed/"+(id||"videoseries")+"?"+params;
- $("yt-stage").replaceChildren(frame);errorText.hidden=true;openPanel(false);ui();loadPlayerApi()
+ $("yt-stage").replaceChildren(frame);errorText.hidden=true;openPanel(false);ui();locate();loadPlayerApi()
 }
 switcher.addEventListener("click",()=>{if(isReady){if(api.getPlayerState()===1)api.pauseVideo();else api.playVideo()}});
 function step(direction){
