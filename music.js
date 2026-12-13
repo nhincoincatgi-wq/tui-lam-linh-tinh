@@ -29,6 +29,7 @@ const catalog={"alpha":{"Sweden":"5w3rRFWzjcM","Minecraft":"2S54N2mFV_A","Wet Ha
 const collections={alpha:"Minecraft · Alpha",beta:"Minecraft · Beta",initiald:"Initial D"};
 const officialBox=$("official-player"),officialTitle=$("official-title");
 const picker=$("yt-pick"),input=$("yt-url"),error=$("yt-error"),customForm=$("yt-custom");
+const dock=$("yt-dock"),disc=$("yt-record");
 let officialAlbum=null;
 function parseYouTube(value){
  try{
@@ -78,7 +79,7 @@ function bindPlayer(){
  const stamp=epoch;
  const events={
   onReady(e){if(stamp!==epoch)return;api=e.target;controls(true);api.setVolume?.(volume);errorText.hidden=true;
-    if(officialAlbum?.group)api.cuePlaylist([officialAlbum.id,...officialAlbum.queue],0,0);
+    if(officialAlbum?.group)api.cuePlaylist([officialAlbum.id,...officialAlbum.queue],0,officialAlbum.resumeAt||0);
     else updateName();
     ui()},
   onStateChange(e){if(stamp!==epoch)return;switcher.textContent=e.data===1?"Tạm dừng":"Phát";if(e.data===1||e.data===5){errorText.hidden=true;updateName()}},
@@ -98,13 +99,39 @@ function loadPlayerApi(){
 }
 function closeOfficial(render=true){
  if(!officialAlbum)return;
- officialAlbum=null;idlePlayer();officialBox.hidden=true;
+ officialAlbum=null;dock.hidden=true;idlePlayer();officialBox.hidden=true;
  document.body.classList.remove("yt-active");if(render)ui()
 }
+function minimize(){
+ if(!officialAlbum||officialBox.hidden)return;
+ if(isReady){
+  try{
+   updateName();
+   const item=officialAlbum;
+   const id=api.getPlaylist?.()?.[api.getPlaylistIndex?.()];
+   if(item.group){
+    const ids=Object.values(catalog[item.group]).map(v=>typeof v==="string"?v:v[0]);
+    item.id=ids[item.index];item.queue=ids.slice(item.index+1).concat(ids.slice(0,item.index));
+   }else if(item.listId&&typeof id==="string"&&/^[a-zA-Z0-9_-]{11}$/.test(id))item.id=id;
+   const at=api.getCurrentTime?.();
+   if(Number.isFinite(at))item.resumeAt=Math.max(0,Math.floor(at));
+   api.pauseVideo?.();
+  }catch{}
+ }
+ idlePlayer();officialBox.hidden=true;document.body.classList.remove("yt-active");
+ dock.hidden=false;disc.title="Mở lại: "+officialAlbum.name;ui();disc.focus({preventScroll:true});
+}
+$("yt-min").addEventListener("click",minimize);
+$("yt-dismiss").addEventListener("click",()=>{closeOfficial();button.focus({preventScroll:true})});
+disc.addEventListener("click",()=>{
+ if(!officialAlbum||dock.hidden)return;
+ playVideo(officialAlbum);$("yt-min").focus({preventScroll:true});
+});
 function playVideo(item){
  stop();closeOfficial(false);officialAlbum=item;
  const {id,listId,queue=[],name}=item;
  const params=new URLSearchParams({playsinline:"1",rel:"0",controls:"1",enablejsapi:"1",origin:location.origin});
+ if(item.resumeAt)params.set("start",String(item.resumeAt));
  if(listId){params.set("listType","playlist");params.set("list",listId)}
 
  officialTitle.textContent=name;
@@ -157,7 +184,7 @@ function renderTracks(){
 function ui(){
   button.setAttribute("aria-pressed",String(wanted||!!officialAlbum));label.textContent=officialAlbum?"YouTube":loading?"Đang tải…":wanted?"Nhạc: bật":"Nhạc: tắt";
   const action=officialAlbum?"Tắt trình phát YouTube":wanted?"Tắt nhạc nền":"Bật nhạc nền";button.setAttribute("aria-label",action);button.title=action+" · "+(officialAlbum?officialAlbum.name:getTrack().name);
-  now.textContent=officialAlbum?"Mở trình phát: "+officialAlbum.name:(loading?"Đang chuẩn bị: ":wanted?"Đang phát: ":"Đã chọn: ")+getTrack().name;
+  now.textContent=officialAlbum?(dock.hidden?"Mở trình phát: ":"Đã thu gọn: ")+officialAlbum.name:(loading?"Đang chuẩn bị: ":wanted?"Đang phát: ":"Đã chọn: ")+getTrack().name;
   tracksEl.querySelectorAll("[data-track]").forEach(b=>{
     const active=!officialAlbum&&b.dataset.track===selected;if(!Audio||!Offline)b.disabled=true;b.setAttribute("aria-pressed",String(active));
     const state=b.querySelector(".music-track-state");state.textContent=active?(loading?"…":wanted?"♪":"✓"):"▷";
