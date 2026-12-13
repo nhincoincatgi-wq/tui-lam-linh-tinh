@@ -76,3 +76,14 @@ body.yt-active{padding-bottom:258px}.music-track[data-youtube] .music-track-icon
  body.yt-active #official-player{position:relative;top:auto;width:100%;max-width:100%}
  body.yt-active main#app{padding-left:16px}
 }
+
+/* Resize in place: the same YouTube iframe stays visible and playing. */
+#yt-park[hidden]{display:none}
+body.yt-active.yt-small{--music-width:224px}
+.yt-small #official-player{width:224px;max-width:100%;border-radius:12px}
+.yt-small #official-frame{height:200px}
+.yt-small .yt-bar{padding:3px 5px;gap:4px}
+.yt-small .yt-bar :is(#official-title,#yt-prev,#yt-next){display:none}
+.yt-small .yt-bar #yt-park{width:auto;flex:1;font:600 11px system-ui;background:transparent}
+.yt-small .yt-bar #yt-play{width:60px}
+@media(max-width:740px){.yt-small #official-player{margin-left:6px;margin-right:auto}}

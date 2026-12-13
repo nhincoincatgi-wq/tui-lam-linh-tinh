@@ -99,10 +99,22 @@ function loadPlayerApi(){
 }
 function closeOfficial(render=true){
  if(!officialAlbum)return;
- officialAlbum=null;dock.hidden=true;idlePlayer();officialBox.hidden=true;
+ resizePlayer(false);officialAlbum=null;dock.hidden=true;idlePlayer();officialBox.hidden=true;
  document.body.classList.remove("yt-active");if(render)ui()
 }
-function minimize(){
+const sizeButton=$("yt-min"),parkButton=$("yt-park");
+function resizePlayer(small){
+ if(small)document.body.classList.add("yt-small");
+ else document.body.classList.remove("yt-small");
+ parkButton.hidden=!small;
+ sizeButton.textContent=small?"⤢":"−";
+ sizeButton.title=small?"Phóng to trình phát":"Thu nhỏ, vẫn phát nhạc";
+ sizeButton.setAttribute("aria-label",sizeButton.title);
+}
+sizeButton.addEventListener("click",()=>{
+ if(officialAlbum&&!officialBox.hidden)resizePlayer(parkButton.hidden);
+});
+function parkPlayer(){
  if(!officialAlbum||officialBox.hidden)return;
  if(isReady){
   try{
@@ -118,10 +130,10 @@ function minimize(){
    api.pauseVideo?.();
   }catch{}
  }
- idlePlayer();officialBox.hidden=true;document.body.classList.remove("yt-active");
+ resizePlayer(false);idlePlayer();officialBox.hidden=true;document.body.classList.remove("yt-active");
  dock.hidden=false;disc.title="Mở lại: "+officialAlbum.name;ui();disc.focus({preventScroll:true});
 }
-$("yt-min").addEventListener("click",minimize);
+parkButton.addEventListener("click",parkPlayer);
 $("yt-dismiss").addEventListener("click",()=>{closeOfficial();button.focus({preventScroll:true})});
 disc.addEventListener("click",()=>{
  if(!officialAlbum||dock.hidden)return;
