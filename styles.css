@@ -176,3 +176,10 @@ html[data-theme="dark"] #merit-honor{
  #merit-honor small{margin:0;font-size:11px;white-space:normal}
  .honor-more{padding:0;border:0;font-size:12px}
 }
+
+.quiz-top{scroll-margin-top:105px}
+.quiz-top>span:first-child{flex-shrink:0}
+.quiz-top .status{overflow-wrap:anywhere;white-space:normal}
+.reader>.article,.reader>.side,.quiz-section,.quiz-option>span{min-width:0;overflow-wrap:anywhere}
+.quiz-section select{width:100%;text-overflow:ellipsis}
+@media(max-width:740px){.quiz-top{scroll-margin-top:14px}.reader{grid-template-columns:minmax(0,1fr)}}
