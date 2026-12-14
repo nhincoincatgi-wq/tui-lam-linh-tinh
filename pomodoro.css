@@ -77,3 +77,31 @@
 #cqm-pomo .pm-orb{width:78%;aspect-ratio:1;touch-action:manipulation;border-radius:50%;border:2px solid #b5f4ee;background:radial-gradient(circle at 30% 22%,#fff 3%,#ffffff66 10%,transparent 17%),radial-gradient(circle at 60% 75%,#fff6ab80,transparent 48%),#b8fdff40;box-shadow:0 0 18px #97e6dc69,inset -4px -6px 14px #8af2fc88;animation:mist-pulse 2.1s ease-out both}
 @keyframes mist-pulse{0%{transform:scale(.7)}25%,65%{transform:scale(1)}100%{transform:scale(.85);opacity:.65}}
 @media(prefers-reduced-motion:reduce){#cqm-pomo .pm-orb{animation:none}}
+
+/* Break room: difficulty and touch-first challenge boards. */
+#cqm-pomo .pm-level{display:flex;gap:6px;background:#0f271f;border:1px solid var(--pomo-border);padding:4px;border-radius:12px;margin:0 0 12px}
+#cqm-pomo .pm-level button{flex:1;min-height:40px;border:0;border-radius:8px;background:transparent;color:#bccfc3;font-weight:700}
+#cqm-pomo .pm-level button[aria-pressed=true]{background:#375c4a;color:#f9df9f}
+#cqm-pomo #pm-board .pm-pick{padding:9px 11px;min-height:59px}
+#cqm-pomo #pm-board .pm-pick>span:first-child{font-size:23px;min-width:27px;text-align:center}
+#cqm-pomo .pm-sea{grid-template-columns:repeat(var(--pm-sea-size,3),1fr);grid-template-rows:repeat(var(--pm-sea-size,3),1fr)}
+#cqm-pomo .pm-orb{width:84%;animation-duration:var(--pm-bubble-ms,2100ms)}
+#cqm-pomo .pm-pads,#cqm-pomo .pm-numbers{display:grid;gap:8px;margin:14px 0}
+#cqm-pomo .pm-pads{grid-template-columns:repeat(2,1fr)}
+#cqm-pomo .pm-numbers{grid-template-columns:repeat(var(--pm-num-size,4),minmax(0,1fr))}
+#cqm-pomo .pm-pad,#cqm-pomo .pm-numbers button{touch-action:manipulation;border-radius:11px;border:1px solid #789687;background:#24473b;color:#fff4d8;font-weight:800;min-width:0}
+#cqm-pomo .pm-pad{height:68px;font-size:24px}
+#cqm-pomo .pm-pad:nth-child(1){--tone:#f4c775}
+#cqm-pomo .pm-pad:nth-child(2){--tone:#9ee5bd}
+#cqm-pomo .pm-pad:nth-child(3){--tone:#a9d0f7}
+#cqm-pomo .pm-pad:nth-child(4){--tone:#f3bbd1}
+#cqm-pomo .pm-pad{color:var(--tone)}
+#cqm-pomo .pm-pad.pm-lit,#cqm-pomo .pm-pad:active:not(:disabled){background:var(--tone);color:#1b2925;box-shadow:0 0 0 2px var(--tone) inset,0 0 15px #fff6}
+#cqm-pomo .pm-numbers button{min-height:46px;font-size:16px;padding:0}
+#cqm-pomo .pm-numbers button:disabled{opacity:.55;color:#daead9;background:#385b4d}
+#cqm-pomo .pm-numbers button:disabled::after{content:" ✓";font-size:11px}
+#cqm-pomo .pm-numbers button.pm-oops{animation:pm-scan-oops .35s ease-out}
+@keyframes pm-scan-oops{0%,45%{background:#783b3e;border-color:#efb1a2}}
+#cqm-pomo .pm-win{display:flex;gap:7px;flex-wrap:wrap}
+#cqm-pomo #pm-board h3:focus{outline:none}
+@media(prefers-reduced-motion:reduce){#cqm-pomo .pm-orb,#cqm-pomo .pm-numbers button.pm-oops{animation:none}#cqm-pomo .pm-numbers button.pm-oops:not(:disabled){border-color:#efb1a2}}
