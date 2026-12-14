@@ -107,3 +107,32 @@ body.yt-free main#app{margin-inline:auto;padding-left:26px}
 #yt-settings button{border:0;border-radius:7px;padding:6px;background:var(--soft);color:var(--text);font:inherit}
 #yt-settings #yt-done{background:var(--dark);color:white}
 @media(max-width:1100px){.yt-bar #official-title{display:none}#official-player .yt-bar{justify-content:space-between}}
+
+#account-btn[hidden],#nhi-account [hidden]{display:none}
+#account-btn{border:1px solid var(--border);background:var(--panel);border-radius:12px;height:42px;padding:0 12px;display:flex;align-items:center;gap:8px;font-family:inherit;font-size:13px;font-weight:600;color:var(--green);position:relative}
+#account-btn i{width:16px;height:18px;display:block;position:relative}
+#account-btn i::before,#account-btn i::after{content:"";position:absolute;border:1.7px solid currentColor;box-sizing:border-box}
+#account-btn i::before{top:0;left:4px;width:8px;height:8px;border-radius:50%}
+#account-btn i::after{bottom:0;left:0;width:16px;height:8px;border-radius:10px 10px 3px 3px}
+#account-btn[data-state=ok]{background:var(--soft);border-color:var(--green)}
+#account-btn[data-state=wait]::after,#account-btn[data-state=error]::after{position:absolute;right:2px;top:2px;background:var(--gold);width:9px;height:9px;border-radius:50%;content:""}
+#account-btn[data-state=error]::after{background:#ce5539}
+#nhi-account{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:22px;width:min(390px,94vw);padding:24px;margin:auto;box-shadow:var(--shadow);max-height:94dvh}
+#nhi-account::backdrop{background:#081e1977}
+.acct-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:15px}
+.acct-head h2{margin:0;font-size:23px}
+#nhi-account button{cursor:pointer}
+#nhi-account label{font-weight:600;font-size:14px;display:block;margin:12px 0}
+#nhi-account input{margin-top:5px;display:block;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:11px 12px;color:var(--text);font-size:16px;width:100%}
+#nhi-account :focus-visible{outline:2px solid var(--green);outline-offset:2px}
+#nhi-account :is(.btn,.secondary,.acct-link){display:block;width:100%;margin-top:12px;text-align:center}
+#nhi-account .acct-link,#acct-close{border:none;background:none;color:var(--green);font-weight:600;padding:6px}
+#acct-close{font:24px/1 system-ui}
+#nhi-account :disabled{opacity:.55}
+#nhi-account small,#acct-status{color:var(--muted);display:block;font-size:13px;line-height:1.55}
+#nhi-account small{border-top:1px solid var(--border);padding-top:14px;margin-top:14px}
+#acct-status:not(:empty){background:var(--soft);padding:9px 12px;border-radius:10px;color:var(--text);margin:12px 0}
+#acct-who{overflow-wrap:anywhere}
+@media(max-width:1080px){#account-btn span{display:none}#account-btn{width:40px;justify-content:center;padding:0}}
+@media(max-width:590px){#account-btn{width:35px;height:35px}}
+@media(max-width:450px){.brand-icon{display:none}.header-inner .brand b{font-size:15px}.header-inner .brand small{font-size:9px}#music-label{display:none}.header-controls{gap:4px}}
