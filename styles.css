@@ -256,3 +256,9 @@ html[data-theme="dark"] #merit-honor{
 .quiz-mix button{font-size:13px;font-weight:600;padding:8px 12px;background:var(--soft);color:var(--green);border:1px solid transparent;border-radius:10px;line-height:1.4}
 .quiz-mix button:hover{border-color:var(--green)}
 @media(max-width:590px){.quiz-mix{gap:6px;margin-bottom:12px;padding-bottom:10px}.quiz-mix button{padding:8px 9px;font-size:12px}.quiz-mix strong{font-size:12px}}
+
+.shrine-head{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;width:100%;flex-wrap:wrap;margin-bottom:6px}
+#prayer-bell{display:inline-flex;align-items:center;justify-content:center;min-height:36px;white-space:nowrap;padding:6px 12px;background:#ffffff0c;border:1px solid #ffffff40;border-radius:20px;font-size:12px;font-weight:600;color:#dfebe3}
+#prayer-bell[aria-pressed=true]{color:#f5d79d;border-color:#e8bf755c;background:#e8bf7510}
+#prayer-bell:hover{background:#ffffff1c}
+@media(max-width:590px){.shrine-head .kicker{flex:1;min-width:112px;line-height:1.55}.shrine-head{margin-bottom:10px}#prayer-bell{padding-inline:10px}}
