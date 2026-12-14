@@ -30,17 +30,28 @@ async function table(revision,progress){
  return row.error==="conflict"||!row.progress?[]:[row];
 }
 window.setupNhiAccount=({select,snapshot,cleanProgress,toast,onHonor=()=>{}})=>{
+ // Only a tab-local draft of the same validated payload can survive a quick reload.
+ const draftKey="nhi-y6-unsent-1";
+ function draft(p){
+  try{
+   if(p)window.sessionStorage.setItem(draftKey,JSON.stringify({id:session.id,revision,p}));
+   else window.sessionStorage.removeItem(draftKey);
+  }catch{}
+ }
  const dirty=()=>!!session&&JSON.stringify(snapshot())!==baseline;
  const ok=()=>message("Đã đồng bộ tiến độ.","ok");
  function apply(row){
-  const p=cleanProgress(row.progress);
+  const p=cleanProgress(row.progress);draft(null);
   revision=row.revision;conflict=false;
   select(session.id,p);
-  baseline=JSON.stringify(snapshot());ok();
+  const state=snapshot();
+  baseline=JSON.stringify(state);ok();
+  if(p.study?.training?.mock?.done===false&&state.study?.training?.mock?.done){baseline="";changed()}
  }
  function changed(){
-  if(!session||conflict||!dirty())return;
-  clearTimeout(timer);message("Đang lưu tiến độ…","wait");timer=setTimeout(()=>sync(false),600);
+  if(!session||conflict)return;
+  if(!dirty()){if(!flight)draft(null);return}
+  draft(snapshot());clearTimeout(timer);message("Đang lưu tiến độ…","wait");timer=setTimeout(()=>sync(false),600);
  }
  function sync(manual){
   clearTimeout(timer);
@@ -48,7 +59,7 @@ window.setupNhiAccount=({select,snapshot,cleanProgress,toast,onHonor=()=>{}})=>{
   flight=(async()=>{
    if(!session)return;
    if(manual){
-    const [row]=await table();
+    const active=session,[row]=await table();if(active!==session)return;
     if(!row)throw Error("progress");
     if(row.revision!==revision){
      if(!dirty()||confirm("Máy khác vừa lưu bài. Chọn OK để dùng bản trên mạng và thay tiến độ trong tab này. Chọn Hủy để giữ nguyên.")){apply(row);return}
@@ -57,12 +68,12 @@ window.setupNhiAccount=({select,snapshot,cleanProgress,toast,onHonor=()=>{}})=>{
     }
     conflict=false;
    }
-   if(!dirty()){ok();return}
+   if(!dirty()){draft(null);ok();return}
    const data=snapshot();
-   const rows=await table(revision,data);
+   const active=session,rows=await table(revision,data);if(active!==session)return;
    if(!rows?.length){conflict=true;message("Máy khác đã lưu bài. Bấm Đồng bộ ngay để chọn bản cần giữ.","error");toast("Có bản mới trên máy khác. Mở Tài khoản để đồng bộ.");return}
    revision=rows[0].revision;baseline=JSON.stringify(data);
-   if(dirty())changed();else ok();
+   if(dirty())changed();else {draft(null);ok()}
   })().catch(()=>message("Chưa đồng bộ. Kiểm tra mạng rồi bấm Đồng bộ ngay.","error")).finally(()=>{flight=null});
   return flight;
  }
@@ -74,12 +85,12 @@ window.setupNhiAccount=({select,snapshot,cleanProgress,toast,onHonor=()=>{}})=>{
    let [row]=await table();
    if(!row){
     const g=guest.study;
-    const hasData=g.merit||g.done.length||g.saved.length||g.prayerCredits||Object.keys(g.oral).length||
+    const hasData=g.training?.mock||g.training?.daily||g.training?.date||g.training?.stars?.length||Object.keys(g.training?.last||{}).length||g.merit||g.done.length||g.saved.length||g.prayerCredits||Object.keys(g.oral).length||
       Object.values(g.quizProgress).some(q=>Object.keys(q.answers).length)||guest.path.last||Object.keys(guest.path.read).length;
     const copy=hasData&&confirm("Đưa tiến độ khách trên máy này vào tài khoản mới? Chọn Hủy để bắt đầu từ đầu. Dữ liệu khách vẫn được giữ riêng.");
     [row]=await table(0,copy?guest:cleanProgress({version:1,study:{},path:{}}));
    }
-   apply(row);refreshHonor();form.reset();modal.close();toast("Đã đăng nhập và đồng bộ.");
+   apply(row);refreshHonor();const stored=storeLogin(auth);form.reset();modal.close();toast(stored?"Đã đăng nhập và đồng bộ.":"Đã đăng nhập nhưng trình duyệt không cho ghi nhớ.");
   }catch(err){session=null;throw err}
  }
  async function action(fn){
@@ -106,8 +117,9 @@ window.setupNhiAccount=({select,snapshot,cleanProgress,toast,onHonor=()=>{}})=>{
  $("acct-logout").onclick=()=>action(async()=>{
   if(flight)await flight;
   if(dirty())await sync(false);
+  if(!session)return;
   if(dirty()&&!confirm("Tiến độ chưa đồng bộ có thể mất. Vẫn đăng xuất?"))return;
-  clearTimeout(timer);const token=session.token;$("ranks").open=false;$("rank-list").replaceChildren();
+  clearTimeout(timer);const token=session.token;clearLogin(token);draft(null);$("ranks").open=false;$("rank-list").replaceChildren();
   session=null;stopHonor();conflict=false;baseline="";revision=0;
   select(null,null);form.reset();creating=false;message("");modal.close();toast("Đã về chế độ khách.");
   rpc({action:"logout",token}).catch(()=>{});
@@ -186,6 +198,64 @@ window.setupNhiAccount=({select,snapshot,cleanProgress,toast,onHonor=()=>{}})=>{
  }
  ranks.ontoggle=()=>{if(ranks.open)board()};
  join.onchange=()=>board(join.checked);
- btn.hidden=false;paint();return changed;
+ 
+ const authKey="nhi-y6-login-v1",remember=$("acct-remember");
+ function readLogin(place){
+  try{
+   const s=JSON.parse(window[place].getItem(authKey));
+   if(s&&s.id&&typeof s.token==="string"&&s.token&&typeof s.name==="string"&&s.until>Date.now())return s;
+   if(s)window[place].removeItem(authKey);
+  }catch{}
+ }
+ function clearLogin(token){
+  for(const place of ["sessionStorage","localStorage"])try{
+   if(!token||readLogin(place)?.token===token)window[place].removeItem(authKey);
+  }catch{}
+ }
+ function storeLogin(auth){
+  clearLogin();
+  const saved={id:auth.id,token:auth.token,name:auth.name||alias.value.trim(),until:Date.now()+30*86400000};
+  try{window[remember.checked?"localStorage":"sessionStorage"].setItem(authKey,JSON.stringify(saved));return true}
+  catch{return false}
+ }
+ function restore(){
+  const place=readLogin("sessionStorage")?"sessionStorage":"localStorage";
+  const saved=readLogin(place);
+  if(!saved)return;
+  const app=$("app");app.inert=true;btn.disabled=true;
+  btn.querySelector("span").textContent="Kết nối…";message("Đang tải tiến độ…","wait");
+  action(async()=>{
+   try{
+    const row=await rpc({action:"load",token:saved.token});
+    if(!row?.progress||saved.token!==readLogin(place)?.token)throw Object.assign(Error("login"),{code:"expired"});
+    let pending=null;
+    try{
+     const savedDraft=JSON.parse(window.sessionStorage.getItem(draftKey));
+     if(savedDraft?.id===saved.id&&savedDraft.revision===row.revision)pending=cleanProgress(savedDraft.p);
+    }catch{}
+    session=saved;apply(pending?{...row,progress:pending}:row);
+    if(pending){baseline="";changed()}
+    refreshHonor();
+   }catch(e){
+    session=null;
+    const expired=["expired","invalid","wrong"].includes(e.code);
+    if(expired)clearLogin(saved.token);
+    const info=expired?"Phiên đã hết hạn. Hãy đăng nhập lại.":"Chưa tải được tài khoản. Đang học với tư cách khách. Hãy tải lại khi có mạng.";
+    toast(info);message(info,"error");
+   }finally{app.inert=false;btn.disabled=false}
+  });
+ }
+ window.addEventListener("storage",e=>{
+  if(e.key!==authKey||!session||!e.oldValue)return;
+  try{
+   if(JSON.parse(e.oldValue)?.token!==session.token||readLogin("localStorage")?.token===session.token)return;
+   clearTimeout(timer);draft(null);session=null;stopHonor();conflict=false;revision=0;baseline="";
+   $("ranks").open=false;$("rank-list").replaceChildren();select(null,null);
+   paint();message("");toast("Đã đổi phiên ở tab khác. Đang ở chế độ khách.");
+  }catch{}
+ });
+
+
+ btn.hidden=false;paint();restore();return changed;
 };
 })();

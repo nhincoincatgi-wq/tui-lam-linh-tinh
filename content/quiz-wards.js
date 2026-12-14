@@ -48,7 +48,8 @@ function mathTask(kind,r,k){
   explanation=(up?"Hai nồng độ cùng đơn vị, lấy protein chia creatinine: "+divide(a,b):"Đổi mg thành g rồi chia cho diện tích da: "+divide(a/1000,b))+unit+". "+(ratio>= (up?2:1)?"Đạt":"Chưa đạt")+" ngưỡng protein niệu mức thận hư theo KDIGO 2025.";
  }
  const offset=[1,2,0,3,2,0,1,3,0,3,2,1][i];
- const options=[0,1,2,3].map(j=>num(value+(j-offset)*step)+unit);
+ const gap=value-offset*step<0?step/2:step;
+ const options=[0,1,2,3].map(j=>num(value+(j-offset)*gap)+unit);
  return {question,explanation,options,answer:offset};
 }
 for(const [id,groups] of Object.entries(blocks)){
