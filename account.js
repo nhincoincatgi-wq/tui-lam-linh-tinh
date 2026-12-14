@@ -3,6 +3,9 @@
 // Use a public Supabase publishable key only. Restricted by Postgres RLS.
 const base="https://ekbcojseovloexsesjbd.supabase.co",publicKey="sb_publishable_-SsliiNFj6VuMSTEMxqqyQ_t2ihxzsN";
 if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(base)||!publicKey.startsWith("sb_publishable_"))return;
+// The room is independent of study accounts: never pass a session or study data.
+let leaveRoom;
+try{leaveRoom=window.setupNhiRoom?.(base,publicKey)}catch{}
 const $=id=>document.getElementById(id);
 const btn=$("account-btn"),modal=$("nhi-account"),form=$("acct-form"),submit=$("acct-submit"),mode=$("acct-mode");
 const alias=$("acct-name"),pass=$("acct-pass"),status=$("acct-status"),user=$("acct-user");
@@ -120,7 +123,7 @@ window.setupNhiAccount=({select,snapshot,cleanProgress,toast,onHonor=()=>{}})=>{
   if(!session)return;
   if(dirty()&&!confirm("Tiến độ chưa đồng bộ có thể mất. Vẫn đăng xuất?"))return;
   clearTimeout(timer);const token=session.token;clearLogin(token);draft(null);$("ranks").open=false;$("rank-list").replaceChildren();
-  session=null;stopHonor();conflict=false;baseline="";revision=0;
+  session=null;stopHonor();leaveRoom?.();conflict=false;baseline="";revision=0;
   select(null,null);form.reset();creating=false;message("");modal.close();toast("Đã về chế độ khách.");
   rpc({action:"logout",token}).catch(()=>{});
  });
@@ -249,7 +252,7 @@ window.setupNhiAccount=({select,snapshot,cleanProgress,toast,onHonor=()=>{}})=>{
   if(e.key!==authKey||!session||!e.oldValue)return;
   try{
    if(JSON.parse(e.oldValue)?.token!==session.token||readLogin("localStorage")?.token===session.token)return;
-   clearTimeout(timer);draft(null);session=null;stopHonor();conflict=false;revision=0;baseline="";
+   clearTimeout(timer);draft(null);session=null;stopHonor();leaveRoom?.();conflict=false;revision=0;baseline="";
    $("ranks").open=false;$("rank-list").replaceChildren();select(null,null);
    paint();message("");toast("Đã đổi phiên ở tab khác. Đang ở chế độ khách.");
   }catch{}
