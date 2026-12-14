@@ -25,7 +25,7 @@ const practiceRefs={
  "tim-mach":[{name:"AHA 2024 · Kawasaki",url:"https://doi.org/10.1161/CIR.0000000000001295"},{name:"ISHLT · Hướng dẫn suy tim trẻ em",url:"https://www.ishlt.org/education-and-publications/standards-guidelines-detail/ishlt-guidelines-for-the-management-of-pediatric-heart-failure"},{name:"American Heart Association · Tứ chứng Fallot",url:"https://www.heart.org/en/health-topics/congenital-heart-defects/about-congenital-heart-defects/tetralogy-of-fallot"}],
  "so-sinh":[{name:"Khuyến nghị xử trí vàng da sơ sinh · Tạp chí Y học TP.HCM",url:"https://doi.org/10.32895/hcjm.m.2026.12.03"},{name:"AAP 2022 · Tăng bilirubin sơ sinh",url:"https://doi.org/10.1542/peds.2022-058859"},{name:"NICE NG195 · Nhiễm khuẩn sơ sinh",url:"https://www.nice.org.uk/guidance/ng195/chapter/Recommendations"}],
  "than":[{name:"KDIGO 2025 · Hội chứng thận hư ở trẻ em",url:"https://kdigo.org/guidelines/nephrotic-syndrome-in-children/"},{name:"NICE NG224 · Nhiễm trùng tiểu ở trẻ",url:"https://www.nice.org.uk/guidance/ng224/chapter/Recommendations"},{name:"RCH · Viêm cầu thận hậu liên cầu",url:"https://www.rch.org.au/clinicalguide/guideline_index/Post-streptococcal_glomerulonephritis_%28PSGN%29/"},{name:"KDIGO · Tổn thương thận cấp",url:"https://kdigo.org/guidelines/acute-kidney-injury/"}],
- "nhiem":[{name:"Bộ Y tế 292/QĐ-BYT (2024) · Tay chân miệng",url:"https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Quyet-dinh-292-QD-BYT-2024-Huong-dan-chan-doan-dieu-tri-benh-Tay-chan-mieng-598415.aspx"},{name:"Bộ Y tế 2760/QĐ-BYT (2023) · Sốt xuất huyết Dengue",url:"https://soyte.laichau.gov.vn/upload/81345/20230721/2760_QD-BYT_b2ef21fbba.pdf"},{name:"WHO 2025 · Chẩn đoán, điều trị và chăm sóc viêm màng não",url:"https://www.who.int/publications/i/item/9789240108042"}]
+ "nhiem":[{name:"Bộ Y tế 292/QĐ-BYT (2024) · Tay chân miệng",url:"https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Quyet-dinh-292-QD-BYT-2024-Huong-dan-chan-doan-dieu-tri-benh-Tay-chan-mieng-598415.aspx"},{name:"Bộ Y tế 3848/QĐ-BYT (2026) · Sốt xuất huyết Dengue",url:"https://dongnaicdc.vn/UserFiles/Docs/2026/VANBANBYT1/QD%20ban%20hanh%20SXHD%20Dengue%20-%2008Dec.signed.pdf"},{name:"Bộ Y tế 2760/QĐ-BYT (2023) · Dengue, bản cũ để đối chiếu",url:"https://benhvienhatrung.vn/wp-content/uploads/2023/07/Quyet-dinh-so-2760QD-BYT-ngay-0472023.pdf"},{name:"WHO 2025 · Chẩn đoán, điều trị và chăm sóc viêm màng não",url:"https://www.who.int/publications/i/item/9789240108042"}]
 };
 function practiceSet(target){
  const byLesson=numbered.find(l=>l.id===target),ward=byLesson?.cat??target;
@@ -244,5 +244,5 @@ if(window.setupNhiAccount){
  notifyAccount=()=>{if(!applying)changed()};
 }
 
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=20261214-lay24").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=20261214-dengue2026").catch(()=>{});
 })();
