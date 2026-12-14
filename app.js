@@ -277,7 +277,104 @@ function sectionPicker(items,idx){
 }
 // The roadmap shares the first five answers, never a later free-study cursor.
 function guided(){return location.hash.startsWith("#path/")}
-function cursorKey(progress){return guided()&&progress.idx>=5?"pathIdx":"idx"}
+// A permutation of source indices changes only the view. Answers, credits,
+// progress cursors, and the five guided questions keep their original IDs.
+function canMix(scope){return !guided()&&scope!==mixed&&scope!=="all"}
+function validOrder(order,n){
+ return Array.isArray(order)&&order.length===n&&new Set(order).size===n&&order.every(i=>Number.isInteger(i)&&i>=0&&i<n);
+}
+function interleave(items,slots,locked,avoid=-1){
+ const n=items.length,order=slots.slice(),pool=[],lessons=new Map(),types=new Map(),topics=new Map(),families=new Map();
+ function bucket(map,key){
+  if(!map.has(key))map.set(key,{size:0,used:0,last:-n-1});
+  const b=map.get(key);b.size++;return b;
+ }
+ const info=items.map((q,i)=>{
+  let label=q.group||"";
+  if(label.startsWith(q.lesson+" · "))label=label.slice(q.lesson.length+3);
+  const [kind,...parts]=label.split(" · ");
+  const topic=parts.join(" · ")||"Ôn nhanh";
+  return {i,l:bucket(lessons,q.id),k:bucket(types,kind||"Ôn nhanh"),t:bucket(topics,q.id+"|"+topic),f:bucket(families,q.family||q.credit)};
+ });
+ for(let j=0;j<n;j++)if(!locked.has(slots[j]))pool.push(info[slots[j]]);
+ // Do not try to "catch up" a long block of historical answers.
+ for(const i of locked){
+  const {l,k,t}=info[i];l.size--;k.size--;t.size--;
+ }
+ const start=pool.length;
+ for(let j=0;j<n;j++){
+  let pick=info[slots[j]];
+  if(!locked.has(slots[j])){
+   // Deficit scheduling spreads scarce cases through the entire set rather
+   // than exhausting them at the beginning. Penalize recent related stems.
+   const next=locked.has(slots[j+1])?info[slots[j+1]]:null;
+   const fraction=(start-pool.length+1)/start;
+   let high=-Infinity,best=0;
+   for(let a=0;a<pool.length;a++){
+    const {i,l,k,t,f}=pool[a];
+    let score=Math.random()*2+(fraction*l.size-l.used)*5+(fraction*k.size-k.used)*4+(fraction*t.size-t.used)*2;
+    if(l.last===j-1||l===next?.l)score-=10;
+    if(k.last===j-1||k===next?.k)score-=4;
+    if(t.last===j-1||t===next?.t)score-=24;
+    else if(j-t.last<=3)score-=3;
+    if(f.size>1){
+     if(j-f.last<Math.min(16,n/5)||f===next?.f)score-=80;
+     score-=f.used*2;
+    }
+    if(start===pool.length&&i===avoid&&start>1)continue;
+    if(score>high){high=score;best=a}
+   }
+   pick=pool[best];pool[best]=pool[pool.length-1];pool.pop();
+   order[j]=pick.i;
+  }
+  for(const b of [pick.l,pick.k,pick.t,pick.f]){if(!locked.has(pick.i))b.used++;b.last=j}
+ }
+ return order;
+}
+function mixOrder(scope,p,mode){
+ const items=quizSet(scope).items,n=items.length;
+ const old=validOrder(p.order,n)?p.order:items.map((_,i)=>i);
+ const fixed=new Set(old.filter(i=>p.answers[i]!==undefined));
+ const prior=old.indexOf(p.idx);
+ if(mode==="resume"&&(fixed.size||prior>0)&&prior>=0)fixed.add(p.idx);
+ if(mode==="again"&&fixed.size===n)fixed.clear();
+ const first=old.findIndex(i=>!fixed.has(i));
+ p.order=interleave(items,old,fixed,mode==="again"?old[first]:-1);
+ delete p.grouped;
+ if(mode==="again"&&first>=0)p.idx=p.order[first];
+ else if(!fixed.has(p.idx))p.idx=p.order[0];
+}
+function viewOrder(p){return canMix(current)&&!p.grouped?p.order:null}
+function position(p){
+ const i=p[cursorKey(p)]||0,order=viewOrder(p);
+ return order?Math.max(0,order.indexOf(i)):i;
+}
+function orderControls(p,set,ix){
+ const n=set.items.length,remaining=n-Object.keys(p.answers).length;
+ const toggle=p.grouped?"Trộn xen kẽ":"Theo chủ đề";
+ const again=!p.grouped&&remaining!==1?'<button type="button" data-order="again">Trộn lại</button>':"";
+ return `<div class="quiz-mix"><strong>${p.grouped?"Theo chủ đề":"Trộn xen kẽ"}</strong>${again}<button type="button" data-order="toggle">${toggle}</button>${remaining>0&&remaining<n?'<button type="button" data-order="gap">Câu chưa làm ›</button>':""}</div>${p.grouped?sectionPicker(set.items,ix):""}`;
+}
+function changeOrder(op){
+ if(!canMix(current))return;
+ const p=quizState(current),n=quizSet(current).items.length;
+ if(!n)return;
+ if(op==="gap"){
+  const start=position(p),order=viewOrder(p);
+  for(let j=1;j<=n;j++){
+   const pos=(start+j)%n;
+   if(p.answers[order?.[pos]??pos]===undefined){moveQuiz(pos);return}
+  }
+  return;
+ }
+ if(op==="toggle"&&!p.grouped){p.grouped=true;delete p.order}
+ else mixOrder(current,p,"again");
+ save();route(false);
+ toast(p.grouped?"Đã xếp theo chủ đề.": "Đã trộn câu hỏi. Giữ nguyên đáp án đã chọn.");
+}
+
+
+function cursorKey(progress){return guided()&&(progress.order||progress.grouped||progress.idx>=5)?"pathIdx":"idx"}
 function activeSet(scope){
  const set=quizSet(scope);
  return guided()?{...set,items:set.items.slice(0,5)}:set;
@@ -285,7 +382,8 @@ function activeSet(scope){
 function moveQuiz(index){
  const q=quizState(current),n=activeSet(current).items.length;
  if(!n||!Number.isInteger(index))return;
- q[cursorKey(q)]=Math.max(0,Math.min(n-1,index));
+ const pos=Math.max(0,Math.min(n-1,index));
+ q[cursorKey(q)]=viewOrder(q)?.[pos]??pos;
  save();route(false);
  const top=root.querySelector?.(".quiz-top");
  if(top){
@@ -296,15 +394,23 @@ function moveQuiz(index){
 function quizPage(scope){
  const isExam=scope===mixed;
  if(isExam&&!state.quizProgress[mixed])newExam();
- const set=activeSet(scope),n=set.items.length;
+ let set=activeSet(scope);const n=set.items.length;
  if(isExam&&!n)return '<div class="empty">Chưa tải đủ kho câu hỏi. Hãy kết nối mạng và tải lại trang. <a href="#study">Về ôn tập</a></div>';
- if(!n)return `<div class="empty">Chưa có đề cho mục này. <a href="#study">Về ôn tập</a></div>`;const qstate=quizState(scope),ix=Math.min(Math.max(qstate[cursorKey(qstate)]||0,0),n-1),q=set.items[ix],selected=qstate.answers[ix],answered=set.items.reduce((total,item,i)=>total+Number(qstate.answers[i]!==undefined),0),score=set.items.reduce((v,x,i)=>v+(qstate.answers[i]===x.answer?1:0),0);return `<div class="topline"><a class="crumb" href="${set.back}">‹ ${guided()?"Về lộ trình":"Về ôn tập"}</a><button class="secondary" id="quiz-reset">${isExam?"Bốc đề mới":guided()?"Làm lại 5 câu":"Làm lại đề"}</button></div><div class="page-head"><span class="label">${set.practice?"TRẮC NGHIỆM TÌNH HUỐNG":"TRẮC NGHIỆM"}</span><h1>${esc(set.title)}</h1>${isExam?`<p class="muted">${examSize} câu ngẫu nhiên · ${perWard} câu mỗi khoa. Đề mới không lặp câu của đề ngay trước.${Object.keys(state.quizProgress.all?.answers||{}).length?' <a href="#quiz/old85">Xem đề cũ 85 câu ›</a>':""}</p>`:""}<div class="reward-hint"><b>🙏 Lượt lạy còn lại: ${fmt(state.prayerCredits)}</b><span>${state.rewards[q.credit]?"Câu này đã được tính lượt.":"Chọn đáp án để nhận 1 lượt, không cần trả lời đúng."}</span></div></div><div class="reader"><article class="article">${isExam?"":sectionPicker(set.items,ix)}<div class="quiz-top"><span>Câu ${ix+1}/${n}</span><span class="status">${isExam?esc(cat(q.cat).title)+" · ":""}${esc(q.lesson)}</span></div><div class="progress"><span style="width:${Math.round(100*answered/n)}%"></span></div>${lab.tools(q)}<h2 class="quiz-question">${esc(q.question)}</h2><div class="quiz-options">${q.options.map((v,j)=>`<button class="quiz-option ${selected!==undefined&&j===q.answer?"correct":""} ${selected===j&&j!==q.answer?"wrong":""}" data-choice="${j}" ${selected!==undefined?"disabled":""}><span class="choice-letter">${"ABCD"[j]}</span><span>${esc(v)}</span><b>${selected!==undefined&&j===q.answer?"✓":selected===j?"✕":""}</b></button>`).join("")}</div>${selected!==undefined?`<div class="model-answer ${selected===q.answer?"pass":"fail"}"><b>${selected===q.answer?"Chính xác!":"Chưa đúng."} Đáp án: ${"ABCD"[q.answer]}</b><p>${esc(q.explanation)}</p></div>`:""}<div class="btns quiz-nav"><button class="secondary" data-quiz-step="-1" ${ix===0?"disabled":""}>‹ Câu trước</button><button class="btn" data-quiz-step="1" ${ix===n-1?"disabled":""}>Câu sau ›</button></div>${answered===n?`<div class="review-box"><h3>Kết quả: ${score}/${n} câu đúng (${Math.round(100*score/n)}%)</h3><p>Chọn các câu màu đỏ trong bảng câu hỏi để xem lại phần sai. ${score/n>=.8?"Đã đạt mức điểm ôn tập.":"Hãy ôn lại rồi làm lại đề để đạt từ 80%."}</p><a class="secondary" href="#home">${set.practice?"Về trang chủ ›":"Về trang chủ sử dụng lượt lạy ›"}</a></div>`:""}</article><aside class="side"><h3>Kết quả</h3><div class="score">${score}<small>/${n}</small></div><p>Đã trả lời ${answered}/${n} câu</p><div class="qgrid">${set.items.map((x,j)=>`<button class="qnum ${j===ix?"current":""} ${qstate.answers[j]===undefined?"":qstate.answers[j]===x.answer?"ok":"bad"}" data-quiz-jump="${j}" aria-label="Câu ${j+1}">${j+1}</button>`).join("")}</div><p class="small muted" style="margin-top:12px">Xanh: đúng · Đỏ: sai · Trắng: chưa làm</p>${set.refs?.length?`<details><summary>Nguồn đối chiếu</summary><div class="sources">${set.refs.map(s=>`<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)} ↗</a>`).join("")}</div></details>`:""}</aside></div>`}
+ if(!n)return `<div class="empty">Chưa có đề cho mục này. <a href="#study">Về ôn tập</a></div>`;
+ const qstate=quizState(scope),mixable=canMix(scope);
+ if(mixable&&!qstate.grouped&&!validOrder(qstate.order,n)){
+  mixOrder(scope,qstate,"resume");save();
+ }
+ const order=viewOrder(qstate);
+ if(order)set={...set,items:order.map(i=>set.items[i])};
+ const answers=order?order.map(i=>qstate.answers[i]):qstate.answers;
+ const ix=Math.min(Math.max(position(qstate),0),n-1),q=set.items[ix],selected=answers[ix],answered=set.items.reduce((total,item,i)=>total+Number(answers[i]!==undefined),0),score=set.items.reduce((v,x,i)=>v+(answers[i]===x.answer?1:0),0);return `<div class="topline"><a class="crumb" href="${set.back}">‹ ${guided()?"Về lộ trình":"Về ôn tập"}</a><button class="secondary" id="quiz-reset">${isExam?"Bốc đề mới":guided()?"Làm lại 5 câu":"Làm lại đề"}</button></div><div class="page-head"><span class="label">${set.practice?"TRẮC NGHIỆM TÌNH HUỐNG":"TRẮC NGHIỆM"}</span><h1>${esc(set.title)}</h1>${isExam?`<p class="muted">${examSize} câu ngẫu nhiên · ${perWard} câu mỗi khoa. Đề mới không lặp câu của đề ngay trước.${Object.keys(state.quizProgress.all?.answers||{}).length?' <a href="#quiz/old85">Xem đề cũ 85 câu ›</a>':""}</p>`:""}<div class="reward-hint"><b>🙏 Lượt lạy còn lại: ${fmt(state.prayerCredits)}</b><span>${state.rewards[q.credit]?"Câu này đã được tính lượt.":"Chọn đáp án để nhận 1 lượt, không cần trả lời đúng."}</span></div></div><div class="reader"><article class="article">${mixable?orderControls(qstate,set,ix):""}<div class="quiz-top"><span>Câu ${ix+1}/${n}</span><span class="status">${isExam?esc(cat(q.cat).title)+" · ":""}${esc(q.lesson)}</span></div><div class="progress"><span style="width:${Math.round(100*answered/n)}%"></span></div>${lab.tools(q)}<h2 class="quiz-question">${esc(q.question)}</h2><div class="quiz-options">${q.options.map((v,j)=>`<button class="quiz-option ${selected!==undefined&&j===q.answer?"correct":""} ${selected===j&&j!==q.answer?"wrong":""}" data-choice="${j}" ${selected!==undefined?"disabled":""}><span class="choice-letter">${"ABCD"[j]}</span><span>${esc(v)}</span><b>${selected!==undefined&&j===q.answer?"✓":selected===j?"✕":""}</b></button>`).join("")}</div>${selected!==undefined?`<div class="model-answer ${selected===q.answer?"pass":"fail"}"><b>${selected===q.answer?"Chính xác!":"Chưa đúng."} Đáp án: ${"ABCD"[q.answer]}</b><p>${esc(q.explanation)}</p></div>`:""}<div class="btns quiz-nav"><button class="secondary" data-quiz-step="-1" ${ix===0?"disabled":""}>‹ Câu trước</button><button class="btn" data-quiz-step="1" ${ix===n-1?"disabled":""}>Câu sau ›</button></div>${answered===n?`<div class="review-box"><h3>Kết quả: ${score}/${n} câu đúng (${Math.round(100*score/n)}%)</h3><p>Chọn các câu màu đỏ trong bảng câu hỏi để xem lại phần sai. ${score/n>=.8?"Đã đạt mức điểm ôn tập.":"Hãy ôn lại rồi làm lại đề để đạt từ 80%."}</p><a class="secondary" href="#home">${set.practice?"Về trang chủ ›":"Về trang chủ sử dụng lượt lạy ›"}</a></div>`:""}</article><aside class="side"><h3>Kết quả</h3><div class="score">${score}<small>/${n}</small></div><p>Đã trả lời ${answered}/${n} câu</p><div class="qgrid">${set.items.map((x,j)=>`<button class="qnum ${j===ix?"current":""} ${answers[j]===undefined?"":answers[j]===x.answer?"ok":"bad"}" data-quiz-jump="${j}" aria-label="Câu ${j+1}">${j+1}</button>`).join("")}</div><p class="small muted" style="margin-top:12px">Xanh: đúng · Đỏ: sai · Trắng: chưa làm</p>${set.refs?.length?`<details><summary>Nguồn đối chiếu</summary><div class="sources">${set.refs.map(s=>`<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)} ↗</a>`).join("")}</div></details>`:""}</aside></div>`}
 function validLink(value){try{const u=new URL(value);return u.protocol==="https:"||u.protocol==="http:"?u.href:""}catch{return ""}}
 function privateNotes(l){const link=validLink(state.docLink),lecture=validLink(state.lectureLink);return `<h2>Ghi chú của em</h2><p class="muted">Ghi chép chỉ lưu trên trình duyệt này, không gửi lên GitHub.</p><div class="btns" style="margin-bottom:18px">${link?`<a class="secondary" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Mở tài liệu tổng ôn ↗</a>`:`<a class="secondary" href="#resources">Thêm tài liệu riêng ›</a>`}${lecture?`<a class="secondary" href="${esc(lecture)}" target="_blank" rel="noopener noreferrer">Bài giảng ↗</a>`:""}</div><label for="private-note" class="label">Ghi chú bài ${esc(l.title)}</label><textarea id="private-note" class="note" rows="12" placeholder="Ghi lại chẩn đoán, tiêu chuẩn, biện luận, CLS và điều trị từ bài giảng của khoa...">${esc(state.notes[l.id]||"")}</textarea><button class="btn" data-save-note="${l.id}">Lưu ghi chú</button><p class="muted small" style="margin-top:12px">Sau khi học xong, chuyển sang Vấn đáp để tự kiểm tra.</p>`}
 function resources(){return `<div class="page-head"><p class="crumb"><a href="#home">Trang chủ</a> / Tài liệu</p><h1>Tài liệu riêng</h1><p class="muted">Thêm đường dẫn Google Docs và thư mục bài giảng trên thiết bị này; đường dẫn này không công khai lên repo.</p></div><div class="article"><h3>Google Docs tổng ôn</h3><label class="label" for="doc-link">Đường dẫn tài liệu</label><input id="doc-link" class="search" type="url" placeholder="https://docs.google.com/document/d/..." value="${esc(state.docLink)}"><h3>Thư mục bài giảng</h3><label class="label" for="lecture-link">Đường dẫn Google Drive (không bắt buộc)</label><input id="lecture-link" class="search" type="url" placeholder="https://drive.google.com/drive/folders/..." value="${esc(state.lectureLink)}"><div class="btns" style="margin-top:17px"><button class="btn" id="save-links">Lưu tài liệu</button>${validLink(state.docLink)?`<a class="secondary" href="${esc(validLink(state.docLink))}" target="_blank" rel="noopener noreferrer">Mở Docs ↗</a>`:""}${validLink(state.lectureLink)?`<a class="secondary" href="${esc(validLink(state.lectureLink))}" target="_blank" rel="noopener noreferrer">Mở Drive ↗</a>`:""}</div><p class="notice" style="margin-top:20px">Liên kết, ghi chú riêng và bản nháp tự luận chỉ lưu trong trình duyệt này. Không nhập thông tin định danh người bệnh.</p></div><section class="section"><h2>Nguồn học thuật đã đối chiếu</h2>${sourceList(sources)}</section>`}
 function route(scroll=true){let [page,param]=location.hash.slice(1).split("/");if(!["home","study","lesson","resources","quiz","path","practice"].includes(page))page="home";document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active",a.dataset.nav===(["lesson","quiz"].includes(page)?"study":page)));
 if(page==="practice"){current="";root.innerHTML=lab.show(param);document.title="Luyện thi | Nhi Y6"}else if(page==="path"){pathRoute(param)}else if(page==="home"){resetDay();save();root.innerHTML=home();document.title="Cầu qua môn | Nhi Y6"}else if(page==="study"){filter=param||"all";if(!["all","saved","unread",...categories.map(c=>c.id)].includes(filter))filter="all";root.innerHTML=study();document.title="Ôn tập Nhi khoa | Cầu qua môn"}else if(page==="quiz"){current=!param||param==="all"?mixed:param==="old85"?"all":param;root.innerHTML=quizPage(current);document.title="Trắc nghiệm | Cầu qua môn"}else if(page==="resources"){root.innerHTML=resources();document.title="Tài liệu | Cầu qua môn"}else{const l=lessons.find(x=>x.id===param);if(!l){location.hash="study";return}if(current!==l.id){tab="theory";openCase=false;current=l.id}state.last=l.id;save();root.innerHTML=lesson(l);document.title=l.title+" | Cầu qua môn"}const grid=root.querySelector?.(".qgrid");if(grid){const item=grid.querySelector(".current");if(item)grid.scrollTop=item.getBoundingClientRect().top-grid.getBoundingClientRect().top-grid.clientHeight/2}if(scroll)window.scrollTo(0,0)}
-document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.lab){lab.click(b);return}if(b.dataset.jr){pathFinish(b.dataset.jr);return}if(b.id==="quiz-reset"){const target=quizState(current);
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.order){changeOrder(b.dataset.order);return}if(b.dataset.lab){lab.click(b);return}if(b.dataset.jr){pathFinish(b.dataset.jr);return}if(b.id==="quiz-reset"){const target=quizState(current);
  if(current===mixed){
   if(Object.keys(target.answers).length&&!confirm("Bốc đề mới và thay kết quả đề hiện tại? Lượt lạy đã nhận vẫn được giữ."))return;
   if(!newExam()){toast("Chưa đủ câu mới. Hãy tải lại trang.");return}
@@ -316,9 +422,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   const set=quizSet(current);
   if(Object.keys(target.answers).length&&!confirm("Làm lại "+set.items.length+" câu "+set.title+"? Lượt lạy đã nhận vẫn được giữ."))return;
   target.answers={};delete target.pathIdx;
+  if(canMix(current)&&!target.grouped)mixOrder(current,target,"again");
  }
- target[cursorKey(target)]=0;save();route(false);toast("Đã bắt đầu lại");return}
- if(b.dataset.choice!==undefined){const set=activeSet(current),q=quizState(current),ix=q[cursorKey(q)]||0;if(q.answers[ix]===undefined&&set.items[ix]){q.answers[ix]=Number(b.dataset.choice);lab.record(set.items[ix].credit,q.answers[ix]);const reward=grantCredit(set.items[ix].credit);save();route(false);if(reward)toast("🙏 +1 lượt lạy")}return}if(b.dataset.quizJump!==undefined){moveQuiz(Number(b.dataset.quizJump));return}if(b.dataset.quizStep!==undefined){const q=quizState(current);moveQuiz((q[cursorKey(q)]||0)+Number(b.dataset.quizStep));return}if(b.dataset.toggleCase!==undefined){openCase=!openCase;route(false);return}if(b.id==="save-links"){const doc=document.getElementById("doc-link").value.trim(),lec=document.getElementById("lecture-link").value.trim();if((doc&&!validLink(doc))||(lec&&!validLink(lec))){toast("Đường dẫn không hợp lệ");return}state.docLink=doc;state.lectureLink=lec;save();route(false);toast("Đã lưu tài liệu riêng");return}if(b.dataset.saveNote){state.notes[b.dataset.saveNote]=document.getElementById("private-note").value;save();toast("Đã lưu ghi chú riêng");return}if(b.id==="theme"){state.theme=state.theme==="dark"?"light":"dark";save();theme();return}if(b.id==="pray"){resetDay();if(state.prayerCredits<1){toast("Học bài hoặc trả lời câu hỏi mới để nhận lượt lạy");return}state.prayerCredits--;state.merit++;state.today++;save();for(const [id,v] of [["merit-total",state.merit],["merit-today",state.today],["prayer-credits",state.prayerCredits]]){const n=document.getElementById(id);n.textContent=fmt(v);n.classList.remove("pulse");void n.offsetWidth;n.classList.add("pulse")}b.disabled=state.prayerCredits<1;b.setAttribute("aria-disabled",String(b.disabled));b.textContent=b.disabled?"🔒 Chưa có lượt lạy":"🙏 Lạy Phật (−1 lượt)";document.getElementById("prayer-tip").textContent=b.disabled?"Hết lượt lạy rồi. Học thêm bài để tích lượt mới nha!":"Em còn "+fmt(state.prayerCredits)+" lượt lạy đã tích lũy.";const shrine=document.getElementById("shrine");shrine.classList.add("praying");setTimeout(()=>shrine.classList.remove("praying"),300);toast("🙏 +1 công đức");return}if(b.dataset.filter){query=document.getElementById("search")?.value||"";location.hash="study"+(b.dataset.filter==="all"?"":"/"+b.dataset.filter);return}if(b.dataset.star){const id=b.dataset.star;const was=state.saved.includes(id);state.saved=was?state.saved.filter(x=>x!==id):[...state.saved,id];save();route(false);toast(was?"Đã bỏ đánh dấu":"Đã lưu bài");return}if(b.dataset.done){const id=b.dataset.done,was=state.done.includes(id);state.done=was?state.done.filter(x=>x!==id):[...state.done,id];const gain=!was&&rewardLesson(id);save();route(false);toast(was?"Đã bỏ hoàn thành":gain?"🙏 +1 lượt lạy · Đã học xong":"Đã đánh dấu học xong");return}if(b.dataset.tab){tab=b.dataset.tab;route(false);return}});
+ target[cursorKey(target)]=viewOrder(target)?.[0]??0;save();route(false);toast("Đã bắt đầu lại");return}
+ if(b.dataset.choice!==undefined){const set=activeSet(current),q=quizState(current),ix=q[cursorKey(q)]||0;if(q.answers[ix]===undefined&&set.items[ix]){q.answers[ix]=Number(b.dataset.choice);lab.record(set.items[ix].credit,q.answers[ix]);const reward=grantCredit(set.items[ix].credit);save();route(false);if(reward)toast("🙏 +1 lượt lạy")}return}if(b.dataset.quizJump!==undefined){moveQuiz(Number(b.dataset.quizJump));return}if(b.dataset.quizStep!==undefined){const q=quizState(current);moveQuiz(position(q)+Number(b.dataset.quizStep));return}if(b.dataset.toggleCase!==undefined){openCase=!openCase;route(false);return}if(b.id==="save-links"){const doc=document.getElementById("doc-link").value.trim(),lec=document.getElementById("lecture-link").value.trim();if((doc&&!validLink(doc))||(lec&&!validLink(lec))){toast("Đường dẫn không hợp lệ");return}state.docLink=doc;state.lectureLink=lec;save();route(false);toast("Đã lưu tài liệu riêng");return}if(b.dataset.saveNote){state.notes[b.dataset.saveNote]=document.getElementById("private-note").value;save();toast("Đã lưu ghi chú riêng");return}if(b.id==="theme"){state.theme=state.theme==="dark"?"light":"dark";save();theme();return}if(b.id==="pray"){resetDay();if(state.prayerCredits<1){toast("Học bài hoặc trả lời câu hỏi mới để nhận lượt lạy");return}state.prayerCredits--;state.merit++;state.today++;save();for(const [id,v] of [["merit-total",state.merit],["merit-today",state.today],["prayer-credits",state.prayerCredits]]){const n=document.getElementById(id);n.textContent=fmt(v);n.classList.remove("pulse");void n.offsetWidth;n.classList.add("pulse")}b.disabled=state.prayerCredits<1;b.setAttribute("aria-disabled",String(b.disabled));b.textContent=b.disabled?"🔒 Chưa có lượt lạy":"🙏 Lạy Phật (−1 lượt)";document.getElementById("prayer-tip").textContent=b.disabled?"Hết lượt lạy rồi. Học thêm bài để tích lượt mới nha!":"Em còn "+fmt(state.prayerCredits)+" lượt lạy đã tích lũy.";const shrine=document.getElementById("shrine");shrine.classList.add("praying");setTimeout(()=>shrine.classList.remove("praying"),300);toast("🙏 +1 công đức");return}if(b.dataset.filter){query=document.getElementById("search")?.value||"";location.hash="study"+(b.dataset.filter==="all"?"":"/"+b.dataset.filter);return}if(b.dataset.star){const id=b.dataset.star;const was=state.saved.includes(id);state.saved=was?state.saved.filter(x=>x!==id):[...state.saved,id];save();route(false);toast(was?"Đã bỏ đánh dấu":"Đã lưu bài");return}if(b.dataset.done){const id=b.dataset.done,was=state.done.includes(id);state.done=was?state.done.filter(x=>x!==id):[...state.done,id];const gain=!was&&rewardLesson(id);save();route(false);toast(was?"Đã bỏ hoàn thành":gain?"🙏 +1 lượt lạy · Đã học xong":"Đã đánh dấu học xong");return}if(b.dataset.tab){tab=b.dataset.tab;route(false);return}});
 document.addEventListener("input",e=>{if(e.target.dataset?.case){const [id,j]=e.target.dataset.case.split(":");state.caseDrafts[id]??={};state.caseDrafts[id][j]=e.target.value;save();return}if(e.target.id==="search"){query=e.target.value;document.getElementById("lesson-list").innerHTML=cards()}});
 document.addEventListener("change",e=>{if(e.target.id==="quiz-section"){moveQuiz(Number(e.target.value));return}if(e.target.dataset.check!==undefined){const i=Number(e.target.dataset.check),list=state.oral[current]||[];state.oral[current]=e.target.checked?[...new Set([...list,i])]:list.filter(x=>x!==i);save();route(false)}});
 // Read the latest full record, not just the merit counters. An older tab
@@ -369,7 +476,13 @@ function cleanProgress(p){
   }
   quizProgress[id]={answers,idx:Math.min(count(q.idx),n-1)};
   if(isExam)quizProgress[id].draw=q.draw.slice();
-  else if(Number.isInteger(q.pathIdx))quizProgress[id].pathIdx=Math.min(count(q.pathIdx),4);
+  else{
+   if(Number.isInteger(q.pathIdx))quizProgress[id].pathIdx=Math.min(count(q.pathIdx),4);
+   if(id!=="all"){
+    if(q.grouped===true)quizProgress[id].grouped=true;
+    else if(validOrder(q.order,n))quizProgress[id].order=q.order.slice();
+   }
+  }
  }
  const rewards={};
  for(const id of ids)if(s.rewards?.["l:"+id]===true)rewards["l:"+id]=true;
@@ -398,5 +511,5 @@ if(window.setupNhiAccount){
  notifyAccount=()=>{if(!applying)changed()};
 }
 
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=20261214-chat32").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=20261214-mix33").catch(()=>{});
 })();

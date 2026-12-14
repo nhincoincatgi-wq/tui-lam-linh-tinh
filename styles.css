@@ -250,3 +250,9 @@ html[data-theme="dark"] #merit-honor{
  .lab-actions button{padding:7px 8px}.lab-bar~.reader .quiz-question{font-size:19px}
 }
 
+
+.quiz-mix{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.quiz-mix strong{margin-right:auto;font-size:13px;color:var(--green)}
+.quiz-mix button{font-size:13px;font-weight:600;padding:8px 12px;background:var(--soft);color:var(--green);border:1px solid transparent;border-radius:10px;line-height:1.4}
+.quiz-mix button:hover{border-color:var(--green)}
+@media(max-width:590px){.quiz-mix{gap:6px;margin-bottom:12px;padding-bottom:10px}.quiz-mix button{padding:8px 9px;font-size:12px}.quiz-mix strong{font-size:12px}}
