@@ -1,0 +1,146 @@
+(()=>{
+"use strict";
+// Use a public Supabase publishable key only. Restricted by Postgres RLS.
+const base="https://ekbcojseovloexsesjbd.supabase.co",publicKey="sb_publishable_-SsliiNFj6VuMSTEMxqqyQ_t2ihxzsN";
+if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(base)||!publicKey.startsWith("sb_publishable_"))return;
+const $=id=>document.getElementById(id);
+const btn=$("account-btn"),modal=$("nhi-account"),form=$("acct-form"),submit=$("acct-submit"),mode=$("acct-mode");
+const alias=$("acct-name"),pass=$("acct-pass"),status=$("acct-status"),user=$("acct-user");
+const message=(msg,badge="")=>{status.textContent=msg;btn.dataset.state=badge;btn.title=badge?msg:"Tài khoản"};
+let creating=false,busy=false,session=null,revision=0,baseline="",timer,flight,conflict=false;
+function paint(){
+ form.hidden=!!session;user.hidden=!session;
+ $("acct-title").textContent=session?"Tài khoản":creating?"Tạo tài khoản":"Đăng nhập";
+ $("acct-who").textContent=session?.name||"";
+ btn.querySelector("span").textContent=session?"Tài khoản":"Đăng nhập";
+ submit.textContent=creating?"Đăng ký":"Đăng nhập";
+ mode.textContent=creating?"Đã có tài khoản? Đăng nhập":"Chưa có tài khoản? Đăng ký";
+ pass.autocomplete=creating?"new-password":"current-password";
+ for(const el of [mode,submit,alias,pass,$("acct-sync"),$("acct-logout"),$("acct-close")])el.disabled=busy;
+}
+async function rpc(req){
+ const res=await fetch(base+"/rest/v1/rpc/nhi_study",{method:"POST",cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",
+  headers:{apikey:publicKey,"Content-Type":"application/json"},body:JSON.stringify({req}),signal:AbortSignal.timeout(16000)});
+ const data=await res.json();
+ if(!res.ok||data.error&&data.error!=="conflict")throw Object.assign(Error("request"),{code:data.error});
+ return data;
+}
+async function table(revision,progress){
+ const row=await rpc({action:progress?"save":"load",token:session.token,revision,progress});
+ return row.error==="conflict"||!row.progress?[]:[row];
+}
+window.setupNhiAccount=({select,snapshot,cleanProgress,toast})=>{
+ const dirty=()=>!!session&&JSON.stringify(snapshot())!==baseline;
+ const ok=()=>message("Đã đồng bộ tiến độ.","ok");
+ function apply(row){
+  const p=cleanProgress(row.progress);
+  revision=row.revision;conflict=false;
+  select(session.id,p);
+  baseline=JSON.stringify(snapshot());ok();
+ }
+ function changed(){
+  if(!session||conflict||!dirty())return;
+  clearTimeout(timer);message("Đang lưu tiến độ…","wait");timer=setTimeout(()=>sync(false),600);
+ }
+ function sync(manual){
+  clearTimeout(timer);
+  if(flight)return flight;
+  flight=(async()=>{
+   if(!session)return;
+   if(manual){
+    const [row]=await table();
+    if(!row)throw Error("progress");
+    if(row.revision!==revision){
+     if(!dirty()||confirm("Máy khác vừa lưu bài. Chọn OK để dùng bản trên mạng và thay tiến độ trong tab này. Chọn Hủy để giữ nguyên.")){apply(row);return}
+     if(!confirm("Thay bản trên mạng bằng tiến độ trong tab này?")){conflict=true;message("Hai bản khác nhau. Bấm Đồng bộ ngay để chọn bản cần giữ.","error");return}
+     revision=row.revision;
+    }
+    conflict=false;
+   }
+   if(!dirty()){ok();return}
+   const data=snapshot();
+   const rows=await table(revision,data);
+   if(!rows?.length){conflict=true;message("Máy khác đã lưu bài. Bấm Đồng bộ ngay để chọn bản cần giữ.","error");toast("Có bản mới trên máy khác. Mở Tài khoản để đồng bộ.");return}
+   revision=rows[0].revision;baseline=JSON.stringify(data);
+   if(dirty())changed();else ok();
+  })().catch(()=>message("Chưa đồng bộ. Kiểm tra mạng rồi bấm Đồng bộ ngay.","error")).finally(()=>{flight=null});
+  return flight;
+ }
+ async function enter(auth){
+  if(!auth?.id||!auth.token)throw Error("login");
+  const guest=snapshot();
+  session=auth;
+  try{
+   let [row]=await table();
+   if(!row){
+    const g=guest.study;
+    const hasData=g.merit||g.done.length||g.saved.length||g.prayerCredits||Object.keys(g.oral).length||
+      Object.values(g.quizProgress).some(q=>Object.keys(q.answers).length)||guest.path.last||Object.keys(guest.path.read).length;
+    const copy=hasData&&confirm("Đưa tiến độ khách trên máy này vào tài khoản mới? Chọn Hủy để bắt đầu từ đầu. Dữ liệu khách vẫn được giữ riêng.");
+    [row]=await table(0,copy?guest:cleanProgress({version:1,study:{},path:{}}));
+   }
+   apply(row);form.reset();modal.close();toast("Đã đăng nhập và đồng bộ.");
+  }catch(err){session=null;throw err}
+ }
+ async function action(fn){
+  if(busy)return;
+  busy=true;paint();
+  try{await fn()}catch(err){
+   message(({taken:"Tên đã có người dùng. Chọn tên khác nhé.",wrong:"Tên hoặc PIN chưa đúng.",wait:"Nhập sai nhiều lần. Thử lại sau 15 phút.",invalid:"Dùng tên không dấu và PIN đúng 4 số.",expired:"Hết phiên. Hãy đăng nhập lại."})[err.code]||"Chưa kết nối được. Hãy kiểm tra mạng rồi thử lại.");
+  }finally{busy=false;paint()}
+ }
+ form.onsubmit=e=>{
+  e.preventDefault();action(async()=>{
+   message(creating?"Đang tạo tài khoản…":"Đang đăng nhập…");
+   const body={action:creating?"register":"login",name:alias.value.trim(),pin:pass.value};pass.value="";
+   const auth=await rpc(body);
+   await enter(auth);
+  });
+ };
+ mode.onclick=()=>{creating=!creating;pass.value="";message("");paint()};
+ btn.onclick=()=>{paint();modal.showModal()};
+ $("acct-close").onclick=()=>modal.close();
+ modal.oncancel=e=>{if(busy)e.preventDefault()};
+ modal.onclose=()=>{pass.value="";if(!session){message("");creating=false}};
+ $("acct-sync").onclick=()=>action(async()=>{if(flight)await flight;await sync(true)});
+ $("acct-logout").onclick=()=>action(async()=>{
+  if(flight)await flight;
+  if(dirty())await sync(false);
+  if(dirty()&&!confirm("Tiến độ chưa đồng bộ có thể mất. Vẫn đăng xuất?"))return;
+  clearTimeout(timer);const token=session.token;$("ranks").open=false;$("rank-list").replaceChildren();
+  session=null;conflict=false;baseline="";revision=0;
+  select(null,null);form.reset();creating=false;message("");modal.close();toast("Đã về chế độ khách.");
+  rpc({action:"logout",token}).catch(()=>{});
+ });
+ window.addEventListener("beforeunload",e=>{if(dirty()){e.preventDefault();e.returnValue=""}});
+ window.addEventListener("online",()=>{if(!busy&&!conflict&&dirty())sync(false)});
+ document.addEventListener("visibilitychange",()=>{
+  if(!session||busy||flight||conflict)return;
+  if(document.hidden){if(dirty())sync(false)}
+  else if(!dirty()&&!document.querySelector("textarea:focus,input:focus"))sync(true);
+ });
+ const ranks=$("ranks"),list=$("rank-list"),join=$("listed");
+ async function board(listed){
+  const active=session;if(!active)return;
+  join.disabled=true;list.textContent="Đang tải…";
+  try{
+   if(flight)await flight;
+   if(dirty())await sync(false);
+   const data=await rpc({action:"board",token:active.token,listed});
+   if(active!==session)return;
+   join.checked=data.listed;list.textContent="";
+   if(!data.ranks.length)list.textContent="Chưa có ai tham gia.";
+   for(const item of data.ranks){
+    const row=document.createElement("div"),label=document.createElement("span"),count=document.createElement("b");
+    label.textContent=item.place+". "+item.name;count.textContent=item.points.toLocaleString("vi-VN")+" lần lạy";
+    if(item.name===active.name)row.className="self";
+    row.append(label,count);list.append(row);
+   }
+  }catch{list.textContent="Không tải được bảng xếp hạng.";if(listed!==undefined)join.checked=!listed}
+  finally{join.disabled=false}
+ }
+ ranks.ontoggle=()=>{if(ranks.open)board()};
+ join.onchange=()=>board(join.checked);
+ btn.hidden=false;paint();return changed;
+};
+})();
