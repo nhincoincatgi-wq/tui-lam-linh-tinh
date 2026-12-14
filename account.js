@@ -29,7 +29,7 @@ async function table(revision,progress){
  const row=await rpc({action:progress?"save":"load",token:session.token,revision,progress});
  return row.error==="conflict"||!row.progress?[]:[row];
 }
-window.setupNhiAccount=({select,snapshot,cleanProgress,toast})=>{
+window.setupNhiAccount=({select,snapshot,cleanProgress,toast,onHonor=()=>{}})=>{
  const dirty=()=>!!session&&JSON.stringify(snapshot())!==baseline;
  const ok=()=>message("Đã đồng bộ tiến độ.","ok");
  function apply(row){
@@ -79,7 +79,7 @@ window.setupNhiAccount=({select,snapshot,cleanProgress,toast})=>{
     const copy=hasData&&confirm("Đưa tiến độ khách trên máy này vào tài khoản mới? Chọn Hủy để bắt đầu từ đầu. Dữ liệu khách vẫn được giữ riêng.");
     [row]=await table(0,copy?guest:cleanProgress({version:1,study:{},path:{}}));
    }
-   apply(row);form.reset();modal.close();toast("Đã đăng nhập và đồng bộ.");
+   apply(row);refreshHonor();form.reset();modal.close();toast("Đã đăng nhập và đồng bộ.");
   }catch(err){session=null;throw err}
  }
  async function action(fn){
@@ -108,7 +108,7 @@ window.setupNhiAccount=({select,snapshot,cleanProgress,toast})=>{
   if(dirty())await sync(false);
   if(dirty()&&!confirm("Tiến độ chưa đồng bộ có thể mất. Vẫn đăng xuất?"))return;
   clearTimeout(timer);const token=session.token;$("ranks").open=false;$("rank-list").replaceChildren();
-  session=null;conflict=false;baseline="";revision=0;
+  session=null;stopHonor();conflict=false;baseline="";revision=0;
   select(null,null);form.reset();creating=false;message("");modal.close();toast("Đã về chế độ khách.");
   rpc({action:"logout",token}).catch(()=>{});
  });
@@ -120,6 +120,51 @@ window.setupNhiAccount=({select,snapshot,cleanProgress,toast})=>{
   else if(!dirty()&&!document.querySelector("textarea:focus,input:focus"))sync(true);
  });
  const ranks=$("ranks"),list=$("rank-list"),join=$("listed");
+ // The honor roll uses the same opt-in board and session as the full ranking.
+ // Keep names in memory only. Vietnam's even hours are odd UTC hours.
+ const period=2*60*60*1000,offset=7*60*60*1000;
+ const nextSlot=now=>(Math.floor((now+offset)/period)+1)*period-offset;
+ const clock=time=>new Date(time).toLocaleTimeString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+ let refreshTimer,expires=0,generation=0,loading=false;
+ function stopHonor(){
+  generation++;clearTimeout(refreshTimer);expires=0;loading=false;onHonor(null);
+ }
+ function schedule(time){
+  clearTimeout(refreshTimer);expires=time;
+  refreshTimer=setTimeout(refreshHonor,Math.max(1,time-Date.now()));
+ }
+ function showLeaders(rows){
+  if(!Array.isArray(rows))throw Error("board");
+  const valid=rows.filter(r=>r&&typeof r.name==="string"&&r.name.trim()&&Number.isSafeInteger(Number(r.points))&&Number(r.points)>0);
+  const points=valid.reduce((high,r)=>Math.max(high,Number(r.points)),0);
+  const leaders=valid.filter(r=>Number(r.points)===points).map(r=>r.name);
+  const next=nextSlot(Date.now());
+  generation++;loading=false;schedule(next);
+  onHonor({names:leaders,points,next:clock(next)});
+ }
+ async function refreshHonor(){
+  if(!session||document.hidden||(location.hash&&location.hash!=="#home")||loading||Date.now()<expires)return;
+  const active=session,request=++generation;loading=true;
+  onHonor({notice:"Đang cập nhật…"});
+  try{
+   const data=await rpc({action:"board",token:active.token});
+   if(request===generation&&active===session)showLeaders(data.ranks);
+  }catch{
+   if(request!==generation||active!==session)return;
+   loading=false;onHonor({notice:"Chưa tải được thứ hạng"});
+   schedule(Math.min(nextSlot(Date.now()),Date.now()+60000));
+  }
+ }
+ document.addEventListener("visibilitychange",refreshHonor);
+ window.addEventListener("pageshow",refreshHonor);
+ window.addEventListener("hashchange",refreshHonor);
+ window.addEventListener("online",refreshHonor);
+ document.addEventListener("click",event=>{
+  if(!event.target.closest("#merit-honor")||busy)return;
+  if(session){ranks.open=true}
+  else creating=false;
+  paint();modal.showModal();
+ });
  async function board(listed){
   const active=session;if(!active)return;
   join.disabled=true;list.textContent="Đang tải…";
@@ -128,7 +173,7 @@ window.setupNhiAccount=({select,snapshot,cleanProgress,toast})=>{
    if(dirty())await sync(false);
    const data=await rpc({action:"board",token:active.token,listed});
    if(active!==session)return;
-   join.checked=data.listed;list.textContent="";
+   showLeaders(data.ranks);join.checked=data.listed;list.textContent="";
    if(!data.ranks.length)list.textContent="Chưa có ai tham gia.";
    for(const item of data.ranks){
     const row=document.createElement("div"),label=document.createElement("span"),count=document.createElement("b");

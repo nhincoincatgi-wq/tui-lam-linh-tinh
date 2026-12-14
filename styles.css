@@ -149,3 +149,30 @@ body.yt-free main#app{margin-inline:auto;padding-left:26px}
 #rank-list div{padding:8px 5px;display:flex;gap:8px;justify-content:space-between;align-items:center;border-radius:8px}
 #rank-list span{overflow-wrap:anywhere}#rank-list b{white-space:nowrap}
 #rank-list .self{color:var(--green);background:var(--soft)}
+
+/* Static, in-flow strip above the home shrine. */
+#merit-honor{
+ --ink:#543919;--bronze:#805012;--rim:#e2c27e;
+ display:flex;width:100%;align-items:center;gap:14px;
+ border:1px solid var(--rim);border-radius:15px;margin:0 0 16px;padding:11px 18px;
+ background:linear-gradient(105deg,#ffedbc,#fffbf0 63%,#fff3d6);
+ color:var(--ink);font-size:14px;text-align:left;line-height:1.5;
+}
+html[data-theme="dark"] #merit-honor{
+ --ink:#fff3ce;--bronze:#efc880;--rim:#795d30;
+ background:linear-gradient(100deg,#40351d,#262c21);
+}
+#merit-honor:hover{border-color:var(--bronze)}
+.honor-title{color:var(--bronze);display:flex;gap:10px;align-items:center;font-weight:700}
+.honor-title span{font-size:21px;line-height:1.2}
+.honor-name{font-size:16px;font-weight:800;min-width:0;overflow-wrap:anywhere}
+.honor-name b{font-size:14px;font-weight:600;white-space:nowrap}
+#merit-honor small{margin-left:auto;color:var(--bronze);font-weight:500;font-size:12px;white-space:nowrap}
+.honor-more{font-weight:700;border-left:1px solid var(--rim);padding-left:14px;font-size:13px;white-space:nowrap}
+@media(max-width:850px){
+ #merit-honor{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:9px 13px;margin-bottom:12px}
+ .honor-title{grid-column:1/-1;font-size:13px;gap:7px}
+ .honor-name{grid-column:1/-1;font-size:15px}
+ #merit-honor small{margin:0;font-size:11px;white-space:normal}
+ .honor-more{padding:0;border:0;font-size:12px}
+}
