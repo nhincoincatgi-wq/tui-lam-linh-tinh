@@ -335,3 +335,12 @@ html[data-theme="dark"] #merit-honor{
 
 .quiz-keys{display:none}
 @media(min-width:760px) and (pointer:fine){.quiz-keys{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);margin-left:auto}.quiz-keys kbd{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:5px;box-shadow:0 1px 0 var(--border);padding:1px 5px;font:inherit;font-weight:600}}
+
+.gift-rate{position:absolute;top:9px;left:9px;font:700 12px/1.6 "Be Vietnam Pro",sans-serif;background:var(--soft);color:var(--green);padding:1px 7px;border-radius:8px}
+.gift-choice[data-gift="cake"] .gift-rate{background:#f8dfab;color:#684315}
+.gift-choice .gift-goal{display:block;width:74%;height:5px;background:var(--border);border-radius:5px;overflow:hidden;margin:6px 0 3px}
+.gift-goal i{display:block;height:100%;background:var(--gold);border-radius:inherit}
+.gift-choice:not(:disabled) .gift-goal i{background:var(--green)}
+.gift-choice:not(:disabled) .gift-need{color:var(--green);font-weight:600}
+@media(max-width:420px){.gift-rate{left:5px;top:5px;font-size:11px;padding-inline:5px}.gift-choice>span:not(.gift-art){font-size:11px}.gift-choice .gift-art{font-size:48px}.gift-choices{gap:7px}}
+@media(max-height:760px){#gift-shop{padding:16px}.gift-choice{padding-block:5px}.gift-choice .gift-art{font-size:42px}.gift-choices,.gift-total{margin:9px 0}.gift-intro,.gift-history{font-size:12px}}

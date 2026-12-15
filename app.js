@@ -149,25 +149,36 @@ function newExam(){
 // Only graded answers advance this ledger. Old progress has no ordered
 // answer history, so it starts at zero without regrading past attempts.
 const gifts=[
- {id:"incense",name:"Nhang",price:1},
- {id:"tea",name:"Trà",price:2},
- {id:"lotus",name:"Hoa sen",price:3},
- {id:"cake",name:"Bánh",price:5}
+ {id:"incense",name:"Nhang",price:3,merit:6,old:1},
+ {id:"tea",name:"Trà",price:6,merit:15,old:2},
+ {id:"lotus",name:"Hoa sen",price:12,merit:36,old:3},
+ {id:"cake",name:"Bánh",price:20,merit:80,old:5}
 ];
-function spent(book){
- return gifts.reduce((sum,g)=>sum+g.price*book[g.id],0);
+// Keep the old quantity of each offering frozen across saves and devices.
+// Only gifts bought after the upgrade use the new exchange rates.
+function giftValue(book,field){
+ return gifts.reduce((sum,g)=>{
+  const prior=book.legacy[g.id],recent=book[g.id]-prior;
+  return sum+prior*g.old*(field==="price"?1:2)+recent*g[field];
+ },0);
 }
+const spent=book=>giftValue(book,"price");
+const giftMerit=()=>giftValue(state.gifts,"merit");
 function cleanGifts(raw){
  const count=x=>Number.isSafeInteger(x)&&x>=0&&x<=100000000?x:0;
  const b={earned:count(raw?.earned),run:count(raw?.run)<3?count(raw?.run):0};
- for(const g of gifts)b[g.id]=count(raw?.[g.id]);
+ b.legacy={};
+ for(const g of gifts){
+  b[g.id]=count(raw?.[g.id]);
+  b.legacy[g.id]=raw?.legacy?Math.min(b[g.id],count(raw.legacy[g.id])):b[g.id];
+ }
  if(spent(b)>b.earned)return cleanGifts(null);
  return b;
 }
 state.gifts=cleanGifts(state.gifts);
 function giftBalance(){return state.gifts.earned-spent(state.gifts)}
 // The existing ranking uses raw bows. Titles and shrine use total merit.
-function totalMerit(){return state.merit+2*spent(state.gifts)}
+function totalMerit(){return state.merit+giftMerit()}
 function scoreAnswer(right){
  const b=state.gifts;
  b.run=right?b.run+1:0;
@@ -188,53 +199,64 @@ function giftShelf(){
  if(!active.length)return '<span class="offering">An tâm · Chăm học</span>';
  return `<div class="gift-shelf" role="img" aria-label="Đã dâng: ${active.map(g=>g.name+" × "+fmt(state.gifts[g.id])).join(", ")}">${active.map(g=>giftArt(g.id)).join("")}</div>`;
 }
+function offerHint(){
+ const available=giftBalance(),next=gifts.find(g=>g.price>available);
+ if(!next)return "Chọn một hoặc nhiều lễ vật để dâng.";
+ return "Thêm "+(next.price-available)+" điểm nữa để dâng "+next.name.toLowerCase()+".";
+}
 function shop(){
  return `<dialog id="gift-shop" aria-labelledby="gift-title">
   <div class="gift-top"><h2 id="gift-title">Cúng dường</h2><button type="button" data-gift="close" aria-label="Đóng">×</button></div>
   <p class="gift-sum"><strong>${fmt(giftBalance())} điểm</strong> · Đúng liên tiếp ${state.gifts.run}/3 câu</p>
-  <p class="gift-intro">Cứ 3 câu đúng liên tiếp được 1 điểm. Chọn một hoặc nhiều lễ vật, mỗi điểm đổi được 2 công đức.</p>
+  <p class="gift-intro">Đúng 3 câu liên tiếp được 1 điểm. Mỗi điểm đổi được từ 2 đến 4 công đức, tùy lễ vật.</p>
   <div class="gift-choices">${gifts.map(g=>`<button class="gift-choice" type="button" data-gift="${g.id}" aria-pressed="false" ${giftBalance()<g.price?"disabled":""}>
-   ${giftArt(g.id)}<strong>${g.name}</strong><span>${g.price} điểm · +${g.price*2} công đức</span>
-   <small>Đã dâng: ${fmt(state.gifts[g.id])}</small></button>`).join("")}</div>
-  <div class="gift-total" id="gift-summary" role="status">${giftBalance()?"Chọn lễ vật muốn dâng.":"Làm đúng thêm "+(3-state.gifts.run)+" câu liên tiếp để nhận 1 điểm."}</div>
+   <em class="gift-rate" aria-label="${fmt(g.merit/g.price)} công đức mỗi điểm">×${fmt(g.merit/g.price)}</em>
+   ${giftArt(g.id)}<strong>${g.name}</strong><span>${g.price} điểm · +${g.merit} công đức</span>
+   <small>Đã dâng: ${fmt(state.gifts[g.id])}</small>
+   <span class="gift-goal" aria-hidden="true"><i style="width:${Math.min(100,100*giftBalance()/g.price)}%"></i></span>
+   <small class="gift-need">${giftBalance()>=g.price?"Đủ điểm":"Thiếu "+(g.price-giftBalance())+" điểm"}</small></button>`).join("")}</div>
+  <div class="gift-total" id="gift-summary" role="status">${offerHint()}</div>
   <div class="gift-buttons"><a class="secondary" href="#study">Ôn tập</a><button type="button" class="btn" id="gift-submit" data-gift="submit" disabled>Dâng lễ</button></div>
-  <p class="gift-history" id="gift-history">${fmt(state.merit)} lần lạy + ${fmt(spent(state.gifts)*2)} công đức cúng dường = ${fmt(totalMerit())} công đức</p>
+  <p class="gift-history" id="gift-history">${fmt(state.merit)} lần lạy + ${fmt(giftMerit())} công đức cúng dường = ${fmt(totalMerit())} công đức</p>
  </dialog>`;
 }
 let basket=new Set();
 function giftAction(op){
  const modal=document.getElementById("gift-shop");
  if(!modal)return;
- const cost=()=>gifts.reduce((s,g)=>s+(basket.has(g.id)?g.price:0),0);
+ const sum=field=>gifts.reduce((s,g)=>s+(basket.has(g.id)?g[field]:0),0);
  function update(){
-  const pay=cost(),remaining=giftBalance()-pay;
+  const pay=sum("price"),remaining=giftBalance()-pay;
   for(const button of modal.querySelectorAll("[data-gift][aria-pressed]")){
    const item=gifts.find(g=>g.id===button.dataset.gift);
    const chosen=basket.has(item.id);
    button.setAttribute("aria-pressed",String(chosen));
    button.disabled=!chosen&&remaining<item.price;
+   const need=button.querySelector(".gift-need"),bar=button.querySelector(".gift-goal i");
+   need.textContent=chosen?"Đã chọn":button.disabled?"Thiếu "+(item.price-remaining)+" điểm":"Đủ điểm";
+   bar.style.width=(chosen?100:Math.min(100,100*remaining/item.price))+"%";
   }
   const ok=document.getElementById("gift-submit");ok.disabled=pay<=0||remaining<0;
   document.getElementById("gift-summary").textContent=pay?
-   `−${pay} điểm · +${pay*2} công đức · Còn ${fmt(remaining)} điểm`:
-   remaining?"Chọn lễ vật muốn dâng.":"Làm đúng thêm "+(3-state.gifts.run)+" câu liên tiếp để nhận 1 điểm.";
+   `−${pay} điểm · +${sum("merit")} công đức · Còn ${fmt(remaining)} điểm`:
+   offerHint();
  }
- if(op==="open"){basket.clear();update();document.getElementById("gift-history").textContent=fmt(state.merit)+" lần lạy + "+fmt(spent(state.gifts)*2)+" công đức cúng dường = "+fmt(totalMerit())+" công đức";modal.showModal();return}
+ if(op==="open"){basket.clear();update();document.getElementById("gift-history").textContent=fmt(state.merit)+" lần lạy + "+fmt(giftMerit())+" công đức cúng dường = "+fmt(totalMerit())+" công đức";modal.showModal();return}
  if(!modal.open)return;
  if(op==="close"){modal.close();return}
  if(op==="submit"){
-  const pay=cost();if(!pay||pay>giftBalance())return;
+  const pay=sum("price"),gain=sum("merit");if(!pay||pay>giftBalance())return;
   for(const g of gifts)if(basket.has(g.id))state.gifts[g.id]++;
   basket.clear();modal.close();save();ringBell();route(false);
   const shrine=document.getElementById("shrine");
   shrine.classList.add("gift-arrive");
   shrine.scrollIntoView?.({block:"nearest"});
   document.getElementById("gift-open")?.focus?.({preventScroll:true});
-  toast("Đã dâng lễ · +"+fmt(pay*2)+" công đức");return;
+  toast("Đã dâng lễ · +"+fmt(gain)+" công đức");return;
  }
  const item=gifts.find(g=>g.id===op);if(!item)return;
  if(basket.has(op))basket.delete(op);
- else if(cost()+item.price<=giftBalance())basket.add(op);
+ else if(sum("price")+item.price<=giftBalance())basket.add(op);
  update();
 }
 
@@ -670,5 +692,5 @@ if(window.setupNhiAccount){
  notifyAccount=()=>{if(!applying)changed()};
 }
 
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=20261215-gifts35").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=20261215-tiers36").catch(()=>{});
 })();
