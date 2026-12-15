@@ -1,9 +1,9 @@
-const V="nhi-study-20261215-split40", CORE=[
+const V="nhi-study-20261215-theme41", CORE=[
  "./",
  "./index.html",
  "./assets/icon-192.webp",
  "./manifest.webmanifest",
- "./styles.css?v=20261215-split40",
+ "./styles.css?v=20261215-theme41",
  "./study-data.js?v=20261213-float16",
  "./content/ho-hap.js?v=20261213-float16",
  "./content/tieu-hoa.js?v=20261213-float16",
@@ -34,7 +34,8 @@ const V="nhi-study-20261215-split40", CORE=[
  "./room.css?v=20261214-chat32",
  "./room.js?v=20261214-chat32",
  "./account.js?v=20261214-chat32",
- "./app.js?v=20261215-split40",
+ "./app.js?v=20261215-theme41",
+ "./appearance.js?v=20261215-theme41",
  "./music.js?v=20261213-float16",
  "./pomodoro.css?v=20261215-calc39",
  "./pomodoro.js?v=20261215-calc39",
