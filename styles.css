@@ -397,3 +397,6 @@ html[data-palette] #cqm-pomo .pomo-primary,html[data-palette] #cqm-pomo #calc-ke
 
 /* Roadmap replay controls */
 .jr-reset-bar{margin-top:16px;align-items:center;flex-wrap:wrap}.jr-ward-reset{padding:10px 22px;border-top:1px solid var(--border)}.jr-reset-lesson{display:block;font-size:12px;padding:6px 9px;margin-top:6px}.jr-row>div:first-child{flex:0 1 35%;min-width:0}.jr-row>.jr-steps{flex:1 1 65%;justify-content:flex-end}.jr-reset-bar .secondary,.jr-ward-reset .secondary{font-size:13px}@media(max-width:920px){.jr-row>div:first-child,.jr-row>.jr-steps{flex:auto;justify-content:flex-start;width:100%}.jr-ward-reset{padding:10px 14px}}
+
+/* Immediate-answer preferences, shared by all practice modes. */
+.quiz-feedback-settings input[type=checkbox]{appearance:auto;accent-color:var(--green);width:20px;height:20px;margin:0;cursor:pointer;flex:none}.quiz-feedback-settings label{cursor:pointer;min-height:38px}.quiz-feedback-settings small{display:block;font-size:11px;line-height:1.5;margin:2px 0 8px}.quiz-feedback-settings input:disabled{cursor:not-allowed;opacity:.55}
