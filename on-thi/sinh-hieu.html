@@ -29,7 +29,7 @@
 <div class="answers" id="answers"></div>
 <div id="feedback" class="feedback" aria-live="polite" hidden></div>
 <button id="next" class="primary" hidden>Câu tiếp</button>
-<p class="muted">Phím A–D hoặc 1–4 để chọn. Enter để tiếp tục.</p>
+<p class="muted">Phím A–D hoặc 1–4 để chọn. ← xem lại, → hoặc Enter để tiếp tục sau khi trả lời.</p>
 </section>
 <section id="results" hidden></section>
 <details><summary>Bảng tra và các mốc bỏ trống trong tài liệu</summary><div id="reference" class="scroll"></div></details>
@@ -294,7 +294,8 @@ function show(focus=true){
   $('feedback').hidden=true;
   $('next').hidden=true;
   $('answers').replaceChildren();
-  shuffle(q.choices.map((value,i)=>({value,isCorrect:i===0}))).forEach(({value,isCorrect},i)=>{
+  current.options??=shuffle(q.choices.map((value,i)=>({value,isCorrect:i===0})));
+  current.options.forEach(({value,isCorrect},i)=>{
     const button=el('button');
     button.type='button';
     button.append(el('b','ABCD'[i]),el('span',value));
@@ -302,7 +303,11 @@ function show(focus=true){
     button.onclick=()=>answer(button);
     $('answers').append(button);
   });
-  if(focus)$('question').focus();
+  if(Number.isInteger(current.chosen)){
+    answered=true;
+    displayAnswer($('answers').children[current.chosen]);
+  }
+  if(focus)$('question').focus({preventScroll:false});
 }
 function answer(button){
   if(answered)return;
@@ -326,6 +331,11 @@ function answer(button){
       pending.push({q:practice,isReview:true,due:position+4});
     }
   }
+  current.chosen=[...$('answers').children].indexOf(button);
+  displayAnswer(button);
+}
+function displayAnswer(button){
+  const hit=button.dataset.correct==='true',q=current.q;
   [...$('answers').children].forEach(option=>{
     option.disabled=true;
     if(option.dataset.correct==='true')option.classList.add('right');
@@ -338,6 +348,7 @@ function answer(button){
 }
 function next(){
   if(!answered)return;
+  if(round[position+1]?.options){position++;show();return}
   const i=pending.findIndex(item=>item.due<=position+1);
   if(i>=0||position===round.length-1&&pending.length){
     const [item]=pending.splice(i<0?0:i,1);
@@ -374,10 +385,11 @@ $('retry').onclick=()=>buildRound(true);
 $('topic').onchange=status;
 $('next').onclick=next;
 document.addEventListener('keydown',event=>{
-  if($('quiz').hidden||event.altKey||event.ctrlKey||event.metaKey||event.repeat)return;
-  if(event.target.closest?.('select,input,textarea,button,summary'))return;
+  if($('quiz').hidden||event.altKey||event.ctrlKey||event.metaKey||event.repeat||event.shiftKey||event.isComposing||event.defaultPrevented||event.target.isContentEditable||document.querySelector('dialog[open],#pomo-panel:not([hidden])'))return;
+  if(event.target.closest?.('select,input,textarea,summary,#cqm-pomo,[contenteditable]'))return;
   const key=event.key.toLowerCase();
-  if(answered&&key==='enter'){event.preventDefault();next();return;}
+  if(key==='arrowleft'&&position>0){event.preventDefault();position--;show();return}
+  if(answered&&(key==='arrowright'||(key==='enter'&&!event.target.closest?.('button')))){event.preventDefault();next();return;}
   if(answered||!key||key.length!==1)return;
   const index='abcd'.includes(key)?'abcd'.indexOf(key):'1234'.indexOf(key);
   if(index>=0){event.preventDefault();$('answers').children[index].click();}

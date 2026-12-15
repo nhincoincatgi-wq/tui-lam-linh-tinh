@@ -1,5 +1,5 @@
 // Study tools use the original credit IDs. No PIN, notes or feedback in progress.
-window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantCredit,get,quizSet})=>{
+window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantCredit,get,quizSet,totalMerit,scoreAnswer,streakInfo,rewardToast})=>{
  const $=id=>document.getElementById(id),dayMs=86400000,wards=[...pools.keys()];
  const validDay=d=>typeof d==="string"&&/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d));
  const lab=()=>get().training;
@@ -38,7 +38,7 @@ window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantCredit,
   if(!a||!Array.isArray(a.ids)||a.ids.length!==n||unique(a.ids).length!==n||a.ids.some(id=>!bank.has(id)))return null;
   if(wards.some(w=>a.ids.filter(id=>bank.get(id).cat===w).length!==n/6))return null;
   if(mock?(!codeOK(a.code)||![30,60,90,120].includes(a.minutes)||!Number.isSafeInteger(a.end)||a.end<1||a.end>9e15):!validDay(a.code))return null;
-  return {ids:a.ids.slice(),code:a.code,ix:Number.isInteger(a.ix)&&a.ix>=0&&a.ix<n?a.ix:0,ans:answers(a.ans,n),done:a.done===true,...(mock?{end:a.end,minutes:a.minutes}:{})};
+  return {ids:a.ids.slice(),code:a.code,ix:Number.isInteger(a.ix)&&a.ix>=0&&a.ix<n?a.ix:0,ans:answers(a.ans,n),done:a.done===true,...(mock?{end:a.end,minutes:a.minutes,...(a.done===true&&Number.isInteger(a.giftPoints)&&a.giftPoints>=0&&a.giftPoints<=40?{giftPoints:a.giftPoints}:{})}:{})};
  }
  function clean(data,study){
   const last={};
@@ -62,7 +62,7 @@ window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantCredit,
   const t=lab(),d=today();
   if(!t.days.includes(d))t.days=[...t.days,d].sort().slice(-366);
  }
- function record(id,v){if(bank.has(id)){lab().last[id]=v;touch()}}
+ function record(id,v){if(bank.has(id)){lab().last[id]=v;touch();return scoreAnswer(correct(bank.get(id),v))}}
  function streak(){
   const days=new Set(lab().days);
   let stamp=Date.parse(today()),n=0;
@@ -72,7 +72,7 @@ window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantCredit,
   return n;
  }
  function title(){
-  const m=get().merit;
+  const m=totalMerit();
   return m>=1000?"Phật tổ":m>=500?"Cao tăng":m>=250?"Đại đức":m>=100?"Sa di":"Phật tử";
  }
  function countdown(){
@@ -86,7 +86,7 @@ window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantCredit,
  function grade(a){return a.ids.reduce((s,id,i)=>s+Number(correct(bank.get(id),a.ans[i])),0)}
  function tools(q,report=true){
   const star=lab().stars.includes(q.credit);
-  return `<div class="lab-actions"><button type="button" data-lab="star" data-id="${q.credit}" aria-pressed="${star}">${star?"★ Đã đánh dấu":"☆ Đánh dấu câu"}</button>${report?`<button type="button" data-lab="report" data-id="${q.credit}">Báo lỗi câu hỏi</button>`:""}</div>`;
+  return `${report?streakInfo():""}<div class="lab-actions"><button type="button" data-lab="star" data-id="${q.credit}" aria-pressed="${star}">${star?"★ Đã đánh dấu":"☆ Đánh dấu câu"}</button>${report?`<button type="button" data-lab="report" data-id="${q.credit}">Báo lỗi câu hỏi</button>`:""}<span class="quiz-keys"><kbd>1–4</kbd> Chọn A–D · <kbd>←</kbd> <kbd>→</kbd> Chuyển câu</span></div>`;
  }
  function stats(a){
   const t=lab();
@@ -101,10 +101,10 @@ window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantCredit,
  }
  function dashboard(){
   const t=lab(),m=t.mock,d=t.daily?.code===today()?t.daily:null,miss=wrong().length;
-  return `<div class="lab-head"><h1>Luyện thi</h1><span>${title()} · ${fmt(get().merit)} lần lạy · Chuỗi ${streak()} ngày</span></div>
+  return `<div class="lab-head"><h1>Luyện thi</h1><span>${title()} · ${fmt(totalMerit())} công đức · Chuỗi ${streak()} ngày</span></div>
   <div class="lab-layout"><section class="lab-primary"><div class="lab-box">
   <div class="kicker">Thi thử · 6 khoa</div><h2>120 câu trắc nghiệm</h2>
-  <p>20 câu mỗi khoa. Có thể đổi đáp án trước khi nộp. Hết giờ, bài tự chấm. Mỗi câu mới nhận 1 lượt lạy khi nộp.</p>
+  <p>20 câu mỗi khoa. Có thể đổi đáp án trước khi nộp. Hết giờ, bài tự chấm. Khi nộp: +1 lượt lạy mỗi câu mới, +1 điểm mỗi 3 câu đúng liên tiếp theo thứ tự đề. Câu sai hoặc bỏ trống ngắt chuỗi.</p>
   ${m?`<a class="lab-resume" href="#practice/mock">${m.done?"Xem kết quả · "+grade(m)+"/120":"Thi tiếp · "+counts(m)+"/120 · "+"<b id=lab-resume>"+timeText(m)+"</b>"} <span>${m.code} ›</span></a>`:""}
   ${!m||m.done?`<div class="lab-config"><label>Thời gian<select id="lab-minutes">${[30,60,90,120].map(v=>`<option value="${v}" ${v===90?"selected":""}>${v} phút</option>`).join("")}</select></label>
   <label>Nhập mã đề thi cùng bạn<input id="lab-code" maxlength="6" placeholder="Để trống để bốc đề" autocomplete="off"></label></div>
@@ -118,7 +118,7 @@ window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantCredit,
   </section>
   <aside>${stats()}<details class="lab-date" ${t.date?"":"open"}><summary>${t.date?`<span id="lab-until">${countdown()}</span>`:"Đặt ngày thi"}</summary>
   <label for="lab-date">Giờ thi tại Việt Nam</label><input type="datetime-local" id="lab-date" value="${esc(t.date)}"><div class="btns"><button class="secondary" data-lab="date">Lưu ngày thi</button>${t.date?'<button class="lab-link" data-lab="clear">Xóa mốc</button>':""}</div></details>
-  <details class="lab-date"><summary>Danh hiệu công đức</summary><p>Phật tử từ 0 · Sa di từ 100 · Đại đức từ 250 · Cao tăng từ 500 · Phật tổ từ 1.000 lần lạy.</p><p>Trả lời câu hỏi hoặc hoàn thành bài học để duy trì chuỗi ngày học.</p></details></aside></div>`;
+  <details class="lab-date"><summary>Danh hiệu công đức</summary><p>Phật tử từ 0 · Sa di từ 100 · Đại đức từ 250 · Cao tăng từ 500 · Phật tổ từ 1.000 công đức.</p><p>Trả lời câu hỏi hoặc hoàn thành bài học để duy trì chuỗi ngày học.</p></details></aside></div>`;
  }
  function back(){return '<a class="crumb" href="#practice">‹ Luyện thi</a>'}
  function timeText(a){
@@ -138,10 +138,15 @@ window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantCredit,
  function finish(a){
   if(!a||a.done)return;
   a.done=true;
-  for(const [i,v] of Object.entries(a.ans)){
-   const id=a.ids[i];record(id,v);grantCredit(id);
-  }
-  save();
+  let earned=0;
+  a.ids.forEach((id,i)=>{
+   const v=a.ans[i];
+   if(v===undefined){scoreAnswer(false);return}
+   if(record(id,v))earned++;
+   grantCredit(id);
+  });
+  a.giftPoints=earned;save();
+  if(earned)toast("Thi thử · +"+earned+" điểm đổi lễ");
  }
  function expire(){
   const a=lab().mock;
@@ -154,7 +159,7 @@ window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantCredit,
  function summary(a){
   return `<div class="lab-results"><div class="lab-box"><div class="kicker">Đã nộp · Mã ${a.code}</div>
   <h2>${grade(a)}/120 câu đúng</h2><p>${counts(a)-grade(a)} câu sai · ${120-counts(a)} câu bỏ trống · ${a.minutes} phút</p>
-  <button class="btn" data-lab="inspect">Xem lại từng câu ›</button></div>
+  ${Number.isInteger(a.giftPoints)?`<p>+${a.giftPoints} điểm đổi lễ từ đề này</p>`:""}<button class="btn" data-lab="inspect">Xem lại từng câu ›</button></div>
   <div class="lab-stats"><h2>So điểm cùng bạn</h2><p>Gửi cho bạn mã kết quả của em: <b>${scoreCode(a)}</b></p><div class="btns"><button class="secondary" data-lab="copy-result">Sao chép mã</button></div>
   <label>Mã kết quả của bạn<input id="lab-other" placeholder="Ví dụ: ABC123-90-87" maxlength="16"></label><button class="secondary" data-lab="compare">So điểm</button><p id="lab-diff" role="status"></p></div></div>${stats(a)}`;
  }
@@ -184,10 +189,10 @@ window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantCredit,
   ${blind?`<p class="muted small">Gửi mã ${a.code} và chọn cùng thời lượng ${a.minutes} phút để thi cùng bạn. Đồng hồ vẫn chạy khi rời trang.</p>`:""}
   <div class="reader"><article class="article"><div class="quiz-top"><span>Câu ${ix+1}/${n}</span><span class="status">${esc(cat(q.cat).title)} · ${esc(q.lesson)}</span></div>
   ${tools(q,!blind)}<h2 class="quiz-question">${esc(q.question)}</h2>
-  <div class="quiz-options">${q.options.map((v,i)=>`<button class="quiz-option ${blind&&sel===i?"lab-selected":""} ${showAnswer&&i===q.answer?"correct":showAnswer&&i===sel?"wrong":""}" data-lab="choose" data-id="${i}" aria-pressed="${i===sel}" ${showAnswer?"disabled":""}><span class="choice-letter">${"ABCD"[i]}</span><span>${esc(v)}</span><b>${blind&&sel===i?"●":showAnswer&&i===q.answer?"✓":showAnswer&&sel===i?"✕":""}</b></button>`).join("")}</div>
+  <div class="quiz-options">${q.options.map((v,i)=>`<button class="quiz-option ${blind&&sel===i?"lab-selected":""} ${showAnswer&&i===q.answer?"correct":showAnswer&&i===sel?"wrong":""}" data-lab="choose" data-id="${i}" aria-keyshortcuts="${i+1}" aria-pressed="${i===sel}" ${showAnswer?"disabled":""}><span class="choice-letter">${"ABCD"[i]}</span><span>${esc(v)}</span><b>${blind&&sel===i?"●":showAnswer&&i===q.answer?"✓":showAnswer&&sel===i?"✕":""}</b></button>`).join("")}</div>
   ${showAnswer?`<div class="model-answer ${sel===q.answer?"pass":"fail"}"><b>${!answered?"Bỏ trống · ":""}Đáp án ${"ABCD"[q.answer]}</b><p>${esc(q.explanation)}</p></div>`:""}
-  <div class="btns quiz-nav"><button class="secondary" data-lab="jump" data-id="${ix-1}" ${ix?"":"disabled"}>‹ Câu trước</button>
-  ${ix<n-1?`<button class="btn" data-lab="jump" data-id="${ix+1}">Câu sau ›</button>`:!complete?'<button class="btn" data-lab="gap">Câu bỏ trống ›</button>':""}</div>
+  <div class="btns quiz-nav"><button class="secondary" data-lab="jump" data-id="${ix-1}" data-lab-step="-1" aria-keyshortcuts="ArrowLeft" ${ix?"":"disabled"}>‹ Câu trước</button>
+  ${ix<n-1?`<button class="btn" data-lab="jump" data-id="${ix+1}" data-lab-step="1" aria-keyshortcuts="ArrowRight">Câu sau ›</button>`:!complete?'<button class="btn" data-lab="gap">Câu bỏ trống ›</button>':""}</div>
   ${complete&&!mock?`<div class="review-box"><b>Hoàn thành · ${grade(a)}/${n} câu đúng</b><p><a href="#practice">Về luyện thi ›</a></p></div>`:""}
   </article><aside class="side"><h3>Bảng câu hỏi</h3><div class="qgrid">${grid}</div></aside></div>`;
  }
@@ -260,9 +265,9 @@ window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantCredit,
    const i=a.ix,k=a.ids[i],v=Number(id);
    if(a.done||(!mock&&a.ans[i]!==undefined)||![0,1,2,3].includes(v))return;
    a.ans[i]=v;
-   let gain=false;
-   if(!mock){record(k,v);gain=grantCredit(k)}
-   save();route(false);if(gain)toast("🙏 +1 lượt lạy");return;
+   let gain=false,point=false;
+   if(!mock){point=record(k,v);gain=grantCredit(k)}
+   save();route(false);rewardToast(gain,point);return;
   }
   if(op==="jump"||op==="gap"){
    const i=op==="gap"?a.ids.findIndex((_,j)=>a.ans[j]===undefined):Number(id);
