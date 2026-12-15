@@ -5,8 +5,8 @@ const categories=[
 const {lessons,primary,sources}=window.STUDY_DATA; const numbered=lessons.filter(l=>l.source==="course"); const perWard=20,examSize=primary.length*perWard; const quizCache=new Map(); const allQ=numbered.reduce((n,l)=>n+l.qs.length,0);
 const root=document.getElementById("app"),toastEl=document.getElementById("toast");
 // Never rewrite saved progress using a partial bank after a failed script load.
-if(!window.NHI_ACTIVE||!window.createNhiLab||primary.length!==6||numbered.length!==17||
-   numbered.some(l=>l.qs.length!==256||l.cases.length!==33)||allQ!==4352||window.CQM_CASE_PRACTICE?.length!==425){
+if(window.NHI_ACTIVE!=="y6-core-20261215"||!window.createNhiLab||primary.length!==6||numbered.length!==17||
+   numbered.some(l=>!l.qs.length||!l.cases.length)||!window.CQM_CASE_PRACTICE?.length){
  root.innerHTML='<div class="empty" role="alert">Chưa tải đủ kho câu hỏi. Tiến độ trên máy được giữ nguyên. <button type="button" class="secondary" id="retry-load">Tải lại trang</button></div>';
  document.getElementById("retry-load").onclick=()=>location.reload();
  return;
@@ -14,39 +14,11 @@ if(!window.NHI_ACTIVE||!window.createNhiLab||primary.length!==6||numbered.length
 const previousKey="cau-qua-mon-nhi-v1",storageBase="cau-qua-mon-nhi-y6-40";
 let key=storageBase,notifyAccount=()=>{};const freshState=()=>({merit:0,today:0,date:"",prayerCredits:0,earnedDay:{},earnedTotal:0,done:[],saved:[],oral:{},notes:{},quizProgress:{},caseDrafts:{},docLink:"",lectureLink:"",theme:"light",last:""});let state=freshState();
 const bankVersion=window.NHI_ACTIVE;
-const priorGuide={"tieu-chay":[1,2,0,1,1],"viem-phoi":[0,0,1,1,2],"hen":[1,3,3,1,2],"vtpq":[2,0,2,3,3],"kawasaki":[0,1,1,0,0],"suy-tim":[2,1,1,3,1],"tim-bam-sinh":[1,0,3,2,2],"fallot":[0,1,2,1,2],"vang-da":[0,3,2,0,0],"nks":[0,1,3,0,1],"hcth":[3,1,2,3,0],"vctc":[0,1,0,1,3],"ntt":[0,0,3,0,3],"tttc":[3,0,1,0,0],"tcm":[1,2,3,2,1],"dengue":[1,2,3,0,3],"vmn":[2,3,3,2,0]};
-// The first half occupies the old pair's slot, the other half follows the old pool.
-// Re-key ward answers lesson by lesson. Never grade a split prompt automatically.
-function migratePairs(s){
- const quizProgress={},previousPass={...s.previousPass};
- for(const l of numbered){
-  const a=s.quizProgress?.[l.id]?.answers;
-  if(a&&priorGuide[l.id].every((_,i)=>Number.isInteger(a[i]))&&
-    priorGuide[l.id].filter((x,i)=>x===a[i]).length>=4)previousPass[l.id]=true;
- }
- for(const [id,p] of Object.entries(s.quizProgress||{})){
-  if(!p?.answers)continue;
-  if(id==="mix120"||id.startsWith("trong-tam-")||id.startsWith("tinh-huong-")){
-   quizProgress[id]=p;continue;
-  }
-  const axis=/^mang-([0-3])-/.exec(id),key=axis?id.slice(axis[0].length):id;
-  const ls=numbered.filter(l=>l.id===key||l.cat===key);
-  if(!ls.length)continue;
-  const items=ls.flatMap(l=>l.qs.filter(q=>!axis||q.axis===Number(axis[1])));
-  const original=items.map((q,i)=>i).filter(i=>!items[i].credit.endsWith("-2"));
-  const answers={};
-  for(const [old,value] of Object.entries(p.answers)){
-   const next=original[old];
-   if(Number.isInteger(next)&&!items[next].credit.endsWith("-1")&&Number.isInteger(value)&&value>=0&&value<4)answers[next]=value;
-  }
-  quizProgress[id]={answers,idx:original[p.idx]??0,grouped:!!p.grouped};
- }
- return {...s,bankVersion,previousPass,quizProgress};
-}
 function upgradeStudy(prev){
  if(prev?.bankVersion===bankVersion)return prev;
- if(prev?.bankVersion==="y6-20261215")return migratePairs(prev);
- const s=prev||{},previousPass={};
+ const s=prev||{},previousPass={...s.previousPass};
+ // The revised bank changes question order; keep stable-ID learning and rewards, not old index-based answers.
+ if(s.bankVersion)return {...s,bankVersion,previousPass,quizProgress:{},training:{...(s.training||{}),daily:null,mock:null}};
  // Index-based answers must never be graded against a different edition.
  for(const l of numbered){
   const answers=s.quizProgress?.[l.id]?.answers;
@@ -453,7 +425,7 @@ function renderBlocks(blocks){return blocks.map(b=>{if(b.type==="table"){if(b.ro
 const checks=["Tóm tắt ca: TCCN, TCTT, tiền căn","Đặt vấn đề và chẩn đoán sơ bộ","Biện luận chẩn đoán, mức độ và nguyên nhân","Chẩn đoán phân biệt phù hợp","Đề nghị CLS: chẩn đoán, nguyên nhân, biến chứng","Nêu hướng điều trị, theo dõi và đánh giá lại"];
 function oral(l){const c=state.oral[l.id]||[];return `<h2>Tự kiểm tra vấn đáp</h2><p class="muted">Tự trả lời trước, sau đó mở ghi chú và tài liệu của em để đối chiếu. Đánh dấu những nội dung đã trình bày được.</p>${checks.map((q,i)=>`<label class="check"><input type="checkbox" data-check="${i}" ${c.includes(i)?"checked":""}><span>${esc(q)}</span></label>`).join("")}<div class="review-box"><h3>Đã tự kiểm tra ${c.length}/${checks.length} mục</h3><p>Thử trình bày chẩn đoán trong một dòng đầy đủ, sau đó biện luận ngắn gọn như thi lâm sàng.</p><button class="secondary" data-tab="theory">Mở bài học đối chiếu</button></div>`}
 function sourceList(list){return `<div class="sources"><h3>Nguồn đối chiếu</h3>${(list||[]).map(s=>`<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)} ↗</a>`).join("")}</div>`}
-function theory(l){return `<section class="theory-section y6-focus"><h3>Trọng tâm ôn tập</h3><p>${esc(l.focus)}</p><a href="#quiz/trong-tam-${l.id}">Ôn 24 câu trọng tâm ›</a></section><div class="notice">Ôn theo mục tiêu Y6. Các mốc và hướng điều trị được đối chiếu với tài liệu công khai; thực hành y lệnh theo phác đồ đang áp dụng tại khoa.</div>${l.sections.map(([title,text])=>`<section class="theory-section"><h3>${esc(title)}</h3><p>${esc(text)}</p></section>`).join("")}${sourceList(l.refs)}`}
+function theory(l){return `<section class="theory-section y6-focus"><h3>Trọng tâm ôn tập</h3><p>${esc(l.focus)}</p><a href="#quiz/trong-tam-${l.id}">Ôn ${l.qs.filter(q=>q.fast).length} câu trọng tâm ›</a></section><div class="notice">Ôn theo mục tiêu Y6. Các mốc và hướng điều trị được đối chiếu với tài liệu công khai; thực hành y lệnh theo phác đồ đang áp dụng tại khoa.</div>${l.sections.map(([title,text])=>`<section class="theory-section"><h3>${esc(title)}</h3><p>${esc(text)}</p></section>`).join("")}${sourceList(l.refs)}`}
 function courseNotes(l){return `<div class="notice"><b>Ghi chép tổng ôn được phép công khai.</b> Không phải phác đồ đã thẩm định; có thể khác hướng dẫn cập nhật. ${esc(l.reviewNote)} Các y lệnh/liều chưa được kiểm chứng không đưa thành hướng dẫn thực hành.</div>${renderBlocks(l.course)}${sourceList(l.refs)}`}
 function currentEssay(l){
  return l.cases[state.essayAt[l.id]]||l.cases[0];
@@ -484,11 +456,11 @@ function caseStudy(l){
  <button type="button" class="btn" data-toggle-case>${openCase?"Ẩn lời giải":"Xem lời giải đầy đủ"}</button>`;
 }
 function lesson(l){const c=cat(l.cat),complete=state.done.includes(l.id),star=state.saved.includes(l.id),ix=ready.findIndex(x=>x.id===l.id),next=ix>=0?ready[ix+1]:null,full=l.source==="course";
-return `<div class="topline"><span class="crumb"><a href="#study/${c.id}">‹ ${c.title}</a> / ${esc(l.title)}</span><button class="secondary" data-star="${l.id}" aria-pressed="${star}">${star?"★ Đã đánh dấu":"☆ Đánh dấu"}</button></div><div class="page-head"><span class="label">${c.icon} ${c.title}</span><h1>${esc(l.title)}</h1><p class="muted">${full?"Lý thuyết trọng tâm • trắc nghiệm • case tự luận":l.quiz?"Thực hành trắc nghiệm và tự ghi chú":"Tự học từ tài liệu riêng"}</p></div><div class="tabs">${full?`<button class="tab ${tab==="theory"?"active":""}" data-tab="theory">Lý thuyết</button>${l.course.length?`<button class="tab ${tab==="course"?"active":""}" data-tab="course">Ghi chép tổng ôn</button>`:""}<a class="tab" href="#quiz/${l.id}">Trắc nghiệm (${l.qs.length})</a><a class="tab" href="#quiz/trong-tam-${l.id}">Trọng tâm (24)</a>${practiceButton(l.id,"Ca trắc nghiệm","tab")}<button class="tab ${tab==="case"?"active":""}" data-tab="case">Ca tự luận (${l.cases.length})</button>`:""}<button class="tab ${tab==="notes"||!full&&tab==="theory"?"active":""}" data-tab="notes">Ghi chú riêng</button><button class="tab ${tab==="oral"?"active":""}" data-tab="oral">Vấn đáp</button>${l.quiz?`<a class="tab" href="${l.quiz}">Sinh hiệu và CTM ↗</a>`:""}</div><div class="reader"><article class="article">${tab==="oral"?oral(l):tab==="case"&&full?caseStudy(l):tab==="course"&&full?courseNotes(l):tab==="notes"||!full?privateNotes(l):theory(l)}${l.quiz&&(!full||tab==="theory")?`<p style="margin-top:20px"><a class="secondary" href="${l.quiz}">Luyện sinh hiệu và CTM ›</a></p>`:""}</article><aside class="side"><h3>Tiến độ của em</h3><div class="reward-hint compact"><b>Lượt lạy từ bài học</b><span>${quizRewardText(l)}</span></div><p>${complete?"✓ Bài này đã đánh dấu hoàn thành.":"Học xong hãy đánh dấu để theo dõi tiến độ."}</p><button class="btn" data-done="${l.id}">${complete?"✓ Đã học · Bỏ đánh dấu":"✓ Đánh dấu đã học"}</button>${progress()}<p style="margin-top:8px">${doneCount()}/${ready.length} bài hoàn thành</p>${full?`<a class="secondary" href="#quiz/${l.id}">Luyện ${l.qs.length} câu ›</a><button class="secondary" data-tab="case">Làm case tự luận</button>`:""}${next?`<a class="secondary" href="#lesson/${next.id}">Bài tiếp theo ›</a>`:""}<a class="secondary" href="#study/${c.id}">Về danh mục</a><p style="margin-top:15px"><a href="#resources">Quản lý tài liệu riêng ›</a></p></aside></div>`}
+return `<div class="topline"><span class="crumb"><a href="#study/${c.id}">‹ ${c.title}</a> / ${esc(l.title)}</span><button class="secondary" data-star="${l.id}" aria-pressed="${star}">${star?"★ Đã đánh dấu":"☆ Đánh dấu"}</button></div><div class="page-head"><span class="label">${c.icon} ${c.title}</span><h1>${esc(l.title)}</h1><p class="muted">${full?"Lý thuyết trọng tâm • trắc nghiệm • case tự luận":l.quiz?"Thực hành trắc nghiệm và tự ghi chú":"Tự học từ tài liệu riêng"}</p></div><div class="tabs">${full?`<button class="tab ${tab==="theory"?"active":""}" data-tab="theory">Lý thuyết</button>${l.course.length?`<button class="tab ${tab==="course"?"active":""}" data-tab="course">Ghi chép tổng ôn</button>`:""}<a class="tab" href="#quiz/${l.id}">Trắc nghiệm (${l.qs.length})</a><a class="tab" href="#quiz/trong-tam-${l.id}">Trọng tâm (${l.qs.filter(q=>q.fast).length})</a>${practiceButton(l.id,"Ca trắc nghiệm","tab")}<button class="tab ${tab==="case"?"active":""}" data-tab="case">Ca tự luận (${l.cases.length})</button>`:""}<button class="tab ${tab==="notes"||!full&&tab==="theory"?"active":""}" data-tab="notes">Ghi chú riêng</button><button class="tab ${tab==="oral"?"active":""}" data-tab="oral">Vấn đáp</button>${l.quiz?`<a class="tab" href="${l.quiz}">Sinh hiệu và CTM ↗</a>`:""}</div><div class="reader"><article class="article">${tab==="oral"?oral(l):tab==="case"&&full?caseStudy(l):tab==="course"&&full?courseNotes(l):tab==="notes"||!full?privateNotes(l):theory(l)}${l.quiz&&(!full||tab==="theory")?`<p style="margin-top:20px"><a class="secondary" href="${l.quiz}">Luyện sinh hiệu và CTM ›</a></p>`:""}</article><aside class="side"><h3>Tiến độ của em</h3><div class="reward-hint compact"><b>Lượt lạy từ bài học</b><span>${quizRewardText(l)}</span></div><p>${complete?"✓ Bài này đã đánh dấu hoàn thành.":"Học xong hãy đánh dấu để theo dõi tiến độ."}</p><button class="btn" data-done="${l.id}">${complete?"✓ Đã học · Bỏ đánh dấu":"✓ Đánh dấu đã học"}</button>${progress()}<p style="margin-top:8px">${doneCount()}/${ready.length} bài hoàn thành</p>${full?`<a class="secondary" href="#quiz/${l.id}">Luyện ${l.qs.length} câu ›</a><button class="secondary" data-tab="case">Làm case tự luận</button>`:""}${next?`<a class="secondary" href="#lesson/${next.id}">Bài tiếp theo ›</a>`:""}<a class="secondary" href="#study/${c.id}">Về danh mục</a><p style="margin-top:15px"><a href="#resources">Quản lý tài liệu riêng ›</a></p></aside></div>`}
 function modeOptions(l){
- return [[l.id,"Toàn bài · 256 câu"],["trong-tam-"+l.id,"Trọng tâm · 24 câu"],
-  ...window.NHI_AXES.slice(0,4).map((label,a)=>["mang-"+a+"-"+l.id,label+" · 64 câu"]),
-  ["tinh-huong-"+l.id,"Ca trắc nghiệm · 25 ca"]];
+ return [[l.id,"Toàn bài · "+l.qs.length+" câu"],["trong-tam-"+l.id,"Trọng tâm · "+l.qs.filter(q=>q.fast).length+" câu"],
+  ...window.NHI_AXES.slice(0,4).map((label,a)=>["mang-"+a+"-"+l.id,label+" · "+l.qs.filter(q=>q.axis===a).length+" câu"]),
+  ["tinh-huong-"+l.id,"Ca trắc nghiệm · "+practiceSet(l.id).items.length+" ca"]];
 }
 function modePicker(scope,id){
  if(guided())return "";
@@ -799,5 +771,5 @@ if(window.setupNhiAccount){
  notifyAccount=()=>{if(!applying)changed()};
 }
 
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=20261215-theme41").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=20261215-core42").catch(()=>{});
 })();
