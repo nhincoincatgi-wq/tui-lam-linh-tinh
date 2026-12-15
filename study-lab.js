@@ -266,7 +266,7 @@ window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantAnswerC
    if(a.done||(!mock&&a.ans[i]!==undefined)||![0,1,2,3].includes(v))return;
    a.ans[i]=v;
    let gain=false,point=false;
-   if(!mock){point=record(k,v);gain=grantAnswerCredit(k,v)}
+   if(!mock){window.quizFeedback?.(correct(bank.get(k),v));point=record(k,v);gain=grantAnswerCredit(k,v)}
    save();route(false);rewardToast(gain,point);return;
   }
   if(op==="jump"||op==="gap"){
