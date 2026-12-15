@@ -76,15 +76,16 @@ function pair(id=prefs.id){
 const keys=Object.keys(colors("#ffffff","#1e634d"));
 const opener=document.createElement("button");
 opener.id="appearance-open";opener.className="icon-btn";opener.type="button";
-opener.textContent="🎨";opener.title="Tùy chỉnh giao diện";opener.setAttribute("aria-label",opener.title);
+opener.textContent="🎨";opener.title="Tùy chỉnh giao diện, âm thanh và rung";opener.setAttribute("aria-label",opener.title);
 opener.setAttribute("aria-haspopup","dialog");
 modeButton.insertAdjacentElement("afterend",opener);
 const dialog=document.createElement("dialog");
 dialog.id="appearance-dialog";dialog.setAttribute("aria-labelledby","appearance-title");
-dialog.innerHTML='<div class="appearance-head"><h2 id="appearance-title">Giao diện</h2><button type="button" id="appearance-close" class="icon-btn" aria-label="Đóng">×</button></div>'+
+dialog.innerHTML='<div class="appearance-head"><h2 id="appearance-title">Giao diện &amp; phản hồi</h2><button type="button" id="appearance-close" class="icon-btn" aria-label="Đóng">×</button></div>'+
  '<div class="appearance-modes" role="group" aria-label="Chế độ sáng tối"><button type="button" data-mode="light">☀ Sáng</button><button type="button" data-mode="dark">☾ Tối</button></div>'+
  '<div class="appearance-grid" role="group" aria-label="Bảng màu"></div>'+
  '<div class="appearance-custom"><h3>Tự chọn màu</h3><label>Màu nền <span><input type="color" id="appearance-bg" aria-label="Màu nền"><code id="appearance-bg-value"></code></span></label><label>Màu chủ đạo <span><input type="color" id="appearance-accent" aria-label="Màu chủ đạo"><code id="appearance-accent-value"></code></span></label></div>'+
+ '<div class="appearance-custom quiz-feedback-settings"><h3>Phản hồi khi trả lời</h3><label for="quiz-feedback-sound">🔊 Âm thanh nhẹ <input id="quiz-feedback-sound" type="checkbox"></label><label for="quiz-feedback-vibration">📳 Rung nhẹ <input id="quiz-feedback-vibration" type="checkbox"></label><small id="quiz-feedback-hint" class="muted"></small></div>'+ 
  '<div class="appearance-foot"><small>Màu chữ được điều chỉnh tự động để dễ đọc. Giao diện lưu trên thiết bị này.</small><button type="button" id="appearance-reset" class="secondary">Về mặc định</button></div>';
 document.body.appendChild(dialog);
 const $=id=>document.getElementById(id);
