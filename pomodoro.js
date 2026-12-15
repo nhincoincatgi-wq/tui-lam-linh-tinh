@@ -114,7 +114,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){sync();ti
 window.addEventListener("pageshow",()=>{sync();tick()});
 // Game state is separate from quiz attempts, merit and Pomodoro statistics.
 const gameZone=$("pm-game"),gameStart=$("pm-open"),gameBoard=$("pm-board"),gameClock=$("pm-clock"),gameExit=$("pm-leave");
-const gameKey="nhi-break-game-1",levelKey="nhi-break-difficulty-1";
+const gameKey="nhi-break-game-y6-38",levelKey="nhi-break-difficulty-1";
 const configs={
  easy:{label:"Vừa",pairs:4,mistakes:6,sea:3,bubbles:10,bubbleMs:2100,echo:4,lightMs:500,size:9,scanMs:24000,wrong:4},
  hard:{label:"Khó",pairs:6,mistakes:5,sea:4,bubbles:14,bubbleMs:1250,echo:6,lightMs:390,size:16,scanMs:20000,wrong:3}
@@ -128,7 +128,7 @@ const gameBank=window.STUDY_DATA?.lessons?.filter(l=>l.qs?.length).flatMap(l=>l.
 const escapeGame=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function randomize(list){let a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function pickQuestion(previous){
- const file=location.pathname?.split("/").pop()?.split(".")[0],part=location.hash.split("/")[1];
+ const file=location.pathname?.split("/").pop()?.split(".")[0],part=location.hash.split("/")[1]?.replace(/^(?:tinh-huong-|trong-tam-|mang-[0-3]-)/,"");
  const topic=({"tieu-hoa":"tieu-chay",hen:"hen",vtpq:"vtpq","viem-phoi":"viem-phoi","ho-hap":"ho-hap"})[file]||part;
  const all=gameBank.map((q,i)=>({q,i})),pool=all.filter(x=>x.i!==previous);
  const match=pool.filter(({q})=>q.id===topic||q.cat===topic);
@@ -195,7 +195,7 @@ function quizGate(){
  paintGame(heading(correct?"Đúng rồi! Thêm 1 lượt chơi":answered?"Chưa đúng, thử lại nhé":"Hết lượt · Giải cứu bằng 1 câu")+
  '<small>'+escapeGame(q.title)+'</small><p class="pm-prompt">'+escapeGame(q.question)+'</p>'+
  q.options.map((a,i)=>'<button type="button" data-play="answer" data-index="'+i+'" class="pm-option '+(answered&&i===q.answer?"pm-ok":answered&&i===chosen?"pm-wrong":"")+'" '+(answered?"disabled":"")+'>'+"ABCD"[i]+'. '+escapeGame(a)+'</button>').join("")+
- (answered?'<p><b>Đáp án '+"ABCD"[q.answer]+'.</b> '+escapeGame(q.explanation)+'</p><button type="button" class="pomo-primary" data-play="'+(correct?"retry":"another")+'">'+(correct?"Chơi tiếp ›":"Thử câu khác ›")+'</button>':""));
+ (answered?'<p><b>Đáp án '+"ABCD"[q.answer]+'.</b> </p>'+(window.explainY6?window.explainY6(q,chosen,escapeGame):escapeGame(q.explanation))+'<button type="button" class="pomo-primary" data-play="'+(correct?"retry":"another")+'">'+(correct?"Chơi tiếp ›":"Thử câu khác ›")+'</button>':""));
 }
 function win(kind){
  clearTimeout(job);const {cfg,level:wonLevel}=game;

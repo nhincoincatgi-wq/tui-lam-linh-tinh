@@ -190,7 +190,7 @@ window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantCredit,
   <div class="reader"><article class="article"><div class="quiz-top"><span>Câu ${ix+1}/${n}</span><span class="status">${esc(cat(q.cat).title)} · ${esc(q.lesson)}</span></div>
   ${tools(q,!blind)}<h2 class="quiz-question">${esc(q.question)}</h2>
   <div class="quiz-options">${q.options.map((v,i)=>`<button class="quiz-option ${blind&&sel===i?"lab-selected":""} ${showAnswer&&i===q.answer?"correct":showAnswer&&i===sel?"wrong":""}" data-lab="choose" data-id="${i}" aria-keyshortcuts="${i+1}" aria-pressed="${i===sel}" ${showAnswer?"disabled":""}><span class="choice-letter">${"ABCD"[i]}</span><span>${esc(v)}</span><b>${blind&&sel===i?"●":showAnswer&&i===q.answer?"✓":showAnswer&&sel===i?"✕":""}</b></button>`).join("")}</div>
-  ${showAnswer?`<div class="model-answer ${sel===q.answer?"pass":"fail"}"><b>${!answered?"Bỏ trống · ":""}Đáp án ${"ABCD"[q.answer]}</b><p>${esc(q.explanation)}</p></div>`:""}
+  ${showAnswer?`<div class="model-answer ${sel===q.answer?"pass":"fail"}"><b>${!answered?"Bỏ trống · ":""}Đáp án ${"ABCD"[q.answer]}</b>${window.explainY6(q,sel,esc)}</div>`:""}
   <div class="btns quiz-nav"><button class="secondary" data-lab="jump" data-id="${ix-1}" data-lab-step="-1" aria-keyshortcuts="ArrowLeft" ${ix?"":"disabled"}>‹ Câu trước</button>
   ${ix<n-1?`<button class="btn" data-lab="jump" data-id="${ix+1}" data-lab-step="1" aria-keyshortcuts="ArrowRight">Câu sau ›</button>`:!complete?'<button class="btn" data-lab="gap">Câu bỏ trống ›</button>':""}</div>
   ${complete&&!mock?`<div class="review-box"><b>Hoàn thành · ${grade(a)}/${n} câu đúng</b><p><a href="#practice">Về luyện thi ›</a></p></div>`:""}

@@ -344,3 +344,15 @@ html[data-theme="dark"] #merit-honor{
 .gift-choice:not(:disabled) .gift-need{color:var(--green);font-weight:600}
 @media(max-width:420px){.gift-rate{left:5px;top:5px;font-size:11px;padding-inline:5px}.gift-choice>span:not(.gift-art){font-size:11px}.gift-choice .gift-art{font-size:48px}.gift-choices{gap:7px}}
 @media(max-height:760px){#gift-shop{padding:16px}.gift-choice{padding-block:5px}.gift-choice .gift-art{font-size:42px}.gift-choices,.gift-total{margin:9px 0}.gift-intro,.gift-history{font-size:12px}}
+
+/* Preserve clinical vignettes, comparison cases and short answer paragraphs. */
+.quiz-question,.quiz-option>span:nth-child(2),.case-stem,.model-answer p,.pm-prompt,.pm-option,.y6-explain p,.y6-focus p{white-space:pre-line;overflow-wrap:anywhere}
+.y6-explain p{margin:.6rem 0}
+.y6-explain summary{cursor:pointer;font-weight:650}
+.y6-focus{padding-bottom:1rem}
+.y6-focus a{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.y6-cases{margin-bottom:1rem;flex-wrap:wrap;align-items:center}
+.y6-cases select,.y6-mode select{min-width:0;max-width:100%;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:.65rem;font:inherit}
+.y6-mode{margin:0 0 .9rem}
+.y6-cases button:disabled{opacity:.5;cursor:default}
+@media(max-width:620px){.y6-cases select{order:-1;flex-basis:100%}.y6-cases button{flex:1 1 auto}.y6-mode select{width:100%}}

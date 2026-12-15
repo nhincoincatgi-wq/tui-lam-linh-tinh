@@ -1,5 +1,13 @@
 # Cầu qua môn — Nhi khoa Y6
 
-17 chủ đề của 6 khoa lâm sàng, lý thuyết trọng tâm, ghi chép tổng ôn được phép công khai, 85 câu trắc nghiệm mới, 17 ca tự luận giả định kèm gợi ý đáp án; giữ các bộ trắc nghiệm cũ.
+6 khoa, 17 bài. Mỗi bài có 208 câu trắc nghiệm (52 câu cho mỗi mảng lâm sàng, chẩn đoán, cận lâm sàng và điều trị), 25 ca trắc nghiệm và 25 ca tự luận. Trong 208 câu có 24 câu trọng tâm.
 
-Triển khai GitHub Pages từ nhánh main. Các bài được lưu trong content/; các nguồn học thuật công khai ghi cuối bài. Không nhúng URL Google Docs riêng và không thay đổi quyền truy cập của tài liệu. Liên kết riêng, ghi chú, câu trả lời case, công đức và tiến độ chỉ lưu localStorage. Các y lệnh/liều chưa kiểm chứng không được coi là chỉ định. Nội dung dành cho ôn thi, không thay thế quy trình thực tế.
+## Dữ liệu ôn tập
+
+Các tệp trong `content/y6/` cung cấp bộ câu hỏi đã duyệt. `bank-y6.js` kiểm tra đủ bài, ghép nội dung với bài học và cấp mã câu ổn định cho các chế độ luyện tập. Hãy giữ mã câu hỏi và thứ tự trong mỗi phạm vi khi cập nhật một phiên bản. Khi thay cả bộ cần đổi mã phiên bản và xử lý tiến độ cũ.
+
+Các trang đề trước đây chuyển tới bộ hiện hành. Các tệp câu hỏi cũ được giữ để đối chiếu và không được nạp vào trang học. Phần Sinh hiệu và CTM là bài bổ sung độc lập.
+
+GitHub Pages triển khai từ nhánh `main`. Ghi chú, đường dẫn tài liệu riêng và bản nháp tự luận lưu trên thiết bị. Khi dùng tài khoản, trang chỉ đồng bộ dữ liệu tiến độ đã lọc. Không đưa liên kết tài liệu cá nhân vào dữ liệu công khai.
+
+Nội dung dành cho ôn tập Y6. Khi thực hành cần đối chiếu hướng dẫn hiện hành của cơ sở điều trị.
