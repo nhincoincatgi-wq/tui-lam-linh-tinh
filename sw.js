@@ -1,9 +1,9 @@
-const V="nhi-study-20261215-roadmap43", CORE=[
+const V="nhi-study-20261216-feedback44", CORE=[
  "./",
  "./index.html",
  "./assets/icon-192.webp",
  "./manifest.webmanifest",
- "./styles.css?v=20261215-roadmap43",
+ "./styles.css?v=20261216-feedback44",
  "./study-data.js?v=20261213-float16",
  "./content/ho-hap.js?v=20261213-float16",
  "./content/tieu-hoa.js?v=20261213-float16",
@@ -30,15 +30,16 @@ const V="nhi-study-20261215-roadmap43", CORE=[
  "./content/y6/dengue.js?v=20261215-core42",
  "./content/y6/vmn.js?v=20261215-core42",
  "./bank-y6.js?v=20261215-core42",
- "./study-lab.js?v=20261215-roadmap43",
+ "./study-lab.js?v=20261216-feedback44",
  "./room.css?v=20261214-chat32",
  "./room.js?v=20261214-chat32",
  "./account.js?v=20261214-chat32",
- "./app.js?v=20261215-roadmap43",
- "./appearance.js?v=20261215-theme41",
+ "./quiz-feedback.js?v=20261216-feedback44",
+ "./app.js?v=20261216-feedback44",
+ "./appearance.js?v=20261216-feedback44",
  "./music.js?v=20261213-float16",
  "./pomodoro.css?v=20261215-calc39",
- "./pomodoro.js?v=20261215-calc39",
+ "./pomodoro.js?v=20261216-feedback44",
  "./assets/phat.webp"
 ];
 self.addEventListener("install",event=>{
