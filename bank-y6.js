@@ -15,9 +15,9 @@
   if(data.length!==17||lessons.length!==17)throw Error("Thiếu bài học");
   const ready=lessons.map(l=>{
    const d=data.find(row=>row.k===l.id);
-   if(!d||d.items.length!==258)throw Error(l.id);
+   if(!d||d.items.length!==314)throw Error(l.id);
    const groups=axes.map((_,a)=>d.items.filter(q=>q.a===a));
-   if(groups.some((g,i)=>g.length!==(i<4?52:25))||d.items.filter(q=>q.fast).length!==24)throw Error(l.id);
+   if(groups.some((g,i)=>g.length!==(i<4?64:i===4?25:33))||d.items.filter(q=>q.fast).length!==24)throw Error(l.id);
    for(const q of d.items){
     if(!q.q||!q.id.startsWith(l.id+"-")||seen.has(q.id))throw Error(q.id);
     seen.add(q.id);
@@ -38,7 +38,7 @@
   });
   for(const {l,...content} of ready)Object.assign(l,content);
   window.CQM_CASE_PRACTICE=practice;
-  window.NHI_ACTIVE="y6-20261215";
+  window.NHI_ACTIVE="y6-split40";
   window.NHI_AXES=axes;
  }catch(e){
   console.error("Kho ôn tập Y6 chưa đầy đủ",e);

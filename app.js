@@ -6,16 +6,46 @@ const {lessons,primary,sources}=window.STUDY_DATA; const numbered=lessons.filter
 const root=document.getElementById("app"),toastEl=document.getElementById("toast");
 // Never rewrite saved progress using a partial bank after a failed script load.
 if(!window.NHI_ACTIVE||!window.createNhiLab||primary.length!==6||numbered.length!==17||
-   numbered.some(l=>l.qs.length!==208||l.cases.length!==25)||allQ!==3536||window.CQM_CASE_PRACTICE?.length!==425){
+   numbered.some(l=>l.qs.length!==256||l.cases.length!==33)||allQ!==4352||window.CQM_CASE_PRACTICE?.length!==425){
  root.innerHTML='<div class="empty" role="alert">Chưa tải đủ kho câu hỏi. Tiến độ trên máy được giữ nguyên. <button type="button" class="secondary" id="retry-load">Tải lại trang</button></div>';
  document.getElementById("retry-load").onclick=()=>location.reload();
  return;
 }
-const previousKey="cau-qua-mon-nhi-v1",storageBase="cau-qua-mon-nhi-y6-38";
+const previousKey="cau-qua-mon-nhi-v1",storageBase="cau-qua-mon-nhi-y6-40";
 let key=storageBase,notifyAccount=()=>{};const freshState=()=>({merit:0,today:0,date:"",prayerCredits:0,earnedDay:{},earnedTotal:0,done:[],saved:[],oral:{},notes:{},quizProgress:{},caseDrafts:{},docLink:"",lectureLink:"",theme:"light",last:""});let state=freshState();
 const bankVersion=window.NHI_ACTIVE;
+const priorGuide={"tieu-chay":[1,2,0,1,1],"viem-phoi":[0,0,1,1,2],"hen":[1,3,3,1,2],"vtpq":[2,0,2,3,3],"kawasaki":[0,1,1,0,0],"suy-tim":[2,1,1,3,1],"tim-bam-sinh":[1,0,3,2,2],"fallot":[0,1,2,1,2],"vang-da":[0,3,2,0,0],"nks":[0,1,3,0,1],"hcth":[3,1,2,3,0],"vctc":[0,1,0,1,3],"ntt":[0,0,3,0,3],"tttc":[3,0,1,0,0],"tcm":[1,2,3,2,1],"dengue":[1,2,3,0,3],"vmn":[2,3,3,2,0]};
+// The first half occupies the old pair's slot, the other half follows the old pool.
+// Re-key ward answers lesson by lesson. Never grade a split prompt automatically.
+function migratePairs(s){
+ const quizProgress={},previousPass={...s.previousPass};
+ for(const l of numbered){
+  const a=s.quizProgress?.[l.id]?.answers;
+  if(a&&priorGuide[l.id].every((_,i)=>Number.isInteger(a[i]))&&
+    priorGuide[l.id].filter((x,i)=>x===a[i]).length>=4)previousPass[l.id]=true;
+ }
+ for(const [id,p] of Object.entries(s.quizProgress||{})){
+  if(!p?.answers)continue;
+  if(id==="mix120"||id.startsWith("trong-tam-")||id.startsWith("tinh-huong-")){
+   quizProgress[id]=p;continue;
+  }
+  const axis=/^mang-([0-3])-/.exec(id),key=axis?id.slice(axis[0].length):id;
+  const ls=numbered.filter(l=>l.id===key||l.cat===key);
+  if(!ls.length)continue;
+  const items=ls.flatMap(l=>l.qs.filter(q=>!axis||q.axis===Number(axis[1])));
+  const original=items.map((q,i)=>i).filter(i=>!items[i].credit.endsWith("-2"));
+  const answers={};
+  for(const [old,value] of Object.entries(p.answers)){
+   const next=original[old];
+   if(Number.isInteger(next)&&!items[next].credit.endsWith("-1")&&Number.isInteger(value)&&value>=0&&value<4)answers[next]=value;
+  }
+  quizProgress[id]={answers,idx:original[p.idx]??0,grouped:!!p.grouped};
+ }
+ return {...s,bankVersion,previousPass,quizProgress};
+}
 function upgradeStudy(prev){
  if(prev?.bankVersion===bankVersion)return prev;
+ if(prev?.bankVersion==="y6-20261215")return migratePairs(prev);
  const s=prev||{},previousPass={};
  // Index-based answers must never be graded against a different edition.
  for(const l of numbered){
@@ -33,7 +63,7 @@ function localStudy(prev){
  return s;
 }
 function readLocal(suffix=""){
- try{return localStudy(JSON.parse(localStorage.getItem(storageBase+suffix)||localStorage.getItem(previousKey+suffix)||"{}"))}
+ try{return localStudy(JSON.parse(localStorage.getItem(storageBase+suffix)||localStorage.getItem("cau-qua-mon-nhi-y6-38"+suffix)||localStorage.getItem(previousKey+suffix)||"{}"))}
  catch{return localStudy({})}
 }
 state=readLocal();
@@ -456,8 +486,8 @@ function caseStudy(l){
 function lesson(l){const c=cat(l.cat),complete=state.done.includes(l.id),star=state.saved.includes(l.id),ix=ready.findIndex(x=>x.id===l.id),next=ix>=0?ready[ix+1]:null,full=l.source==="course";
 return `<div class="topline"><span class="crumb"><a href="#study/${c.id}">‹ ${c.title}</a> / ${esc(l.title)}</span><button class="secondary" data-star="${l.id}" aria-pressed="${star}">${star?"★ Đã đánh dấu":"☆ Đánh dấu"}</button></div><div class="page-head"><span class="label">${c.icon} ${c.title}</span><h1>${esc(l.title)}</h1><p class="muted">${full?"Lý thuyết trọng tâm • trắc nghiệm • case tự luận":l.quiz?"Thực hành trắc nghiệm và tự ghi chú":"Tự học từ tài liệu riêng"}</p></div><div class="tabs">${full?`<button class="tab ${tab==="theory"?"active":""}" data-tab="theory">Lý thuyết</button>${l.course.length?`<button class="tab ${tab==="course"?"active":""}" data-tab="course">Ghi chép tổng ôn</button>`:""}<a class="tab" href="#quiz/${l.id}">Trắc nghiệm (${l.qs.length})</a><a class="tab" href="#quiz/trong-tam-${l.id}">Trọng tâm (24)</a>${practiceButton(l.id,"Ca trắc nghiệm","tab")}<button class="tab ${tab==="case"?"active":""}" data-tab="case">Ca tự luận (${l.cases.length})</button>`:""}<button class="tab ${tab==="notes"||!full&&tab==="theory"?"active":""}" data-tab="notes">Ghi chú riêng</button><button class="tab ${tab==="oral"?"active":""}" data-tab="oral">Vấn đáp</button>${l.quiz?`<a class="tab" href="${l.quiz}">Sinh hiệu và CTM ↗</a>`:""}</div><div class="reader"><article class="article">${tab==="oral"?oral(l):tab==="case"&&full?caseStudy(l):tab==="course"&&full?courseNotes(l):tab==="notes"||!full?privateNotes(l):theory(l)}${l.quiz&&(!full||tab==="theory")?`<p style="margin-top:20px"><a class="secondary" href="${l.quiz}">Luyện sinh hiệu và CTM ›</a></p>`:""}</article><aside class="side"><h3>Tiến độ của em</h3><div class="reward-hint compact"><b>Lượt lạy từ bài học</b><span>${quizRewardText(l)}</span></div><p>${complete?"✓ Bài này đã đánh dấu hoàn thành.":"Học xong hãy đánh dấu để theo dõi tiến độ."}</p><button class="btn" data-done="${l.id}">${complete?"✓ Đã học · Bỏ đánh dấu":"✓ Đánh dấu đã học"}</button>${progress()}<p style="margin-top:8px">${doneCount()}/${ready.length} bài hoàn thành</p>${full?`<a class="secondary" href="#quiz/${l.id}">Luyện ${l.qs.length} câu ›</a><button class="secondary" data-tab="case">Làm case tự luận</button>`:""}${next?`<a class="secondary" href="#lesson/${next.id}">Bài tiếp theo ›</a>`:""}<a class="secondary" href="#study/${c.id}">Về danh mục</a><p style="margin-top:15px"><a href="#resources">Quản lý tài liệu riêng ›</a></p></aside></div>`}
 function modeOptions(l){
- return [[l.id,"Toàn bài · 208 câu"],["trong-tam-"+l.id,"Trọng tâm · 24 câu"],
-  ...window.NHI_AXES.slice(0,4).map((label,a)=>["mang-"+a+"-"+l.id,label+" · 52 câu"]),
+ return [[l.id,"Toàn bài · 256 câu"],["trong-tam-"+l.id,"Trọng tâm · 24 câu"],
+  ...window.NHI_AXES.slice(0,4).map((label,a)=>["mang-"+a+"-"+l.id,label+" · 64 câu"]),
   ["tinh-huong-"+l.id,"Ca trắc nghiệm · 25 ca"]];
 }
 function modePicker(scope,id){
@@ -636,7 +666,7 @@ function moveQuiz(index){
 }
 function quizPage(scope){
  const isExam=scope===mixed;
- if(isExam&&!state.quizProgress[mixed])newExam();
+ if(isExam&&!validDraw(state.quizProgress[mixed]?.draw))newExam();
  let set=activeSet(scope);const n=set.items.length;
  if(isExam&&!n)return '<div class="empty">Chưa tải đủ kho câu hỏi. Hãy kết nối mạng và tải lại trang. <a href="#study">Về ôn tập</a></div>';
  if(!n)return `<div class="empty">Chưa có đề cho mục này. <a href="#study">Về ôn tập</a></div>`;
@@ -769,5 +799,5 @@ if(window.setupNhiAccount){
  notifyAccount=()=>{if(!applying)changed()};
 }
 
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=20261215-y6-38").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=20261215-split40").catch(()=>{});
 })();

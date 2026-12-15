@@ -1,6 +1,6 @@
 # Cầu qua môn — Nhi khoa Y6
 
-6 khoa, 17 bài. Mỗi bài có 208 câu trắc nghiệm (52 câu cho mỗi mảng lâm sàng, chẩn đoán, cận lâm sàng và điều trị), 25 ca trắc nghiệm và 25 ca tự luận. Trong 208 câu có 24 câu trọng tâm.
+6 khoa, 17 bài. Mỗi bài có 256 câu trắc nghiệm (64 câu cho mỗi mảng lâm sàng, chẩn đoán, cận lâm sàng và điều trị), 25 ca trắc nghiệm và 33 ca tự luận. Trong 256 câu có 24 câu trọng tâm.
 
 ## Dữ liệu ôn tập
 
