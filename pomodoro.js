@@ -350,7 +350,7 @@ gameBoard.addEventListener("click",e=>{
  if(act==="scanpick")scanPick(i,b);
  if(game?.kind!=="question"||!activeGate())return;
  const q=gameBank[gate.q];
- if(act==="answer"&&gate.choice===null&&Number.isInteger(i)&&q.options[i]!==undefined){setGate({...gate,choice:i});quizGate()}
+ if(act==="answer"&&gate.choice===null&&Number.isInteger(i)&&q.options[i]!==undefined){window.quizFeedback?.(i===q.answer);setGate({...gate,choice:i});quizGate()}
  if(act==="another"&&Number.isInteger(gate.choice)&&gate.choice!==q.answer)lost(gate.kind,gate.q);
  if(act==="retry"&&gate.choice===q.answer){const {kind,level:selected}=gate;setGate({});startGame(kind,selected)}
 });
