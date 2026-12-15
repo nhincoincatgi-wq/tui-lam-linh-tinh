@@ -1,5 +1,5 @@
 // Study tools use the original credit IDs. No PIN, notes or feedback in progress.
-window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantCredit,get,quizSet,totalMerit,scoreAnswer,streakInfo,rewardToast})=>{
+window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantAnswerCredit,get,quizSet,totalMerit,scoreAnswer,streakInfo,rewardToast})=>{
  const $=id=>document.getElementById(id),dayMs=86400000,wards=[...pools.keys()];
  const validDay=d=>typeof d==="string"&&/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d));
  const lab=()=>get().training;
@@ -104,7 +104,7 @@ window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantCredit,
   return `<div class="lab-head"><h1>Luyện thi</h1><span>${title()} · ${fmt(totalMerit())} công đức · Chuỗi ${streak()} ngày</span></div>
   <div class="lab-layout"><section class="lab-primary"><div class="lab-box">
   <div class="kicker">Thi thử · 6 khoa</div><h2>120 câu trắc nghiệm</h2>
-  <p>20 câu mỗi khoa. Có thể đổi đáp án trước khi nộp. Hết giờ, bài tự chấm. Khi nộp: +1 lượt lạy mỗi câu mới, +1 điểm mỗi 3 câu đúng liên tiếp theo thứ tự đề. Câu sai hoặc bỏ trống ngắt chuỗi.</p>
+  <p>20 câu mỗi khoa. Có thể đổi đáp án trước khi nộp. Hết giờ, bài tự chấm. Khi nộp: +1 lượt lạy mỗi câu đúng, kể cả câu đã làm, +1 điểm mỗi 3 câu đúng liên tiếp theo thứ tự đề. Câu sai hoặc bỏ trống ngắt chuỗi.</p>
   ${m?`<a class="lab-resume" href="#practice/mock">${m.done?"Xem kết quả · "+grade(m)+"/120":"Thi tiếp · "+counts(m)+"/120 · "+"<b id=lab-resume>"+timeText(m)+"</b>"} <span>${m.code} ›</span></a>`:""}
   ${!m||m.done?`<div class="lab-config"><label>Thời gian<select id="lab-minutes">${[30,60,90,120].map(v=>`<option value="${v}" ${v===90?"selected":""}>${v} phút</option>`).join("")}</select></label>
   <label>Nhập mã đề thi cùng bạn<input id="lab-code" maxlength="6" placeholder="Để trống để bốc đề" autocomplete="off"></label></div>
@@ -138,15 +138,15 @@ window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantCredit,
  function finish(a){
   if(!a||a.done)return;
   a.done=true;
-  let earned=0;
+  let earned=0,bows=0;
   a.ids.forEach((id,i)=>{
    const v=a.ans[i];
    if(v===undefined){scoreAnswer(false);return}
    if(record(id,v))earned++;
-   grantCredit(id);
+   if(grantAnswerCredit(id,v))bows++;
   });
   a.giftPoints=earned;save();
-  if(earned)toast("Thi thử · +"+earned+" điểm đổi lễ");
+  if(bows||earned)toast("Thi thử · +"+bows+" lượt lạy · +"+earned+" điểm đổi lễ");
  }
  function expire(){
   const a=lab().mock;
@@ -266,7 +266,7 @@ window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantCredit,
    if(a.done||(!mock&&a.ans[i]!==undefined)||![0,1,2,3].includes(v))return;
    a.ans[i]=v;
    let gain=false,point=false;
-   if(!mock){point=record(k,v);gain=grantCredit(k)}
+   if(!mock){point=record(k,v);gain=grantAnswerCredit(k,v)}
    save();route(false);rewardToast(gain,point);return;
   }
   if(op==="jump"||op==="gap"){
