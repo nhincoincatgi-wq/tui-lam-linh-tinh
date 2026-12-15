@@ -1,4 +1,4 @@
-const V="nhi-study-20261215-y6-38", CORE=[
+const V="nhi-study-20261215-calc39", CORE=[
  "./",
  "./index.html",
  "./assets/icon-192.webp",
@@ -36,8 +36,8 @@ const V="nhi-study-20261215-y6-38", CORE=[
  "./account.js?v=20261214-chat32",
  "./app.js?v=20261215-y6-38",
  "./music.js?v=20261213-float16",
- "./pomodoro.css?v=20261214-break21",
- "./pomodoro.js?v=20261215-y6-38",
+ "./pomodoro.css?v=20261215-calc39",
+ "./pomodoro.js?v=20261215-calc39",
  "./assets/phat.webp"
 ];
 self.addEventListener("install",event=>{

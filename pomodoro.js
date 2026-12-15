@@ -37,7 +37,52 @@ function advance(s,now=Date.now()){
 }
 function display(ms){const sec=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
 function todayStats(s,now=Date.now()){const day=dayOf(now);return s.stats.day===day?s.stats:{day,rounds:0,minutes:0}}
-const engine={initial,normalize,remaining,choose,reset,start,pause,applySettings,advance,display,todayStats,dayOf};
+// Calculator grammar accepts numbers and arithmetic only.
+function calculate(text){
+ let i=0;
+ const take=c=>text[i]===c&&++i;
+ function factor(){
+  if(take("-"))return -factor();
+  if(take("+"))return factor();
+  const sqrt=take("√");
+  let n;
+  if(take("(")){
+   n=sum();
+   if(!take(")"))throw Error("Thiếu dấu )");
+  }else{
+   const m=/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/.exec(text.slice(i));
+   if(!m)throw Error("Kiểm tra phép tính");
+   n=Number(m[0]);i+=m[0].length;
+  }
+  if(sqrt){
+   if(n<0)throw Error("Không thể lấy căn số âm");
+   n=Math.sqrt(n);
+  }
+  if(take("%"))n/=100;
+  return n;
+ }
+ function product(){
+  let n=factor();
+  while(i<text.length&&"*/".includes(text[i])){
+   const op=text[i++],b=factor();
+   if(op==="/"&&b===0)throw Error("Không thể chia cho 0");
+   n=op==="*"?n*b:n/b;
+  }
+  return n;
+ }
+ function sum(){
+  let n=product();
+  while(i<text.length&&"+-".includes(text[i])){
+   const op=text[i++],b=product();
+   n=op==="+"?n+b:n-b;
+  }
+  return n;
+ }
+ const result=sum();
+ if(i!==text.length||!Number.isFinite(result))throw Error("Kiểm tra phép tính");
+ return String(Number(result.toPrecision(14)));
+}
+const engine={calculate,initial,normalize,remaining,choose,reset,start,pause,applySettings,advance,display,todayStats,dayOf};
 if(typeof module==="object"&&module.exports){module.exports=engine;return}
 if(!document.body||document.getElementById("cqm-pomo"))return;
 const root=document.createElement("div");root.id="cqm-pomo";root.innerHTML=`
@@ -60,6 +105,11 @@ const root=document.createElement("div");root.id="cqm-pomo";root.innerHTML=`
     <button type="submit" id="pomo-apply" class="pomo-secondary">Áp dụng</button><p id="pomo-setting-hint">Đặt lại phiên hiện tại khi áp dụng thời gian mới.</p>
   </form></details>
 </section>
+<button type="button" id="calc-toggle" aria-label="Máy tính" title="Máy tính" aria-expanded="false" aria-controls="calc-panel"><svg width="24" height="28" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="1" width="20" height="26" rx="4"/><rect x="6" y="5" width="12" height="5" rx="1"/><path stroke-linecap="round" stroke-width="2.4" d="M7 15h0m5 0h0m5 0h0M7 19h0m5 0h0m5 0v4M7 23h0m5 0h0"/></svg></button>
+<section id="calc-panel" class="pomo-panel" tabindex="-1" aria-label="Máy tính" hidden>
+<div class="pomo-head"><strong>Máy tính</strong><button type="button" class="pomo-icon" id="calc-close" aria-label="Đóng máy tính">×</button></div>
+<div class="calc-display"><div id="calc-trail"></div><output id="calc-screen" aria-live="polite">0</output></div>
+<div id="calc-keys"></div></section>
 <button id="pomo-toggle" class="pomo-badge" type="button" aria-controls="pomo-panel" aria-expanded="false" aria-label="Mở đồng hồ Pomodoro"><span class="pomo-badge-icon" aria-hidden="true">◷</span><span class="pomo-badge-copy"><span id="pomo-badge-label">Pomodoro</span><strong id="pomo-badge-time">25:00</strong></span><span id="pomo-dot" class="pomo-dot" aria-hidden="true"></span></button>`;
 document.body.appendChild(root);
 const $=id=>document.getElementById(id),panel=$("pomo-panel"),toggle=$("pomo-toggle"),displayEl=$("pomo-time"),badgeTime=$("pomo-badge-time"),phaseEl=$("pomo-phase"),stateEl=$("pomo-state"),badgeLabel=$("pomo-badge-label"),ring=$("pomo-ring"),startButton=$("pomo-start"),messageEl=$("pomo-message"),statsEl=$("pomo-stats"),dots=$("pomo-rounds"),settingForm=$("pomo-settings"),apply=$("pomo-apply"),soundInput=$("pomo-sound"),hint=$("pomo-setting-hint");
@@ -310,6 +360,55 @@ document.addEventListener("visibilitychange",()=>{
  }
 });
 window.addEventListener("storage",e=>{if(e.key===gameKey){gate=getLock();if(!gameZone.hidden&&canPlay())menu()}});
+
+const calc=$("calc-panel"),calcToggle=$("calc-toggle"),screen=$("calc-screen"),trail=$("calc-trail");
+let formula="",finished=false;
+const symbols=s=>s.replaceAll("*","×").replaceAll("/","÷").replaceAll(".",",").replaceAll("-","−");
+function enterCalc(k){
+ if(k==="AC"){formula="";finished=false;trail.textContent=""}
+ else if(k==="="){
+  if(!formula||finished)return;
+  try{
+   const answer=calculate(formula);
+   trail.textContent=symbols(formula)+" =";formula=answer;finished=true;
+  }catch(e){trail.textContent=e.message;return}
+ }else{
+  trail.textContent="";
+  if(k==="⌫")formula=formula.endsWith("√(")?formula.slice(0,-2):formula.slice(0,-1);
+  else{
+   if(finished&&/^[\d.(√]/.test(k))formula="";
+   if(formula.length>=96){trail.textContent="Phép tính quá dài";return}
+   if(k==="√")k="√(";
+   if(k==="."&&formula.split(/[()*/+%-]/).pop().includes("."))return;
+   if(/[\d)%]$/.test(formula)&&/^[√(]/.test(k)||/[)%]$/.test(formula)&&/^[\d.]/.test(k))formula+="*";
+   formula+=k;
+  }
+  finished=false;
+ }
+ screen.textContent=symbols(formula)||"0";screen.scrollLeft=screen.scrollWidth;
+}
+for(const k of ["AC","(",")","⌫","√","%","/","*","7","8","9","-","4","5","6","+","1","2","3","=","0","."]){
+ const btn=document.createElement("button");btn.type="button";btn.dataset.calc=k;
+ btn.textContent=symbols(k);
+ if(k==="⌫"||k==="AC")btn.setAttribute("aria-label",k==="AC"?"Xóa hết":"Xóa một ký tự");
+ btn.addEventListener("click",()=>enterCalc(k));$("calc-keys").appendChild(btn);
+}
+function showCalc(show){
+ if(show&&!panel.hidden)open(false);
+ calc.hidden=!show;calcToggle.setAttribute("aria-expanded",String(show));
+ if(show)calc.focus({preventScroll:true});
+}
+calcToggle.addEventListener("click",()=>showCalc(calc.hidden));
+$("calc-close").addEventListener("click",()=>{showCalc(false);calcToggle.focus()});
+toggle.addEventListener("click",()=>showCalc(false));
+document.addEventListener("keydown",e=>{
+ if(calc.hidden||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+ if(e.key==="Escape"){showCalc(false);calcToggle.focus();e.preventDefault();e.stopPropagation();return}
+ if(e.target.closest?.("textarea,input,select,[contenteditable],dialog"))return;
+ const k=({Enter:"=",Backspace:"⌫",Delete:"AC",",":".",x:"*",X:"*"})[e.key]||e.key;
+ if(!/^(?:[0-9()+*/.=%\u002d]|⌫|AC)$/.test(k))return;
+ e.preventDefault();e.stopPropagation();enterCalc(k);
+},true);
 
 syncSettings();tick();setInterval(tick,500);
 })();
