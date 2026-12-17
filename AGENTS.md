@@ -26,3 +26,5 @@
 - Giữ cách pha Oresol theo đúng gói. Dịch truyền ghi loại dịch, chai, thể tích thực truyền, ml/giờ, thời gian và đánh giá lại từng giai đoạn. Phân biệt TMC và TTM. Với thuốc truyền ghi dung môi, thể tích vừa đủ, thời gian và số cữ đúng tài liệu.
 - Thuốc hỗ trợ tiêu chảy chỉ tính liều kẽm. Giảm nôn và giảm tiêu chỉ ghi tên khi phù hợp. Kiểm tra chống chỉ định trước khi ghi.
 - Trước khi đăng, kiểm từng ca, tách phép tính khỏi y lệnh, thử ẩn hiện từng phần, giữ nháp khi đổi ca và cập nhật phiên bản bộ nhớ đệm.
+
+- Với phác đồ C, tách y lệnh giờ đầu, mốc khám lại và giai đoạn tiếp theo theo tuổi. Đối chiếu dạng viên hoặc gói với ca mẫu. Dùng ngắt dòng HTML cụ thể cho từng dòng y lệnh.

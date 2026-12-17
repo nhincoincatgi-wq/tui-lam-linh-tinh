@@ -19,9 +19,9 @@ zinc+"\nKhông dùng kháng sinh.\nGiảm tiêu lỏng (nếu cần) · Racecado
 ["Tiêu lỏng, nôn và bú kém","Bé gái 10 tháng, 10 kg, bệnh 2 ngày, tiêu phân nước nhiều lần, không nhầy máu, nôn liên tục, bú rất kém, tiểu ít.",
 ["Trẻ lừ đừ, uống rất kém.","Mạch 142 lần/phút, nhiệt độ 37,4°C, nhịp thở 38 lần/phút.","Mắt trũng, véo da mất rất chậm. Mạch ngoại biên rõ, chi ấm, CRT dưới 2 giây."],
 "Tiêu chảy cấp ngày 2, nghĩ do siêu vi, mất nước nặng, nguy cơ thất bại đường uống do nôn nhiều, chưa ghi nhận sốc.",
-["Nhập viện, nằm phòng cấp cứu vì mất nước nặng, cần bù dịch tĩnh mạch ngay.","Phác đồ C\nRinger lactat 500 ml/chai × 2 chai\n300 ml TTM 300 ml/giờ × 1 giờ đầu.\nĐánh giá lại. Nếu đáp ứng phù hợp, tiếp tục như sau.\n700 ml TTM 140 ml/giờ × 5 giờ tiếp theo.",
-"Khi trẻ uống được\n"+zinc+"\nKhông dùng kháng sinh.","Khi tỉnh, uống được, cho uống Oresol từng lượng nhỏ và bú lại.","Theo dõi sát tri giác, mạch, tưới máu, nước tiểu. Đánh giá lại sau giờ đầu, mỗi 1–2 giờ và cuối đợt bù dịch để chọn phác đồ tiếp theo."],
-"Giờ đầu 30 × 10 = 300 ml. Sau đó 70 × 10 = 700 ml, chia 5 giờ được 140 ml/giờ. "+zcalc,"Trẻ dưới 12 tháng. Ghi riêng thể tích, thời gian và tốc độ của từng giai đoạn.",398],
+["Nhập viện vì mất nước nặng, nôn nhiều, uống rất kém.\nNằm phòng cấp cứu vì mất nước nặng, cần truyền dịch ngay.","Phác đồ C\nLactate Ringer 500 ml/chai × 2 chai\nGiờ đầu\nLấy 300 ml TTM 300 ml/giờ × 1 giờ.\nKhám lại sau 1 giờ.\nNếu đáp ứng phù hợp, 5 giờ tiếp theo\nLấy 700 ml TTM 140 ml/giờ × 5 giờ.",
+"Khi trẻ tỉnh, uống được\nZin C 10 mg/viên\n1 viên × 2 lần/ngày (uống lúc đói) × 14 ngày.\n\nOresol loại pha 200 ml\n1 gói pha 200 ml nước đun sôi để nguội, uống từng thìa.","Chăm sóc cấp 2. Cho bú lại khi trẻ tỉnh, bú được.","Theo dõi tri giác, mạch, tưới máu, nước tiểu. Khám lại sau 1 giờ, đánh giá lại mỗi 1–2 giờ và cuối đợt bù dịch."],
+"Giờ đầu 30 × 10 = 300 ml. Sau đó 70 × 10 = 700 ml, chia 5 giờ được 140 ml/giờ. "+zcalc.replace("1 gói","1 viên"),"Không dùng kháng sinh vì nghĩ do siêu vi. Trẻ dưới 12 tháng. Ghi riêng thể tích, thời gian và tốc độ của từng giai đoạn.",398],
 ["Tiêu nhầy máu, mót rặn","Bé trai 16 tháng, 10 kg, bệnh 2 ngày, sốt cao nhất 38,4°C, tiêu nhầy máu 6 lần/ngày, mỗi lần ít, mót rặn. Trẻ vẫn ăn uống được, không nôn. Gia đình theo dõi được.",
 ["Tỉnh, môi hồng, tay chân ấm.","Mạch 116 lần/phút, nhiệt độ 37,8°C, nhịp thở 30 lần/phút.",normal],
 "Tiêu chảy cấp ngày 2 có hội chứng lỵ, nghĩ do Shigella, không mất nước, chưa ghi nhận biến chứng.",
@@ -55,7 +55,7 @@ function orderPage(l){
  ${reveal("Xem đáp án chẩn đoán",dx,true)}
  <h4>Câu 2. Hãy viết y lệnh xử trí cho bệnh nhi này.</h4>
  ${draft('Y lệnh ca '+(i+1),6)}
- ${reveal("Xem đáp án y lệnh",parts.map((v,j)=>'<p><strong>'+(j+1)+'. '+['Nơi điều trị','Bù dịch','Thuốc','Chăm sóc và dinh dưỡng','Theo dõi và đánh giá lại'][j]+'</strong><br>'+v+'</p>').join(''),true)}
+ ${reveal("Xem đáp án y lệnh",parts.map((v,j)=>'<p><strong>'+(j+1)+'. '+['Nơi điều trị','Bù dịch','Thuốc','Chăm sóc và dinh dưỡng','Theo dõi và đánh giá lại'][j]+'</strong><br>'+v.split('\n').join('<br>')+'</p>').join(''),true)}
  ${reveal("Xem cách tính liều",calc)}
  ${reveal("Lưu ý khi thi",note+'<p>'+times.map(t=>`<a target="_blank" rel="noopener" href="https://youtu.be/3hFGM81sqTI?t=${t}">Bài giảng · ${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}</a>`).join(" · ")+'</p>')}
  </section></details>`).join("");
