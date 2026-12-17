@@ -34,3 +34,9 @@
 - Riêng kẽm, ghi một dòng theo mẫu “Zin C 10 mg 1 viên × 2 uống” cho ca đã duyệt từ 6 tháng. Dưới 6 tháng ghi “Zin C 10 mg 1 viên × 1 uống”. Để thời gian và cách tính trong phần giải thích.
 
 - ORS ghi trong y lệnh thuốc, dòng đầu ghi loại gói và số gói cấp. Dòng sau ghi cách pha một gói và “uống dần”. Ví dụ của chị Tiên cho phép chọn 3, 4 hoặc 5 gói. Số gói cấp không phải số gói uống mỗi ngày. Ghi đúng thể tích trên chế phẩm. Tách điều kiện uống, cách bù sau mỗi lần tiêu vào phần chăm sóc.
+
+## Cấu trúc y lệnh thuốc chung cho sáu khoa
+
+- Giữ phần hướng xử trí riêng. Trong mục Y lệnh thuốc, viết từng thuốc theo đúng mẫu khoa, gồm cả dịch truyền và thuốc uống bù nước khi có. Không chép đoạn giải thích vào dòng y lệnh.
+- Với thuốc viên ở trại Tim, ghi tên, hàm lượng mỗi viên, xuống dòng ghi liều thực mỗi lần × số lần trong ngày và đường dùng. Có thể ghi gọn một dòng. Chỉ quy ra phần viên khi đo được chính xác theo chế phẩm. Không làm tròn liều để tiện chia viên. Không đánh số ngày kháng sinh cho thuốc tim.
+- Tách phần tính liều theo cân nặng, quy đổi và theo dõi khỏi y lệnh. Khi tài liệu khoa khác nhau về đường dùng hay số cữ, nêu rõ ví dụ theo tài liệu nào và điểm cần xác nhận. Không mặc định lấy liều duy trì làm liều khởi trị.
