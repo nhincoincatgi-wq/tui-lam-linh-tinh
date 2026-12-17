@@ -1,0 +1,28 @@
+# Quy tắc soạn ca Viết y lệnh Nhi Y6
+
+Áp dụng cho cả 6 khoa. Giữ riêng mục Viết y lệnh và ngân hàng tự luận. Các ca mô phỏng phục vụ ôn thi.
+
+## Nguồn và an toàn
+
+- Chỉ dùng tài liệu người dùng gửi, gồm bài giảng chị Tiên và tài liệu từng khoa. Giữ tài liệu riêng tư. Chỉ đăng nội dung tự biên soạn đã được phép công khai.
+- Đối chiếu chỉ định, chống chỉ định, tuổi, cân nặng, mức độ bệnh, khả năng uống, dạng thuốc, liều mỗi lần và mỗi ngày. Nếu tài liệu thiếu hoặc mâu thuẫn, nêu điểm cần xác minh trước khi đưa phương án đó lên web.
+- Không biến một ví dụ về thể tích pha, ngưỡng liều, đường dùng hoặc số lần dùng thành quy tắc chung. Không suy từ khoa này sang khoa khác.
+
+## Đề và đáp án
+
+- Mỗi bài ưu tiên 5 tình huống khác nhau. Tiêu đề theo triệu chứng, mặc định thu gọn. Đề có tuổi, cân nặng, bệnh sử, khám và tiền căn liên quan. Không lộ chẩn đoán, phác đồ hoặc thuốc cần chọn.
+- Câu 1 hỏi chẩn đoán. Câu 2 hỏi y lệnh xử trí. Mỗi câu có ô nháp và đáp án ẩn riêng. Tách Xem cách tính liều và Lưu ý khi thi.
+- Y lệnh xử trí gồm nơi điều trị và lý do, phòng và lý do nếu nhập viện, hỗ trợ cấp thiết, dịch, thuốc, chăm sóc, dinh dưỡng, theo dõi và thời điểm đánh giá lại. Chọn mục theo ca. Đề hỏi riêng thuốc hoặc kháng sinh thì trả lời đúng phạm vi.
+
+## Cách ghi của chị Tiên
+
+- Mỗi thuốc một khối. Đánh số kháng sinh. Dòng đầu ghi tên, hàm lượng và đơn vị chế phẩm. Dòng sau ghi lượng thực dùng mỗi lần × số lần/ngày (đường dùng) × thời gian nếu tài liệu nêu. Với thuốc khi cần, ghi điều kiện và giới hạn theo tài liệu.
+- Ví dụ trình bày trong ca 04 Tiêu hóa 10 kg đã duyệt
+
+  ① Ciprofloxacin 250 mg/gói  
+  3/5 gói × 2 lần/ngày (uống) × 3 ngày.
+
+- Phép tính, mẹo chia gói và giải thích để trong Xem cách tính liều. Thuốc thay thế ghi riêng, phân biệt với phối hợp.
+- Giữ cách pha Oresol theo đúng gói. Dịch truyền ghi loại dịch, chai, thể tích thực truyền, ml/giờ, thời gian và đánh giá lại từng giai đoạn. Phân biệt TMC và TTM. Với thuốc truyền ghi dung môi, thể tích vừa đủ, thời gian và số cữ đúng tài liệu.
+- Thuốc hỗ trợ tiêu chảy chỉ tính liều kẽm. Giảm nôn và giảm tiêu chỉ ghi tên khi phù hợp. Kiểm tra chống chỉ định trước khi ghi.
+- Trước khi đăng, kiểm từng ca, tách phép tính khỏi y lệnh, thử ẩn hiện từng phần, giữ nháp khi đổi ca và cập nhật phiên bản bộ nhớ đệm.
