@@ -1,4 +1,4 @@
-const V="nhi-study-20261217-orders47", CORE=[
+const V="nhi-study-20261217-study48", CORE=[
  "./",
  "./index.html",
  "./assets/icon-192.webp",
@@ -35,7 +35,7 @@ const V="nhi-study-20261217-orders47", CORE=[
  "./room.js?v=20261214-chat32",
  "./account.js?v=20261214-chat32",
  "./quiz-feedback.js?v=20261216-feedback44",
- "./orders.js?v=20261217-orders47", "./app.js?v=20261217-orders47",
+ "./orders.js?v=20261217-study48", "./app.js?v=20261217-study48",
  "./appearance.js?v=20261216-feedback44",
  "./music.js?v=20261213-float16",
  "./pomodoro.css?v=20261215-calc39",
