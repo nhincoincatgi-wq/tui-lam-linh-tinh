@@ -1,20 +1,62 @@
-window.orderLessons = {
- "tieu-chay": [
- ["Bù dịch trong 4 giờ","Trẻ 9 tháng, 12 kg, tiêu lỏng nhiều, có mất nước, tốc độ thải phân cao. Trong tình huống bài giảng, bác sĩ đã chỉ định bù dịch tĩnh mạch theo phác đồ B, 75 ml/kg trong 4 giờ.","Ghi nơi điều trị, lý do, y lệnh dịch và thời điểm khám lại.","Nhập viện vì có mất nước, nguy cơ thất bại bù đường uống do thải phân nhiều. Nằm phòng cấp cứu để truyền dịch và theo dõi sát.\n① Ringer lactat 500 ml/chai × 2 chai\nTTM 900 ml, tốc độ 225 ml/giờ trong 4 giờ.\nKhám lại sau 30–60 phút đầu, đánh giá lại mức mất nước khi kết thúc 4 giờ.","12 × 75 = 900 ml. Lấy 900 ÷ 4 = 225 ml/giờ. Chai thứ hai chỉ dùng 400 ml.","Ghi cả tổng thể tích, tốc độ và thời gian. Chỉ định truyền đã được cho sẵn trong ca này.",223],
- ["Thuốc hỗ trợ","Trẻ 12 tháng, 12 kg, tiêu chảy cấp do siêu vi, phân lỏng nước, có nôn nhưng vẫn uống được. Đề cho kẽm 10 mg/gói và Oresol loại pha 200 ml.","Ghi cách pha Oresol và y lệnh kẽm. Chỉ nêu tên một thuốc giảm nôn và một thuốc giảm tiêu lỏng có thể cân nhắc khi có chỉ định.","① Oresol loại pha 200 ml\\nPha 1 gói với 200 ml nước đun sôi để nguội, uống dần.\\n② Kẽm 10 mg/gói\\n1 gói × 2 lần/ngày, uống.\\n\\nThuốc hỗ trợ khi có chỉ định\\nGiảm nôn · Ondansetron.\\nGiảm tiêu lỏng · Racecadotril.","Kẽm 20 mg/ngày chia 2 lần = 10 mg/lần. Mỗi gói 10 mg nên dùng 1 gói/lần.","Trong nhóm thuốc hỗ trợ, chỉ tính liều kẽm. Hai tên thuốc còn lại là đáp án câu hỏi nhận biết, không phải chỉ định dùng thường quy. Tham khảo thêm mục Điều trị hỗ trợ trong bài Điều trị tiêu chảy cấp Y6, tháng 9/2026.",391],
- ["Kháng sinh uống dạng gói","Trẻ 10 kg, tiêu chảy cấp do vi khuẩn, uống được. Đề đã chọn ciprofloxacin dạng gói 250 mg, liều 30 mg/kg/ngày chia 2 lần.","Viết y lệnh một ngày, ghi cách lấy đúng liều mỗi lần theo bài giảng.","① Ciprofloxacin 250 mg/gói\nMỗi lần pha 1 gói với nước vừa đủ 10 ml, khuấy đều, lấy 6 ml (150 mg) uống, bỏ 4 ml còn lại. Ngày 2 lần.","10 × 30 = 300 mg/ngày. Chia 2 được 150 mg/lần. Trong ví dụ này, 250 ÷ 10 = 25 mg/ml. Lấy 150 ÷ 25 = 6 ml.","Phân biệt liều ngày với liều mỗi lần. Cách pha trong bài tập chỉ áp dụng cho dạng gói được minh họa.",681],
- ["Kháng sinh uống dạng hỗn dịch","Trẻ 10 kg, tiêu chảy cấp do vi khuẩn. Đề chọn azithromycin 10 mg/kg/ngày, uống một lần. Có hỗn dịch 200 mg/5 ml và gói 100 mg.","Viết y lệnh một ngày bằng hỗn dịch. Nếu chỉ có dạng gói, em ghi thế nào?","① Azithromycin 200 mg/5 ml\n2,5 ml × 1 lần/ngày, uống.\n\nHoặc thay bằng azithromycin 100 mg/gói\n1 gói × 1 lần/ngày, uống.","10 × 10 = 100 mg/lần. Hỗn dịch có 200 ÷ 5 = 40 mg/ml. Lấy 100 ÷ 40 = 2,5 ml.","Chọn một trong hai chế phẩm. Mẹo lấy cân nặng chia 4 chỉ đúng với liều và nồng độ này.",840],
- ["Kháng sinh tĩnh mạch","Trẻ 10 kg, tiêu chảy cấp do vi khuẩn. Đề chọn ceftriaxone 80 mg/kg/ngày, lọ 1 g.","Viết y lệnh trong ngày theo ví dụ Tiêu hóa. Bài tập thêm về cách ghi thuốc truyền ở phần Hô hấp gồm hai cách dùng cho tổng liều 1.120 mg/ngày. Em ghi thế nào?","Ca Tiêu hóa · 10 kg\n① Ceftriaxone 1 g/lọ\n800 mg × 1 lần/ngày (TMC).\n\nVí dụ riêng ở phần Hô hấp · 14 kg\nCách 1 · Ceftriaxone 1 g/lọ\n560 mg × 2 lần/ngày (TMC).\n\nHoặc cách 2 · Ceftriaxone 1 g/lọ\n1.120 mg pha NaCl 0,9% đủ 30 ml.\nTTM trong 30 phút × 1 cữ/ngày.","Ca chính tính 10 × 80 = 800 mg/ngày. Ví dụ thêm tính 14 × 80 = 1.120 mg/ngày. Nếu chia đôi, mỗi lần 560 mg.","TMC là tiêm mạch chậm. TTM là truyền tĩnh mạch. Thể tích 30 ml thuộc ví dụ 1.120 mg. Không cộng các phương án.",620,1813]
- ]
-};
+(()=>{
+const zinc="Kẽm 10 mg/gói · 1 gói × 2 lần/ngày, uống lúc đói trong 14 ngày.";
+const zcalc="Trẻ từ 6 tháng dùng kẽm 20 mg/ngày. Chia 2 lần, mỗi lần 10 mg = 1 gói.";
+const ors="Oresol giảm áp lực thẩm thấu loại pha 200 ml · Pha 1 gói với 200 ml nước đun sôi để nguội. Cho uống từng thìa, 50–100 ml sau mỗi lần tiêu lỏng.";
+const home="Tiếp tục bú, ăn theo tuổi, chia nhỏ bữa. Khám lại ngay nếu trẻ uống kém, nôn nhiều, tiêu nhiều hơn, sốt cao, lừ đừ hoặc xuất hiện máu trong phân.";
+const normal="Mắt không trũng, uống bình thường, véo da mất nhanh. Bụng mềm.";
+const cases=[
+["Tiêu lỏng sau bú","Bé gái 5 tháng, 6 kg, bệnh 2 ngày, tiêu phân lỏng nước 4 lần/ngày, không nhầy máu, không sốt, không nôn. Bé bú tốt, tiểu như thường. Mẹ có thể theo dõi tại nhà.",
+["Tỉnh, môi hồng, tay chân ấm.","Mạch 126 lần/phút, nhiệt độ 37°C, nhịp thở 36 lần/phút.",normal],
+"Tiêu chảy cấp ngày 2, nghĩ do siêu vi, không mất nước, chưa ghi nhận biến chứng.",
+["Ngoại trú vì bé bú tốt, không mất nước, gia đình theo dõi được.","Phác đồ A. "+ors,"Kẽm 10 mg/gói · 1 gói × 1 lần/ngày, uống lúc đói trong 14 ngày. Không dùng kháng sinh.","Tiếp tục cho bú mẹ thường xuyên, không ngưng bú.",home.slice(home.indexOf("Khám"))],
+"Trẻ dưới 6 tháng dùng kẽm 10 mg/ngày = 1 gói 10 mg mỗi ngày.","Phân biệt lượng nước pha cả gói với lượng cho uống sau mỗi lần đi tiêu.",391],
+["Tiêu nước lượng nhiều","Bé trai 9 tháng, 12 kg, bệnh 3 ngày, tiêu phân nước không máu liên tục, lượng phân thải nhiều dù đã được bù uống. Bé vẫn uống được, nôn 1 lần.",
+["Kích thích, khát, uống háo hức.","Mạch 132 lần/phút, nhiệt độ 37,6°C, nhịp thở 34 lần/phút.","Mắt trũng, véo da mất chậm. Chi ấm, mạch rõ, CRT dưới 2 giây."],
+"Tiêu chảy cấp ngày 3, nghĩ do siêu vi, có mất nước, nguy cơ thất bại bù đường uống do tốc độ thải phân cao, chưa sốc.",
+["Nhập viện vì có mất nước và nguy cơ thất bại bù uống. Nằm phòng cấp cứu để truyền dịch và theo dõi sát.","Phác đồ B theo tình huống chị Tiên giảng. Ringer lactat 500 ml/chai × 2 chai. Lấy 900 ml TTM 225 ml/giờ trong 4 giờ. Theo dõi lượng phân và lượng uống để điều chỉnh bù mất tiếp tục.",
+zinc+" Không dùng kháng sinh. Nếu cần hỗ trợ giảm tiêu lỏng, cân nhắc Racecadotril.","Tiếp tục bú. Khi trẻ uống được, cho Oresol từng thìa theo lượng mất tiếp tục.","Khám lại sau 30–60 phút đầu, theo dõi tri giác, mạch, tưới máu, nước tiểu. Đánh giá lại mức mất nước sau 4 giờ."],
+"12 × 75 = 900 ml trong 4 giờ. Tốc độ 900 ÷ 4 = 225 ml/giờ. "+zcalc,"Nêu lý do chọn đường truyền ở ca này. Không mặc định truyền dịch cho mọi trẻ có mất nước.",223],
+["Tiêu lỏng, nôn và bú kém","Bé gái 10 tháng, 10 kg, bệnh 2 ngày, tiêu phân nước nhiều lần, không nhầy máu, nôn liên tục, bú rất kém, tiểu ít.",
+["Trẻ lừ đừ, uống rất kém.","Mạch 142 lần/phút, nhiệt độ 37,4°C, nhịp thở 38 lần/phút.","Mắt trũng, véo da mất rất chậm. Mạch ngoại biên rõ, chi ấm, CRT dưới 2 giây."],
+"Tiêu chảy cấp ngày 2, nghĩ do siêu vi, mất nước nặng, nguy cơ thất bại đường uống do nôn nhiều, chưa ghi nhận sốc.",
+["Nhập viện, nằm phòng cấp cứu vì mất nước nặng, cần bù dịch tĩnh mạch ngay.","Phác đồ C. Ringer lactat 500 ml/chai × 2 chai. TTM 300 ml trong 1 giờ đầu (300 ml/giờ). Đánh giá lại, nếu đáp ứng phù hợp, tiếp tục 700 ml trong 5 giờ (140 ml/giờ).",
+"Khi uống an toàn, "+zinc+" Không dùng kháng sinh. Thuốc giảm nôn nếu có chỉ định · Ondansetron.","Khi tỉnh, uống được, cho uống Oresol từng lượng nhỏ và bú lại.","Theo dõi sát tri giác, mạch, tưới máu, nước tiểu. Đánh giá lại sau giờ đầu, mỗi 1–2 giờ và cuối đợt bù dịch để chọn phác đồ tiếp theo."],
+"Giờ đầu 30 × 10 = 300 ml. Sau đó 70 × 10 = 700 ml, chia 5 giờ được 140 ml/giờ. "+zcalc,"Trẻ dưới 12 tháng. Ghi riêng thể tích, thời gian và tốc độ của từng giai đoạn.",398],
+["Tiêu nhầy máu, mót rặn","Bé trai 16 tháng, 10 kg, bệnh 2 ngày, sốt cao nhất 38,4°C, tiêu nhầy máu 6 lần/ngày, mỗi lần ít, mót rặn. Trẻ vẫn ăn uống được, không nôn. Gia đình theo dõi được.",
+["Tỉnh, môi hồng, tay chân ấm.","Mạch 116 lần/phút, nhiệt độ 37,8°C, nhịp thở 30 lần/phút.",normal],
+"Tiêu chảy cấp ngày 2 có hội chứng lỵ, nghĩ do Shigella, không mất nước, chưa ghi nhận biến chứng.",
+["Ngoại trú vì trẻ tỉnh, uống được, không mất nước, không có dấu nặng và gia đình theo dõi được.","Phác đồ A. "+ors,
+"Ciprofloxacin 250 mg/gói · Mỗi lần pha 1 gói với nước vừa đủ 10 ml theo ví dụ bài giảng, khuấy đều, lấy 6 ml uống, bỏ 4 ml còn lại. Uống 2 lần/ngày trong 3 ngày.\n"+zinc,
+"Tiếp tục bú và ăn theo tuổi, chia nhỏ bữa.","Theo dõi số lần tiêu, lượng máu trong phân, sốt và lượng uống. Khám lại ngay nếu tăng tiêu máu, sốt cao, lừ đừ, nôn nhiều hoặc uống kém."],
+"30 × 10 = 300 mg/ngày. Chia 2 được 150 mg/lần. Lấy 150 × 10 ÷ 250 = 6 ml/lần. "+zcalc,
+"Phương án thay thế, không phối hợp hai thuốc · Azithromycin 200 mg/5 ml, uống 2,5 ml × 1 lần/ngày trong 5 ngày. Với 10 kg, liều 10 mg/kg/ngày tương ứng 100 mg/ngày.",681,840],
+["Tiêu máu và nôn sau uống","Bé gái 15 tháng, 10 kg, bệnh 3 ngày, tiêu nhầy máu nhiều lần, mót rặn, nôn nhiều, không giữ được thuốc uống. Tiểu ít hơn hôm qua.",
+["Kích thích, uống háo hức rồi nôn.","Mạch 128 lần/phút, nhiệt độ 38°C, nhịp thở 32 lần/phút.","Mắt trũng, véo da mất chậm. Chi ấm, mạch rõ, CRT dưới 2 giây. Bụng mềm."],
+"Tiêu chảy cấp ngày 3 có hội chứng lỵ, nghĩ do Shigella, có mất nước, nguy cơ thất bại đường uống do nôn nhiều, chưa sốc.",
+["Nhập viện vì có mất nước, nôn nhiều. Nằm phòng cấp cứu vì cần truyền dịch.","Phác đồ B. Ringer lactat 500 ml/chai × 2 chai. Lấy 750 ml TTM 187,5 ml/giờ trong 4 giờ.",
+"① Ceftriaxone 1 g/lọ · 800 mg × 1 lần/ngày (TMC), dự kiến 5 ngày theo bài học.\nGiảm nôn nếu có chỉ định · Ondansetron.\nKhi dung nạp đường uống, "+zinc,
+"Khi bớt nôn, cho uống Oresol từng thìa, tiếp tục bú và ăn từng ít một.","Khám lại sau 30–60 phút đầu. Theo dõi tri giác, mạch, lượng tiểu, nôn và phân máu. Đánh giá lại mất nước sau 4 giờ, đánh giá khả năng uống thuốc."],
+"Dịch 75 × 10 = 750 ml, chia 4 giờ được 187,5 ml/giờ. Ceftriaxone 80 × 10 = 800 mg/ngày. "+zcalc,
+"Nêu lý do chọn kháng sinh đường tĩnh mạch. TMC là tiêm mạch chậm, TTM là truyền tĩnh mạch. Đối chiếu cách ghi với ví dụ 10 kg của chị Tiên.",620]
+];
+window.orderLessons={"tieu-chay":cases};
+})();
 function orderPage(l){
  const cases=window.orderLessons[l.id];
- return `<h2>Viết y lệnh</h2><p>Tự làm từng ca rồi mở đáp án để đối chiếu. Các ví dụ dùng để ôn thi theo bài giảng chị Tiên.</p>`+
- cases.map(([title,stem,question,answer,calc,note,...times],i)=>`
+ const reveal=(label,body,primary=false)=>`<details style="margin:12px 0"><summary class="${primary?'btn':'secondary'}" style="cursor:pointer;display:list-item;list-style-position:inside">${label}</summary><div style="padding:8px 0;white-space:pre-line">${body}</div></details>`;
+ const draft=(id,rows)=>`<textarea aria-label="${id}" rows="${rows}" style="width:100%;padding:12px;border:1px solid currentColor;border-radius:10px;font:inherit;color:inherit;background:transparent" placeholder="Viết thử tại đây (nháp tạm)…"></textarea>`;
+ return `<h2>Viết y lệnh</h2><p>Tự làm từng câu rồi mở đáp án để đối chiếu. Ca mô phỏng theo tài liệu Y6 và bài giảng chị Tiên, chỉ dùng để ôn thi.</p>`+
+ cases.map(([title,stem,exam,dx,parts,calc,note,...times],i)=>`
  <section style="padding:1em 0;border-top:1px solid currentColor">
- <h3>Ca 0${i+1} · ${title}</h3><p>${stem}</p><p><strong>${question}</strong></p>
- <textarea aria-label="Bài làm ca ${i+1}" rows="3" style="width:100%;padding:12px;border:1px solid currentColor;border-radius:10px;font:inherit;color:inherit;background:transparent" placeholder="Viết thử tại đây (nháp tạm)…"></textarea>
- ${[["Xem đáp án",answer],["Xem cách tính liều",calc],["Lưu ý khi thi",note]].map(([label,value],j)=>`<details style="margin:10px 0"><summary class="${j?'secondary':'btn'}" style="cursor:pointer;display:list-item;list-style-position:inside">${label}</summary><p style="white-space:pre-line">${value}</p></details>`).join("")}
- ${times.map(t=>`<a target="_blank" rel="noopener" href="https://youtu.be/3hFGM81sqTI?t=${t}">Bài giảng · ${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}</a>`).join(" · ")}
+ <h3>Ca 0${i+1} · ${title}</h3><p>${stem}</p><strong>Khám ghi nhận</strong>
+ <ul>${exam.map(v=>'<li>'+v+'</li>').join('')}<li>Chưa ghi nhận dị ứng thuốc.</li></ul>
+ <h4>Câu 1. Chẩn đoán của em là gì?</h4>
+ ${draft('Chẩn đoán ca '+(i+1),2)}
+ ${reveal("Xem đáp án chẩn đoán",dx,true)}
+ <h4>Câu 2. Hãy viết y lệnh xử trí cho bệnh nhi này.</h4>
+ ${draft('Y lệnh ca '+(i+1),6)}
+ ${reveal("Xem đáp án y lệnh",parts.map((v,j)=>'<p><strong>'+(j+1)+'. '+['Nơi điều trị','Bù dịch','Thuốc','Chăm sóc và dinh dưỡng','Theo dõi và đánh giá lại'][j]+'</strong><br>'+v+'</p>').join(''),true)}
+ ${reveal("Xem cách tính liều",calc)}
+ ${reveal("Lưu ý khi thi",note+'<p>'+times.map(t=>`<a target="_blank" rel="noopener" href="https://youtu.be/3hFGM81sqTI?t=${t}">Bài giảng · ${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}</a>`).join(" · ")+'</p>')}
  </section>`).join("");
 }
