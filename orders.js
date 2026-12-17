@@ -42,7 +42,7 @@ function orderPage(l){
  const cases=window.orderLessons[l.id];
  const reveal=(label,body,primary=false)=>`<details style="margin:12px 0"><summary class="${primary?'btn':'secondary'}" style="cursor:pointer;display:list-item;list-style-position:inside">${label}</summary><div style="padding:8px 0;white-space:pre-line">${body}</div></details>`;
  const draft=(id,rows)=>`<textarea aria-label="${id}" rows="${rows}" style="width:100%;padding:12px;border:1px solid currentColor;border-radius:10px;font:inherit;color:inherit;background:transparent" placeholder="Viết thử tại đây (nháp tạm)…"></textarea>`;
- return `<h2>Viết y lệnh</h2><p>Chọn tiêu đề để mở hoặc thu gọn ca. Ca mô phỏng theo tài liệu Y6 và bài giảng chị Tiên, chỉ dùng để ôn thi.</p>`+
+ return `<h2>Viết y lệnh</h2><p>Chọn tiêu đề để mở hoặc thu gọn ca. Ca mô phỏng theo tài liệu từng khoa, trình bày theo mẫu chị Tiên. Chỉ dùng để ôn thi, không dùng làm đơn điều trị.</p>`+
  cases.map(([title,stem,exam,dx,parts,calc,note,...times],i)=>`
  <details name="order-case" class="order-case" style="margin:10px 0;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:14px;scroll-margin-top:100px">
  <summary style="cursor:pointer;display:list-item;list-style-position:inside;padding:14px;font-weight:700;line-height:1.5">Ca ${String(i+1).padStart(2,"0")} · ${title}</summary><section style="padding:0 14px 10px"><p>${stem}</p><strong>Khám ghi nhận</strong>

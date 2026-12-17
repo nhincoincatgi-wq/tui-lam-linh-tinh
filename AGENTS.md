@@ -40,3 +40,5 @@
 - Giữ phần hướng xử trí riêng. Trong mục Y lệnh thuốc, viết từng thuốc theo đúng mẫu khoa, gồm cả dịch truyền và thuốc uống bù nước khi có. Không chép đoạn giải thích vào dòng y lệnh.
 - Với thuốc viên ở trại Tim, ghi tên, hàm lượng mỗi viên, xuống dòng ghi liều thực mỗi lần × số lần trong ngày và đường dùng. Có thể ghi gọn một dòng. Chỉ quy ra phần viên khi đo được chính xác theo chế phẩm. Không làm tròn liều để tiện chia viên. Không đánh số ngày kháng sinh cho thuốc tim.
 - Tách phần tính liều theo cân nặng, quy đổi và theo dõi khỏi y lệnh. Khi tài liệu khoa khác nhau về đường dùng hay số cữ, nêu rõ ví dụ theo tài liệu nào và điểm cần xác nhận. Không mặc định lấy liều duy trì làm liều khởi trị.
+
+- Nội dung 5 khoa ngoài Tiêu hóa ở content/orders/ theo khoa. Khi sửa giữ 5 ca mỗi bài, kiểm tra đủ 17 bài và 85 ca. Giữ hai đáp án đóng riêng, đường dẫn #lesson/<id>/orders và đồng bộ phiên bản tài nguyên trong index.html, sw.js. Các ca Kawasaki cấp dùng IVIG 2,5 g/50 ml, tính lượng thực 2 g/kg liều duy nhất trong 10 giờ theo mẫu trại. Không áp dụng liều này cho bệnh khác.
