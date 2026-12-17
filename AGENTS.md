@@ -32,3 +32,5 @@
 - Trong bài Tiêu chảy cấp, mục 2 chỉ ghi “Bù dịch theo phác đồ A/B/C” với phác đồ đã chọn. Mục 3 “Y lệnh thuốc” gồm cả dịch truyền và Oresol. Ghi Lactate Ringer và quy cách chai ở dòng đầu, xuống dòng ghi lượng lấy, TTM, tốc độ và thời gian mỗi giai đoạn. Ghi mốc khám lại và điều kiện trước khi chuyển giai đoạn.
 
 - Riêng kẽm, ghi một dòng theo mẫu “Zin C 10 mg 1 viên × 2 uống” cho ca đã duyệt từ 6 tháng. Dưới 6 tháng ghi “Zin C 10 mg 1 viên × 1 uống”. Để thời gian và cách tính trong phần giải thích.
+
+- ORS ghi trong y lệnh thuốc, dòng đầu ghi loại gói và số gói cấp. Dòng sau ghi cách pha một gói và “uống dần”. Ví dụ của chị Tiên cho phép chọn 3, 4 hoặc 5 gói. Số gói cấp không phải số gói uống mỗi ngày. Ghi đúng thể tích trên chế phẩm. Tách điều kiện uống, cách bù sau mỗi lần tiêu vào phần chăm sóc.
