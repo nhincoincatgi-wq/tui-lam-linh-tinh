@@ -1,6 +1,6 @@
 (()=>{
-const zinc="Kẽm 10 mg/gói\n1 gói × 2 lần/ngày (uống lúc đói) × 14 ngày.";
-const zcalc="Trẻ từ 6 tháng dùng kẽm 20 mg/ngày. Chia 2 lần, mỗi lần 10 mg = 1 gói.";
+const zinc="Zin C 10 mg 1 viên × 2 uống";
+const zcalc="Trẻ từ 6 tháng dùng kẽm 20 mg/ngày. Chia 2 lần, mỗi lần 10 mg = 1 viên. Uống lúc đói trong 14 ngày.";
 const ors="Oresol giảm áp lực thẩm thấu loại pha 200 ml\n1 gói pha 200 ml nước đun sôi để nguội.\nUống từng thìa, 50–100 ml sau mỗi lần tiêu lỏng.";
 const home="Tiếp tục bú, ăn theo tuổi, chia nhỏ bữa. Khám lại ngay nếu trẻ uống kém, nôn nhiều, tiêu nhiều hơn, sốt cao, lừ đừ hoặc xuất hiện máu trong phân.";
 const normal="Mắt không trũng, uống bình thường, véo da mất nhanh. Bụng mềm.";
@@ -8,8 +8,8 @@ const cases=[
 ["Tiêu lỏng sau bú","Bé gái 5 tháng, 6 kg, bệnh 2 ngày, tiêu phân lỏng nước 4 lần/ngày, nhiều hơn thường ngày, không nhầy máu, không sốt, không nôn. Bé bú tốt, tiểu như thường. Mẹ có thể theo dõi tại nhà.",
 ["Tỉnh, môi hồng, tay chân ấm.","Mạch 126 lần/phút, nhiệt độ 37°C, nhịp thở 36 lần/phút.",normal],
 "Tiêu chảy cấp ngày 2, nghĩ do siêu vi, không mất nước, chưa ghi nhận biến chứng.",
-["Ngoại trú vì bé bú tốt, không mất nước, gia đình theo dõi được.","Bù dịch theo phác đồ A",ors+"\n\n"+"Kẽm 10 mg/gói\n1 gói × 1 lần/ngày (uống lúc đói) × 14 ngày.\nKhông dùng kháng sinh.","Tiếp tục cho bú mẹ thường xuyên, không ngưng bú.",home.slice(home.indexOf("Khám"))],
-"Trẻ dưới 6 tháng dùng kẽm 10 mg/ngày = 1 gói 10 mg mỗi ngày.","Phân biệt lượng nước pha cả gói với lượng cho uống sau mỗi lần đi tiêu.",391],
+["Ngoại trú vì bé bú tốt, không mất nước, gia đình theo dõi được.","Bù dịch theo phác đồ A",ors+"\n\n"+"Zin C 10 mg 1 viên × 1 uống\nKhông dùng kháng sinh.","Tiếp tục cho bú mẹ thường xuyên, không ngưng bú.",home.slice(home.indexOf("Khám"))],
+"Trẻ dưới 6 tháng dùng kẽm 10 mg/ngày = 1 viên 10 mg mỗi ngày. Uống lúc đói trong 14 ngày.","Phân biệt lượng nước pha cả gói với lượng cho uống sau mỗi lần đi tiêu.",391],
 ["Tiêu nước lượng nhiều","Bé trai 9 tháng, 12 kg, bệnh 3 ngày, tiêu phân nước không máu liên tục, lượng phân thải nhiều dù đã được bù uống. Bé vẫn uống được, nôn 1 lần.",
 ["Kích thích, khát, uống háo hức.","Mạch 132 lần/phút, nhiệt độ 37,6°C, nhịp thở 34 lần/phút.","Mắt trũng, véo da mất chậm. Chi ấm, mạch rõ, CRT dưới 2 giây."],
 "Tiêu chảy cấp ngày 3, nghĩ do siêu vi, có mất nước, nguy cơ thất bại bù đường uống do tốc độ thải phân cao, chưa sốc.",
@@ -18,8 +18,8 @@ const cases=[
 ["Tiêu lỏng, nôn và bú kém","Bé gái 10 tháng, 10 kg, bệnh 2 ngày, tiêu phân nước nhiều lần, không nhầy máu, nôn liên tục, bú rất kém, tiểu ít.",
 ["Trẻ lừ đừ, uống rất kém.","Mạch 142 lần/phút, nhiệt độ 37,4°C, nhịp thở 38 lần/phút.","Mắt trũng, véo da mất rất chậm. Mạch ngoại biên rõ, chi ấm, CRT dưới 2 giây."],
 "Tiêu chảy cấp ngày 2, nghĩ do siêu vi, mất nước nặng, nguy cơ thất bại đường uống do nôn nhiều, chưa ghi nhận sốc.",
-["Nhập viện vì mất nước nặng, nôn nhiều, uống rất kém.\nNằm phòng cấp cứu vì mất nước nặng, cần truyền dịch ngay.","Bù dịch theo phác đồ C","Lactate Ringer 500 ml/chai × 2 chai\nLấy 300 ml TTM 300 ml/giờ × 1 giờ đầu.\nSau khám lại, nếu đáp ứng phù hợp\nLấy 700 ml TTM 140 ml/giờ × 5 giờ tiếp theo.\n\nKhi trẻ tỉnh, uống được\nZin C 10 mg/viên\n1 viên × 2 lần/ngày (uống lúc đói) × 14 ngày.\n\nOresol loại pha 200 ml\n1 gói pha 200 ml nước đun sôi để nguội, uống từng thìa.","Chăm sóc cấp 2. Cho bú lại khi trẻ tỉnh, bú được.","Theo dõi tri giác, mạch, tưới máu, nước tiểu. Khám lại sau 1 giờ, đánh giá lại mỗi 1–2 giờ và cuối đợt bù dịch."],
-"Giờ đầu 30 × 10 = 300 ml. Sau đó 70 × 10 = 700 ml, chia 5 giờ được 140 ml/giờ. "+zcalc.replace("1 gói","1 viên"),"Không dùng kháng sinh vì nghĩ do siêu vi. Trẻ dưới 12 tháng. Ghi riêng thể tích, thời gian và tốc độ của từng giai đoạn.",398],
+["Nhập viện vì mất nước nặng, nôn nhiều, uống rất kém.\nNằm phòng cấp cứu vì mất nước nặng, cần truyền dịch ngay.","Bù dịch theo phác đồ C","Lactate Ringer 500 ml/chai × 2 chai\nLấy 300 ml TTM 300 ml/giờ × 1 giờ đầu.\nSau khám lại, nếu đáp ứng phù hợp\nLấy 700 ml TTM 140 ml/giờ × 5 giờ tiếp theo.\n\nKhi trẻ tỉnh, uống được\nZin C 10 mg 1 viên × 2 uống\n\nOresol loại pha 200 ml\n1 gói pha 200 ml nước đun sôi để nguội, uống từng thìa.","Chăm sóc cấp 2. Cho bú lại khi trẻ tỉnh, bú được.","Theo dõi tri giác, mạch, tưới máu, nước tiểu. Khám lại sau 1 giờ, đánh giá lại mỗi 1–2 giờ và cuối đợt bù dịch."],
+"Giờ đầu 30 × 10 = 300 ml. Sau đó 70 × 10 = 700 ml, chia 5 giờ được 140 ml/giờ. "+zcalc,"Không dùng kháng sinh vì nghĩ do siêu vi. Theo slide Y6, trẻ đang mất nước nên không ghi Ondansetron. Trẻ dưới 2 tuổi nên không ghi Diosmectite. Trẻ dưới 12 tháng. Ghi riêng thể tích, thời gian và tốc độ của từng giai đoạn.",398],
 ["Tiêu nhầy máu, mót rặn","Bé trai 16 tháng, 10 kg, bệnh 2 ngày, sốt cao nhất 38,4°C, tiêu nhầy máu 6 lần/ngày, mỗi lần ít, mót rặn. Trẻ vẫn ăn uống được, không nôn. Gia đình theo dõi được.",
 ["Tỉnh, môi hồng, tay chân ấm.","Mạch 116 lần/phút, nhiệt độ 37,8°C, nhịp thở 30 lần/phút.",normal],
 "Tiêu chảy cấp ngày 2 có hội chứng lỵ, nghĩ do Shigella, không mất nước, chưa ghi nhận biến chứng.",
