@@ -28,3 +28,5 @@
 - Trước khi đăng, kiểm từng ca, tách phép tính khỏi y lệnh, thử ẩn hiện từng phần, giữ nháp khi đổi ca và cập nhật phiên bản bộ nhớ đệm.
 
 - Với phác đồ C, tách y lệnh giờ đầu, mốc khám lại và giai đoạn tiếp theo theo tuổi. Đối chiếu dạng viên hoặc gói với ca mẫu. Dùng ngắt dòng HTML cụ thể cho từng dòng y lệnh.
+
+- Trong bài Tiêu chảy cấp, mục 2 chỉ ghi “Bù dịch theo phác đồ A/B/C” với phác đồ đã chọn. Mục 3 “Y lệnh thuốc” gồm cả dịch truyền và Oresol. Ghi Lactate Ringer và quy cách chai ở dòng đầu, xuống dòng ghi lượng lấy, TTM, tốc độ và thời gian mỗi giai đoạn. Ghi mốc khám lại và điều kiện trước khi chuyển giai đoạn.
