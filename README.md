@@ -20,3 +20,9 @@ Khai báo trong `study-data.js` một mã phiên bản mới, categories (id, ti
 - Đồng bộ phiên bản tài nguyên trong index.html và sw.js. Chỉ đăng nội dung được phép công khai. Giữ tài liệu cá nhân trên thiết bị.
 
 GitHub Pages triển khai từ main.
+
+## Nhận diện ngày 1 và 2 · 20/12/2026
+
+Từ trang chủ hoặc trong bài học, chọn Ảnh thực hành hay Mô hình 3D. 18 lượt chỉ điểm trên 9 bản ảnh đã xử lý và 9 cấu trúc 3D. Bấm Enter hoặc Xem đáp án để tự đối chiếu. Vị trí được nhớ riêng theo ngày và chế độ trên trình duyệt. Không lưu câu đoán. Chỉ tải lưới khi mở 3D. Xem atlas/LICENSE.md để biết nguồn và giấy phép. Đọc bộ ảnh JSON từ thiết bị trong bộ nhớ của thẻ. Không đưa PDF hay ảnh vào bản phát hành.
+
+Kiểm tra tại tests/layout.html trên cả hai kích thước, chuyển ngày, thử hiện/ẩn, đổi lượt, xoay và tách mô hình. Chỉ thêm mốc khi đối chiếu rõ vị trí trên ảnh và tên trong bài giảng.
