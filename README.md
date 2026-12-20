@@ -23,13 +23,17 @@ GitHub Pages triển khai từ main.
 
 ## Nhận diện ngày 1 và 2 · 20/12/2026
 
-Từ trang chủ hoặc trong bài học, chọn Ảnh thực hành hay Mô hình 3D. 18 lượt chỉ điểm trên 9 bản ảnh đã xử lý và 9 cấu trúc 3D. Bấm Enter hoặc Xem đáp án để tự đối chiếu. Vị trí được nhớ riêng theo ngày và chế độ trên trình duyệt. Không lưu câu đoán. Chỉ tải lưới khi mở 3D. Xem atlas/LICENSE.md để biết nguồn và giấy phép. Không đưa PDF và ảnh gốc vào kho.
+Từ trang chủ hoặc trong bài học, chọn Ảnh thực hành hay Mô hình 3D. Ngày 1 và 2 ban đầu có 18 lượt chỉ điểm trên 9 bản ảnh đã xử lý và 9 cấu trúc 3D. Bấm Enter hoặc Xem đáp án để tự đối chiếu. Vị trí được nhớ riêng theo ngày và chế độ trên trình duyệt. Không lưu câu đoán. Chỉ tải lưới khi mở 3D. Xem atlas/LICENSE.md để biết nguồn và giấy phép. Không đưa PDF và ảnh gốc vào kho.
 
 Kiểm tra tại tests/layout.html trên cả hai kích thước, chuyển ngày, thử hiện/ẩn, đổi lượt, xoay và tách mô hình. Chỉ thêm mốc khi đối chiếu rõ vị trí trên ảnh và tên trong bài giảng.
 
 ## Atlas nhận diện toàn chi dưới
 
-- 35 lượt chỉ điểm (ảnh thực hành đã duyệt và bảng giải phẫu công cộng); 68 mục 3D tích hợp. Tổng ôn gom các lượt có hình từ toàn bộ vùng.
+- 81 lượt chỉ điểm (ảnh thực hành đã duyệt và bảng giải phẫu công cộng); 68 mục 3D tích hợp. Tổng ôn gom các lượt có hình từ toàn bộ vùng.
 - Màu: xương màu ngà, cơ đỏ mận, động mạch đỏ tươi, tĩnh mạch xanh lam, thần kinh vàng, dây chằng xanh ngọc, gân/mạc xám, khớp/sụn tím. Mô hình mục tiêu có viền sáng.
 - Không đưa ảnh gốc, PDF riêng, hình do AI tạo hoặc nhãn không chắc vào site. Tên trong danh mục chưa có hình được ghi rõ; các liên kết 3D bên ngoài không tính là mục tích hợp.
 - Chạy `node tests/progress.cjs` và `node tests/atlas-verify.cjs`; mở `tests/layout.html` để kiểm tra bố cục.
+
+### Ảnh ngày 1 · 20/12/2026
+
+51/51 cấu trúc, 58 lượt trên 21 hình. Mở danh mục dưới thẻ để chọn mốc cần ôn. Giữ 12 lượt cũ ở đầu danh sách để bảo toàn vị trí đã lưu. Các hình bổ sung gồm 14 bản cắt từ tài liệu đã duyệt và một góc nhìn từ lưới BodyParts3D. Không đưa nguyên tệp PDF lên web.

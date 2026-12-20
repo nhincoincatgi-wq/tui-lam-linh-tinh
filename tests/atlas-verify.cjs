@@ -43,3 +43,21 @@ new vm.Script(VIEW);console.log('atlas VM routes, storage, palette, availability
  }
  controls[4].onclick();assert.equal(controls[4].textContent,'Hiện xung quanh');console.log('atlas Int16/Int32 decode and visual palette: passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
+// Use the live inventory, including every approved day-one plate.
+{
+ const data=fs.readFileSync('anatomy-days3-7.js','utf8');
+ const dayOne=JSON.parse(data.split('"gp01":')[1].split(',"gp02"')[0]);
+ const real={};vm.runInNewContext(fs.readFileSync('atlas-supplement.js','utf8'),{window:real});
+ const all=real.ATLAS_SUPPLEMENT.photos.filter(p=>p.day==='gp01');
+ for(const p of all){
+  assert(fs.existsSync(p.src)&&p.credit&&p.x>0&&p.y>0&&p.x<100&&p.y<100,p.answer);
+ }
+ window.ATLAS_INVENTORY={gp01:dayOne};
+ window.ATLAS_SUPPLEMENT=real.ATLAS_SUPPLEMENT;
+ window.location.hash='#atlas/gp01/photo';
+ const q=fixture();window.openAtlas(q.root,'gp01');
+ assert(q.root.innerHTML.includes(dayOne.length+'/'+dayOne.length+' có ảnh'));
+ for(const [name] of dayOne)assert(q.root.innerHTML.includes('>'+name+'</button>'),name);
+ console.log('Day 1 full photo inventory:',dayOne.length,'structures,',all.length,'supplemental cards');
+}

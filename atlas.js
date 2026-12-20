@@ -153,7 +153,15 @@ window.openAtlas=(root,param)=>{
   if(model)window.gpViewer(visual,{id,angle,others,typeById,types:TYPES}).catch(failed);
   else{
    const img=visual.querySelector('img');
-   img.onload=()=>{msg.hidden=true;visual.querySelector('i').hidden=false};
+   img.onload=()=>{
+    if(src.startsWith('atlas/d1-')&&img.naturalHeight){
+     const frame=img.parentElement;
+     frame.style.setProperty('--av-ratio',String(img.naturalWidth/img.naturalHeight));
+     frame.classList.add('av-plate');
+     img.style.width='100%';
+    }
+    msg.hidden=true;visual.querySelector('i').hidden=false;
+   };
    img.onerror=failed;
    if(img.complete)img.naturalWidth?img.onload():failed();
   }

@@ -76,3 +76,9 @@ Các tệp .bin trong thư mục này dùng cùng giấy phép CC BY-SA 2.1 Japa
 | 51142 | Cơ duỗi các ngón ngắn |
 | 51144 | Cơ duỗi ngón cái ngắn |
 | 258847 | Gân gót (gân Achilles) |
+
+## Hình bổ sung ngày 1
+
+- d1-pelvis, d1-outer, d1-inner, d1-section, d1-front, d1-back, d1-anterior, d1-upper, d1-shaft và d1-lower là các chi tiết trích từ bài giảng Giải phẫu chi dưới 2026, TS.BSCKII. Trần Phương Nam, trang 5, 7, 9 và 10.
+- d1-medial, d1-rear, d1-socket và d1-condyles là các góc nhìn từ tài liệu thực hành được người học duyệt công khai. Các ảnh được cắt, ẩn chữ chú thích và đặt dấu bằng giao diện. Không cấp lại giấy phép mở cho ảnh bài giảng hay thực hành.
+- d1-sac.webp là ảnh chiếu bên của lưới xương cùng FMA 16202, BodyParts3D, (c) The Database Center for Life Science, đã tô màu. Cùng giấy phép [CC BY-SA 2.1 Japan](https://creativecommons.org/licenses/by-sa/2.1/jp/) và nguồn lưới ghi ở đầu trang.

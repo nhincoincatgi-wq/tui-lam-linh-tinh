@@ -49,3 +49,5 @@
 @media(max-width:760px){.av-tabs>nav{gap:6px}.av-legend span{font-size:.74rem}.av .av-tabs a{margin:0}.av-credit{overflow-wrap:anywhere}}
 
 .av-tabs>nav{justify-content:flex-start;flex:0 1 auto}.av-external summary{cursor:pointer;font-weight:650}.av-external a{text-decoration:underline}
+.av-frame.av-plate{width:min(100%,calc(var(--av-ratio) * min(56vh,510px)))}
+@media(max-width:760px){.av-frame.av-plate{width:min(100%,calc(var(--av-ratio) * 42svh))}}

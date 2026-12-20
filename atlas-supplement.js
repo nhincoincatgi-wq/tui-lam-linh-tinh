@@ -1291,3 +1291,67 @@ window.ATLAS_SUPPLEMENT = {
     ]
   }
 };
+
+// Day 1. Coordinates measured on each final plate before responsive scaling.
+(() => {
+ const course='Giải phẫu chi dưới 2026 · TS.BSCKII. Trần Phương Nam';
+ const lab='Mô hình thực hành đã duyệt';
+ const sources={
+  socket:[491,464,lab+' · mặt ngoài'],anterior:[186,216,course+' · tr. 10'],
+  shaft:[172,357,course+' · tr. 10'],pelvis:[260,337,course+' · tr. 5'],outer:[372,462,course+' · tr. 7'],
+  inner:[360,466,course+' · tr. 7'],medial:[270,345,lab+' · tr. 1'],
+  section:[342,242,course+' · tr. 9'],front:[358,247,course+' · tr. 9'],
+  back:[402,230,course+' · tr. 9'],rear:[220,292,lab+' · tr. 30'],
+  upper:[195,267,course+' · tr. 10'],lower:[178,223,course+' · tr. 10'],
+  condyles:[275,278,lab+' · xương đùi nhìn sau'],
+  sac:[320,320,'BodyParts3D, The Database Center for Life Science · FMA 16202']
+ };
+ const shots=window.ATLAS_SUPPLEMENT.photos;
+ function plate(name,pages,points){
+  const [w,h,credit]=sources[name];
+  for(const [x,y,answer,type='bone'] of points){
+   const item={day:'gp01',src:'atlas/d1-'+name+'.webp',x:x*100/w,y:y*100/h,answer,pages,type,credit};
+   if(name==='sac')Object.assign(item,{
+    creditUrl:'https://github.com/Kevin-Mattheus-Moerman/BodyParts3D',
+    license:'CC BY-SA 2.1 Japan',licenseUrl:'https://creativecommons.org/licenses/by-sa/2.1/jp/',
+    changes:'Ảnh chiếu bên từ lưới 3D đã chuyển định dạng và tô màu.'
+   });
+   shots.push(item);
+  }
+ }
+ plate('pelvis','5–6',[
+  [46,87,'Xương chậu'],[132,127,'Xương cùng'],[133,205,'Xương cụt'],
+  [78,93,'Khớp cùng chậu','joint'],[178,269,'Khớp mu','joint']
+ ]);
+ plate('sac','6',[[123,100,'Diện tai xương cùng']]);
+ plate('outer','7',[
+  [151,118,'Phần chậu'],[164,357,'Xương ngồi'],[288,360,'Xương mu'],
+  [174,23,'Mào chậu'],[309,102,'Gai chậu trước trên'],[289,192,'Gai chậu trước dưới'],
+  [39,162,'Gai chậu sau trên'],[62,229,'Gai chậu sau dưới'],
+  [123,286,'Gai ngồi'],[223,426,'Ngành ngồi']
+ ]);
+ plate('inner','7',[
+  [258,193,'Diện tai xương chậu'],[203,286,'Xương ngồi'],
+  [79,347,'Thân xương mu'],[124,286,'Ngành trên xương mu'],[125,405,'Ngành dưới xương mu'],
+  [72,385,'Diện khớp mu']
+ ]);
+ plate('medial','7',[[39,110,'Gai chậu trước trên'],[205,132,'Diện tai xương chậu'],[213,229,'Gai ngồi']]);
+ plate('socket','8',[[214,146,'Diện nguyệt ổ cối']]);
+ plate('section','8–9',[
+  [145,75,'Khớp háng','joint'],[99,84,'Sụn viền ổ cối','joint'],
+  [144,155,'Bao khớp háng','joint'],[171,105,'Dây chằng chỏm đùi','ligament']
+ ]);
+ plate('front','9',[[155,149,'Dây chằng mu đùi','ligament'],[108,125,'Dây chằng chậu đùi','ligament']]);
+ plate('back','9',[[238,111,'Dây chằng ngồi đùi','ligament']]);
+ plate('rear','9',[[117,224,'Dây chằng ngồi đùi','ligament']]);
+ plate('anterior','10',[[77,123,'Đường gian mấu']]);
+ plate('shaft','10',[[62,218,'Đường ráp']]);
+ plate('upper','10',[
+  [113,228,'Xương đùi'],[90,138,'Mấu chuyển bé'],[130,74,'Hố mấu chuyển'],
+  [123,104,'Mào gian mấu'],[134,211,'Lồi củ cơ mông']
+ ]);
+ plate('lower','10',[
+  [51,108,'Củ cơ khép'],[30,135,'Mỏm trên lồi cầu trong'],[143,147,'Mỏm trên lồi cầu ngoài']
+ ]);
+ plate('condyles','10',[[71,203,'Lồi cầu trong xương đùi'],[217,174,'Lồi cầu ngoài xương đùi']]);
+})();
