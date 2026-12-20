@@ -57,7 +57,8 @@ const knownNameType=(s,fallback='other')=>{
  if(/^xương /.test(n))return 'bone';
  return fallback;
 };
-const typeFor=(s,t,fallback)=>Object.hasOwn(TYPES,t)?t:knownNameType(s,fallback);
+const typeFor=(s,t,fallback)=>t==='region'?'other':Object.hasOwn(TYPES,t)?t:knownNameType(s,fallback);
+const keyName=s=>normalized(s).replace(/ (phải|trái)$/u,'');
 const defaultCredit={credit:'BodyParts3D, The Database Center for Life Science',creditUrl:'https://github.com/Kevin-Mattheus-Moerman/BodyParts3D',license:'CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu',licenseUrl:'https://creativecommons.org/licenses/by-sa/2.1/jp/'};
 const originalP=originalPhotos.flatMap((a,d)=>a.map(([id,x,y,answer,pages])=>({day:'gp0'+(d+1),src:'atlas/'+id+'.webp',x,y,answer,pages,type:knownNameType(answer,'bone')})));
 const originalM=originalModels.flatMap((a,d)=>a.map(([id,angle,others,answer,pages])=>({...defaultCredit,day:'gp0'+(d+1),id,angle,others:d?[...others,16202,16586,24474]:others,answer,pages,type:knownNameType(answer,'bone')})));
@@ -80,15 +81,15 @@ function inventory(param,mode,set,all){
  const raw=param==='gp07'?Object.values(base).flat():base[param]??[];
  const byName=new Map();
  for(const [name,type] of [...raw,...all.map(i=>[i.answer,i.type])]){
-  if(name&&!byName.has(normalized(name)))byName.set(normalized(name),{name,type:typeFor(name,type)});
+  if(name&&!byName.has(keyName(name)))byName.set(keyName(name),{name,type:typeFor(name,type)});
  }
  if(!byName.size)return '';
- const inSet=new Set(set.map(i=>normalized(i.answer)));
- const percent=[...byName.values()].filter(x=>inSet.has(normalized(x.name))).length;
+ const inSet=new Set(set.map(i=>keyName(i.answer)));
+ const percent=[...byName.values()].filter(x=>inSet.has(keyName(x.name))).length;
  const groups=Object.entries(TYPES).map(([k,t])=>{
   const entries=[...byName.values()].filter(i=>i.type===k);
   return entries.length?'<div><h3 style="--av-mark:'+t.mark+'"><i aria-hidden="true"></i>'+t.label+'</h3><ul>'+entries.map(i=>{
-   const exists=inSet.has(normalized(i.name)),n=set.findIndex(x=>normalized(x.answer)===normalized(i.name));
+   const exists=inSet.has(keyName(i.name)),n=set.findIndex(x=>keyName(x.answer)===keyName(i.name));
    return '<li>'+(exists?'<button type="button" class="av-index-go" data-index="'+n+'">'+escape(i.name)+'</button>':escape(i.name))+'<span>'+ (exists?(mode?'Có 3D':'Có ảnh'):'Chưa có '+(mode?'3D':'ảnh'))+'</span></li>'
   }).join('')+'</ul></div>':'';
  }).join('');

@@ -8,6 +8,7 @@ const V="cqm-20261220-atlas3", CORE=[
   "./anatomy.js?v=20261220-atlas3",
   "./anatomy.css?v=20261220-atlas3",
   "./anatomy-day2.js?v=20261220-atlas3",
+  "./anatomy-days3-7.js?v=20261220-atlas3",
   "./bank-y6.js?v=20261220-reset1",
   "./study-lab.js?v=20261216-feedback44",
   "./room.css?v=20261214-chat32",
