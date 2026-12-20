@@ -5,28 +5,33 @@
 'use strict';
 const cache=new Map();
 function decode(buf,id){
- const [n,f]=new Uint32Array(buf,0,2);
- if(buf.byteLength!==8+n*9+(n%2)+6*f)throw Error('mesh');
- const pos=new Int16Array(buf,8,3*n),norm=new Int8Array(buf,8+6*n,3*n),idx=new Uint16Array(buf,8+9*n+(n%2),3*f);
+ if(buf.byteLength<8)throw Error('mesh header');
+ const [head,f]=new Uint32Array(buf,0,2),n=head&0x7fffffff,wide=Boolean(head>>>31);
+ const off=8+(wide?12:6)*n,indexOff=off+3*n+(n%2);
+ if(!n||n>65535||!f||buf.byteLength!==indexOff+6*f)throw Error('mesh length');
+ const pos=wide?new Int32Array(buf,8,3*n):new Int16Array(buf,8,3*n);
+ const norm=new Int8Array(buf,off,3*n),idx=new Uint16Array(buf,indexOff,3*f);
+ for(let i=0;i<idx.length;i++)if(idx[i]>=n)throw Error('mesh index');
  const lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x);
  for(let i=0;i<pos.length;i++){const j=i%3;lo[j]=Math.min(lo[j],pos[i]);hi[j]=Math.max(hi[j],pos[i])}
  return {id,pos,norm,idx,tmp:new Float32Array(4*n),center:lo.map((v,i)=>(v+hi[i])/2),size:Math.max(...lo.map((v,i)=>hi[i]-v))};
 }
 function mesh(id){
- if(!cache.has(id))cache.set(id,fetch('./atlas/'+id+'.bin').then(r=>r.arrayBuffer()).then(b=>decode(b,id)).catch(e=>{cache.delete(id);throw e}));
+ if(!cache.has(id))cache.set(id,fetch('./atlas/'+id+'.bin').then(r=>{if(!r.ok)throw Error('mesh fetch');return r.arrayBuffer()}).then(b=>decode(b,id)).catch(e=>{cache.delete(id);throw e}));
  return cache.get(id)
 }
-function raster(models,id,yaw,pitch,zoom,solo,side,pixels){
- const zbuf=new Float32Array(side*side);zbuf.fill(-Infinity);
+function raster(models,id,yaw,pitch,zoom,solo,side,pixels,typeById,types){
+ const zbuf=new Float32Array(side*side),mask=new Uint8Array(side*side);zbuf.fill(-Infinity);
  const focus=models.find(m=>m.id===id);
  const [cx,cy,cz]=focus.center;
- const span=solo?focus.size*1.22:id===24474?52000:id===16586?32000:id===16202?34000:id===22328?34500:Math.max(19800,focus.size*1.56);
+ const span=solo?focus.size*1.22:id===24474?52000:id===16586?32000:id===16202?34000:id===22328?34500:Math.max(id>=22300&&id<=22340?19800:900,focus.size*1.56);
  const scale=side*zoom/span,ca=Math.cos(yaw),sa=Math.sin(yaw),ct=Math.cos(pitch),st=Math.sin(pitch);
  for(const m of models){
   const target=m.id===id;
   if(solo&&!target)continue;
   const {pos,norm,idx,tmp}=m;
-  const [r,g,b]=target?[255,153,60]:m.id<20000||m.id===24474?[213,211,194]:[161,103,93];
+  const rgb=(types[typeById[m.id]]??types.other).rgb;
+  const [r,g,b]=target?rgb:rgb.map((v,j)=>v*.38+[88,104,107][j]*.62);
   for(let i=0,k=0;i<pos.length;i+=3,k+=4){
    const x=pos[i]-cx,y=pos[i+1]-cy,z=pos[i+2]-cz,d=sa*x-ca*y;
    tmp[k]=side/2+(ca*x+sa*y)*scale;
@@ -49,25 +54,35 @@ function raster(models,id,yaw,pitch,zoom,solo,side,pixels){
      if(u<0||v<0||u+v>1)continue;
      const at=row*side+col,depth=z+u*dz+v*ez;
      if(depth<=zbuf[at])continue;
-     zbuf[at]=depth;
+     zbuf[at]=depth;mask[at]=target?1:0;
      const light=h+dh*u+eh*v,j=at*4;
      pixels[j]=r*light;pixels[j+1]=g*light;pixels[j+2]=b*light;pixels[j+3]=255;
     }
    }
   }
  }
+ if(!solo){
+  for(let y=1;y<side-1;y++)for(let x=1;x<side-1;x++){
+   const j=y*side+x;
+   if(!mask[j]&&!(mask[j-1]||mask[j+1]||mask[j-side]||mask[j+side]))continue;
+   if(mask[j]&&(mask[j-1]&&mask[j+1]&&mask[j-side]&&mask[j+side]))continue;
+   if(mask[j])continue;
+   const p=4*j;
+   pixels[p]=255;pixels[p+1]=248;pixels[p+2]=232;pixels[p+3]=255;
+  }
+ }
 }
 window.gpViewer=async(el,item)=>{
  const canvas=el.querySelector('canvas'),message=el.querySelector('.av-load'),ctx=canvas.getContext('2d');
- const {id,angle,others}=item;
+ const {id,angle,others,typeById,types}=item;
  let yaw=angle,pitch=0,zoom=1,solo=false,drag=null,frame=0;
- const models=await Promise.all([id,...others].map(mesh));
+ const models=await Promise.all([...new Set([id,...others])].map(mesh));
  if(!el.isConnected)return;
  function draw(){
   if(!el.isConnected)return;
   const size=drag?330:760;
   const image=ctx.createImageData(size,size);
-  raster(models,id,yaw,pitch,zoom,solo,size,image.data);
+  raster(models,id,yaw,pitch,zoom,solo,size,image.data,typeById,types);
   if(canvas.width!==size)canvas.width=canvas.height=size;
   ctx.putImageData(image,0,0);
  }
