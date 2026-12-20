@@ -4,7 +4,7 @@ const categories=window.STUDY_DATA.categories;
 const {lessons,primary,sources}=window.STUDY_DATA; const numbered=lessons.filter(l=>l.source==="course"); const perWard=20,examSize=primary.length*perWard; const quizCache=new Map(); const allQ=numbered.reduce((n,l)=>n+l.qs.length,0);
 const root=document.getElementById("app"),toastEl=document.getElementById("toast");
 // Never rewrite saved progress using a partial bank after a failed script load.
-if(!window.NHI_ACTIVE||!window.createNhiLab||(!window.STUDY_DATA.days?.length||!numbered.length||numbered.some(l=>!l.qs?.length||!l.parts?.length))){
+if(!window.NHI_ACTIVE||!window.createNhiLab||(!window.STUDY_DATA.days?.length||!numbered.some(l=>l.id==="gp02")||numbered.some(l=>!l.qs?.length||!l.parts?.length))){
  root.innerHTML='<div class="empty" role="alert">Chưa tải đủ kho câu hỏi. Tiến độ trên máy được giữ nguyên. <button type="button" class="secondary" id="retry-load">Tải lại trang</button></div>';
  document.getElementById("retry-load").onclick=()=>location.reload();
  return;
@@ -429,14 +429,19 @@ function ringBell(){
 
 const days=window.STUDY_DATA.days;
 const first=numbered[0];
+const dayName=l=>"Ngày "+(days.findIndex(d=>d[3]===l.id)+1);
+function activeLesson(){
+ const recent=numbered.find(l=>l.id===state.last);
+ return recent&&!completed(recent)?recent:numbered.find(l=>!completed(l))||recent||first;
+}
 function completed(l){return l.parts.every((_,i)=>state.readParts?.[l.id+'-'+i])}
 function resumeGP(l){
  const i=state.lastPart?.[l.id];
  return '#lesson/'+l.id+'/'+(l.parts[i]?i:0);
 }
 function gpStart(){
- const l=numbered.find(l=>!completed(l))||first;
- return `<a class="jr-home" href="${resumeGP(l)}"><span><b>Giải phẫu chi dưới · Ngày 1</b><small>${l.title}</small></span><strong>${completed(l)?"Ôn lại":state.lastPart?.[l.id]!=null?"Học tiếp":"Vào học"} ›</strong></a>`;
+ const l=activeLesson();
+ return `<a class="jr-home" href="${resumeGP(l)}"><span><b>Giải phẫu chi dưới · ${dayName(l)}</b><small>${l.title}</small></span><strong>${completed(l)?"Ôn lại":state.lastPart?.[l.id]!=null?"Học tiếp":"Vào học"} ›</strong></a>`;
 }
 function gpPlan(){
  const count=numbered.filter(completed).length;
@@ -449,8 +454,8 @@ function gpPlan(){
  <p class="gp-hint">Số trang theo tệp Giải phẫu chi dưới 2026 của TS.BSCKII. Trần Phương Nam. Tiến độ lưu riêng trên trình duyệt này.</p></section>`;
 }
 function gpPractice(){
- return `<section class="gp article"><div class="gp-over">Luyện thi · Ngày 1</div><h1>Tự kiểm tra</h1><p>Chọn đáp án để xem giải thích. Trên laptop, dùng phím 1–4 và hai phím mũi tên trái, phải.</p>
- ${numbered.map(l=>`<div class="gp-actions"><a class="btn" href="#quiz/${l.id}">${l.title} · ${Object.keys(state.quizProgress[l.id]?.answers||{}).length}/${l.qs.length} câu ›</a></div>`).join("")}
+ return `<section class="gp article"><div class="gp-over">Luyện thi · Giải phẫu chi dưới</div><h1>Tự kiểm tra</h1><p>Chọn đáp án để xem giải thích. Trên laptop, dùng phím 1–4 và hai phím mũi tên trái, phải.</p>
+ ${numbered.map(l=>`<div class="gp-actions"><a class="btn" href="#quiz/${l.id}">${dayName(l)} · ${l.title} · ${Object.keys(state.quizProgress[l.id]?.answers||{}).length}/${l.qs.length} câu ›</a></div>`).join("")}
  <div class="gp-actions"><a class="secondary" href="#practice/wrong">Sổ câu sai</a><a class="secondary" href="#practice/stars">Câu đã đánh dấu</a></div></section>`;
 }
 function gpLesson(l,part){
@@ -458,13 +463,14 @@ function gpLesson(l,part){
  const p=l.parts[i]||l.parts[0],ix=l.parts.indexOf(p),base='#lesson/'+l.id+'/',last=ix===l.parts.length-1;
  const done=n=>!!state.readParts?.[l.id+'-'+n],count=l.parts.filter((_,n)=>done(n)).length;
  const notes=part==="notes";
- if(!refreshing&&!notes&&state.lastPart?.[l.id]!==ix){(state.lastPart??={})[l.id]=ix;save()}
+ if(!refreshing&&!notes&&(state.last!==l.id||state.lastPart?.[l.id]!==ix)){state.last=l.id;(state.lastPart??={})[l.id]=ix;save()}
  return `<section class="gp"><div class="gp-head"><a class="crumb" href="#path">‹ Lộ trình 7 ngày</a><button class="secondary" data-star="${l.id}" aria-pressed="${state.saved.includes(l.id)}">${state.saved.includes(l.id)?'★ Đã đánh dấu':'☆ Đánh dấu bài'}</button></div>
- <div class="page-head"><div class="gp-over">Ngày 1 · Giải phẫu chi dưới</div><h1>${l.title}</h1></div>
+ <div class="page-head"><div class="gp-over">${dayName(l)} · Giải phẫu chi dưới</div><h1>${l.title}</h1></div>
  <div class="gp-grid"><aside class="gp-list"><b>Đã học ${count}/${l.parts.length} phần</b>
  ${l.parts.map((part,n)=>`<a href="${base+n}" ${!notes&&ix===n?'aria-current="step"':''}><span>${done(n)?'✓':'0'+(n+1)}</span>${part.title}</a>`).join("")}
  <a href="${base}notes" ${notes?'aria-current="page"':''}>Ghi chú riêng</a>
- <a href="#quiz/${l.id}">Tự kiểm tra · ${l.qs.length} câu ›</a></aside>
+ <a href="#quiz/${l.id}">Tự kiểm tra · ${l.qs.length} câu ›</a>
+ ${numbered.filter(other=>other.id!==l.id).map(other=>`<a href="${resumeGP(other)}">${dayName(other)} · ${other.title} ›</a>`).join("")}</aside>
  <article class="article">${notes?privateNotes(l):`
  <div class="gp-over">Phần ${ix+1} · Tr. ${p.pages}</div><h2>${p.title}</h2>
  <p class="gp-prompt">${p.lead}</p>
@@ -475,7 +481,7 @@ function gpLesson(l,part){
  <p class="gp-hint">Biên soạn theo Giải phẫu chi dưới 2026, TS.BSCKII. Trần Phương Nam, tr. ${p.pages}.</p>`}</article></div></section>`;
 }
 function gpRoute(page,param){
- const l=numbered.find(l=>l.id===param)||first;
+ const l=numbered.find(l=>l.id===param)||activeLesson();
  if(page==="path")return gpPlan();
  if(page==="practice"){if(!["wrong","stars","retry"].includes(param))return gpPractice();const html=lab.show(param);return html.includes("lab-primary")?gpPractice():html}
  current=l.id;
@@ -724,7 +730,7 @@ current="";
 if(page==="home"){resetDay();save();root.innerHTML=home()}
 else if(page==="resources"){root.innerHTML=resources()}
 else {root.innerHTML=gpRoute(page,param)}
-document.title=({home:"Giải phẫu chi dưới",path:"Lộ trình 7 ngày",study:"Ôn tập",lesson:"Ngày 1",practice:"Luyện thi",quiz:"Tự kiểm tra",resources:"Tài liệu"})[page]+" | Cầu qua môn";
+document.title=({home:"Giải phẫu chi dưới",path:"Lộ trình 7 ngày",study:"Ôn tập",lesson:dayName(numbered.find(l=>l.id===current)||first),practice:"Luyện thi",quiz:"Tự kiểm tra",resources:"Tài liệu"})[page]+" | Cầu qua môn";
 const grid=root.querySelector?.(".qgrid");if(grid){const item=grid.querySelector(".current");if(item)grid.scrollTop=item.getBoundingClientRect().top-grid.getBoundingClientRect().top-grid.clientHeight/2}if(scroll)window.scrollTo(0,0)}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.gpRead!==undefined){
  const l=numbered.find(x=>x.id===current),ix=Number(b.dataset.gpRead);
@@ -850,5 +856,5 @@ if(window.setupNhiAccount){
  notifyAccount=()=>{if(!applying)changed()};
 }
 
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=20261220-gp1").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=20261220-gp2").catch(()=>{});
 })();
