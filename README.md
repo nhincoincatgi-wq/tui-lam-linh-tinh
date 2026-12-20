@@ -1,13 +1,13 @@
 # Cầu qua môn
 
-Giai đoạn 2 · Giải phẫu chi dưới. Đã ngắt dịch vụ tài khoản và chat. Chỉ kết nối lại sau khi cấu hình máy chủ mới hoặc xác nhận đã xoá dữ liệu trên máy chủ cũ.
+Atlas nhận diện · Giải phẫu chi dưới. Đã ngắt dịch vụ tài khoản và chat. Chỉ kết nối lại sau khi cấu hình máy chủ mới hoặc xác nhận đã xoá dữ liệu trên máy chủ cũ.
 
 ## Tiến độ ngày 20/12/2026
 
 - Lộ trình 7 ngày trong anatomy.js. Ngày 1 đã có ba phần, ghi chú, tự kiểm tra và sáu câu trắc nghiệm. Nguồn là Giải phẫu chi dưới 2026, trang 5–10. Chỉ đăng nội dung tự biên soạn.
 - Trình duyệt lưu phần đang mở, dấu hoàn thành, ghi chú và kết quả. Giữ nguyên lower-limb-v1 và mã câu khi thêm bài. Đổi phiên bản cache trong sw.js và đồng bộ đường dẫn trong index.html, app.js.
 - Ngày 2 trong anatomy-day2.js (gp02), trang 11–16. Bốn phần về cơ, mạch và thần kinh vùng mông, bốn câu tự nhớ lại và năm câu trắc nghiệm. Mỗi ngày có ghi chú và tiến độ riêng. Chạy node tests/progress.cjs ở thư mục gốc để kiểm tra.
-- Bước tiếp theo là đùi trước và đùi trong, trang 17–29 (gp03). Chưa tích hợp 3D. Không đưa ảnh riêng, tài liệu gốc hoặc đường dẫn cá nhân vào repo.
+- Đã mở toàn bộ 7 ngày. Ngày 3–7 dùng bài giảng 2026 theo lộ trình; có 18 phần ôn nhận diện mới, mỗi phần có câu tự kiểm tra. Danh mục ghi rõ mục nào có hoặc chưa có hình.
 - Kiểm tra bố cục bằng tests/layout.html ở hai chiều rộng 390 và 1366 px.
 
 ## Khung học cũ khi mở rộng sang môn khác
@@ -26,3 +26,10 @@ GitHub Pages triển khai từ main.
 Từ trang chủ hoặc trong bài học, chọn Ảnh thực hành hay Mô hình 3D. 18 lượt chỉ điểm trên 9 bản ảnh đã xử lý và 9 cấu trúc 3D. Bấm Enter hoặc Xem đáp án để tự đối chiếu. Vị trí được nhớ riêng theo ngày và chế độ trên trình duyệt. Không lưu câu đoán. Chỉ tải lưới khi mở 3D. Xem atlas/LICENSE.md để biết nguồn và giấy phép. Không đưa PDF và ảnh gốc vào kho.
 
 Kiểm tra tại tests/layout.html trên cả hai kích thước, chuyển ngày, thử hiện/ẩn, đổi lượt, xoay và tách mô hình. Chỉ thêm mốc khi đối chiếu rõ vị trí trên ảnh và tên trong bài giảng.
+
+## Atlas nhận diện toàn chi dưới
+
+- 35 lượt chỉ điểm (ảnh thực hành đã duyệt và bảng giải phẫu công cộng); 20 mục 3D tích hợp. Tổng ôn gom các lượt có hình từ toàn bộ vùng.
+- Màu: xương màu ngà, cơ đỏ mận, động mạch đỏ tươi, tĩnh mạch xanh lam, thần kinh vàng, dây chằng xanh ngọc, gân/mạc xám, khớp/sụn tím. Mô hình mục tiêu có viền sáng.
+- Không đưa ảnh gốc, PDF riêng, hình do AI tạo hoặc nhãn không chắc vào site. Tên trong danh mục chưa có hình được ghi rõ; các liên kết 3D bên ngoài không tính là mục tích hợp.
+- Chạy `node tests/progress.cjs` và `node tests/atlas-verify.cjs`; mở `tests/layout.html` để kiểm tra bố cục.

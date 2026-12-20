@@ -210,6 +210,34 @@ window.ATLAS_SUPPLEMENT = {
       "license": "Phạm vi công cộng (Public Domain Mark)",
       "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
       "changes": "Giữ hình gốc; đánh dấu để ôn nhận diện."
+    },
+    {
+      "day": "gp05",
+      "src": "atlas/gray-582.webp",
+      "pages": "37–53",
+      "credit": "Henry Gray, Anatomy of the Human Body (1918), hình 582",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Gray582.png",
+      "license": "Phạm vi công cộng (Public Domain Mark)",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "changes": "Cắt vùng cẳng chân sau để ôn nhận diện.",
+      "x": 46.38,
+      "y": 37.34,
+      "answer": "Tĩnh mạch hiển bé",
+      "type": "vein"
+    },
+    {
+      "day": "gp05",
+      "src": "atlas/gray-582.webp",
+      "pages": "37–53",
+      "credit": "Henry Gray, Anatomy of the Human Body (1918), hình 582",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Gray582.png",
+      "license": "Phạm vi công cộng (Public Domain Mark)",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "changes": "Cắt vùng cẳng chân sau để ôn nhận diện.",
+      "x": 52.9,
+      "y": 38.62,
+      "answer": "Thần kinh bì bắp chân",
+      "type": "nerve"
     }
   ],
   "models": [
@@ -225,23 +253,216 @@ window.ATLAS_SUPPLEMENT = {
       "answer": "Xương chày phải",
       "pages": "37–53",
       "type": "bone"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp03",
+      "id": 22354,
+      "angle": -0.6,
+      "others": [
+        38928,
+        22456,
+        24474
+      ],
+      "answer": "Cơ may",
+      "pages": "17–24",
+      "type": "muscle"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp03",
+      "id": 38928,
+      "angle": 0,
+      "others": [
+        38930,
+        38932,
+        24474
+      ],
+      "answer": "Cơ thẳng đùi",
+      "pages": "17–24",
+      "type": "muscle"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp03",
+      "id": 38930,
+      "angle": 0.6,
+      "others": [
+        38928,
+        38932,
+        24474
+      ],
+      "answer": "Cơ rộng ngoài",
+      "pages": "17–24",
+      "type": "muscle"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp03",
+      "id": 38932,
+      "angle": -0.8,
+      "others": [
+        38928,
+        38930,
+        24474
+      ],
+      "answer": "Cơ rộng trong",
+      "pages": "17–24",
+      "type": "muscle"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp03",
+      "id": 38934,
+      "angle": 0.6,
+      "others": [
+        24474
+      ],
+      "answer": "Cơ rộng giữa",
+      "pages": "17–24",
+      "type": "muscle"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp03",
+      "id": 22450,
+      "angle": -0.3,
+      "others": [
+        22456,
+        24474
+      ],
+      "answer": "Cơ lược",
+      "pages": "17–29",
+      "type": "muscle"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp03",
+      "id": 22456,
+      "angle": -0.5,
+      "others": [
+        22452,
+        22459,
+        24474
+      ],
+      "answer": "Cơ khép dài",
+      "pages": "17–29",
+      "type": "muscle"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp03",
+      "id": 22452,
+      "angle": -0.8,
+      "others": [
+        22459,
+        24474
+      ],
+      "answer": "Cơ khép ngắn",
+      "pages": "17–29",
+      "type": "muscle"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp03",
+      "id": 22459,
+      "angle": -2.6,
+      "others": [
+        22452,
+        24474
+      ],
+      "answer": "Cơ khép lớn",
+      "pages": "17–29",
+      "type": "muscle"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp03",
+      "id": 43883,
+      "angle": -0.9,
+      "others": [
+        22456,
+        22459,
+        24474
+      ],
+      "answer": "Cơ thon",
+      "pages": "17–29",
+      "type": "muscle"
     }
   ],
   "external": {
     "gp02": [
       [
+        "Thần kinh mông trên",
+        "https://corps3d.fr/en/anatomy/gluteal-superieur/"
+      ],
+      [
+        "Thần kinh mông dưới",
+        "https://corps3d.fr/en/anatomy/gluteal-inferieur/"
+      ],
+      [
         "Thần kinh tọa",
         "https://corps3d.fr/en/anatomy/nerf-sciatique/"
+      ],
+      [
+        "Thần kinh thẹn",
+        "https://corps3d.fr/en/anatomy/nerf-pudendal/"
       ]
     ],
     "gp03": [
+      [
+        "Thần kinh đùi",
+        "https://corps3d.fr/en/anatomy/nerf-femoral/"
+      ],
+      [
+        "Thần kinh bịt",
+        "https://corps3d.fr/en/anatomy/nerf-obturateur/"
+      ],
+      [
+        "Thần kinh hiển",
+        "https://corps3d.fr/en/anatomy/nerf-saphene/"
+      ],
       [
         "Động mạch đùi",
         "https://corps3d.fr/en/anatomy/artere-femorale/"
       ],
       [
-        "Thần kinh đùi",
-        "https://corps3d.fr/en/anatomy/nerf-femoral/"
+        "Động mạch đùi sâu",
+        "https://corps3d.fr/en/anatomy/femorale-profonde/"
+      ],
+      [
+        "Tĩnh mạch đùi",
+        "https://corps3d.fr/en/anatomy/veine-femorale/"
       ]
     ],
     "gp04": [
@@ -252,12 +473,58 @@ window.ATLAS_SUPPLEMENT = {
       [
         "Thần kinh chày",
         "https://corps3d.fr/en/anatomy/nerf-tibial/"
+      ],
+      [
+        "Thần kinh mác chung",
+        "https://corps3d.fr/en/anatomy/fibulaire-commun/"
+      ],
+      [
+        "Tĩnh mạch sâu cẳng chân",
+        "https://corps3d.fr/en/anatomy/veines-profondes-jambe/"
       ]
     ],
     "gp05": [
       [
+        "Động mạch chày trước",
+        "https://corps3d.fr/en/anatomy/tibiale-anterieure/"
+      ],
+      [
+        "Động mạch chày sau",
+        "https://corps3d.fr/en/anatomy/tibiale-posterieure/"
+      ],
+      [
+        "Động mạch mác",
+        "https://corps3d.fr/en/anatomy/artere-fibulaire/"
+      ],
+      [
+        "Thần kinh mác nông",
+        "https://corps3d.fr/en/anatomy/fibulaire-superficiel/"
+      ],
+      [
+        "Thần kinh mác sâu",
+        "https://corps3d.fr/en/anatomy/fibulaire-profond/"
+      ],
+      [
+        "Thần kinh bì bắp chân",
+        "https://corps3d.fr/en/anatomy/nerf-sural/"
+      ],
+      [
         "Tĩnh mạch hiển lớn",
         "https://corps3d.fr/en/anatomy/grande-saphene/"
+      ],
+      [
+        "Tĩnh mạch hiển bé",
+        "https://corps3d.fr/en/anatomy/petite-saphene/"
+      ]
+    ],
+    "gp06": [
+      [
+        "Động mạch mu chân",
+        "https://corps3d.fr/en/anatomy/dorsale-pied/"
+      ],
+      [
+        "Thần kinh gan chân",
+        "https://corps3d.fr/en/anatomy/nerfs-plantaires/"
       ]
     ],
     "gp07": [

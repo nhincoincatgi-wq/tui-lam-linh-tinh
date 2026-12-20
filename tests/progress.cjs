@@ -3,7 +3,7 @@ const db={};
 function boot(){
  const events={},nodes={},docEvents={},doc={documentElement:{dataset:{}},getElementById:id=>nodes[id]??={dataset:{},addEventListener(){},querySelector(){},classList:{add(){},remove(){}}},querySelectorAll:()=>[],querySelector:()=>null,addEventListener(k,f){(docEvents[k]??=[]).push(f)}};
  const w={document:doc,location:{hash:'#home',protocol:'https:'},localStorage:{getItem:k=>db[k],setItem:(k,v)=>db[k]=v,removeItem:k=>delete db[k]},navigator:{},setTimeout(){},clearTimeout(){},setInterval(){},addEventListener:(k,f)=>events[k]=f,scrollTo(){},console};
- w.window=w;vm.createContext(w);for(const n of ['study-data','anatomy','anatomy-day2','bank-y6','study-lab','orders','app'])vm.runInContext(fs.readFileSync(n+'.js','utf8'),w);
+ w.window=w;vm.createContext(w);for(const n of ['study-data','anatomy','anatomy-day2','anatomy-days3-7','bank-y6','study-lab','orders','app'])vm.runInContext(fs.readFileSync(n+'.js','utf8'),w);
  const go=h=>{w.location.hash='#'+h;events.hashchange();return nodes.app.innerHTML};
  const click=dataset=>{let el={dataset,closest:()=>el};for(const f of docEvents.click)f({target:el})};
  return {go,click,w,nodes}
@@ -52,4 +52,13 @@ assert(next.go('quiz/gp02').includes('5/5 câu đúng'))
 assert(next.go('quiz/gp01').includes('6/6 câu đúng'))
 assert(next.go('home').includes('id="prayer-credits">11'))
 assert(next.go('path').includes('2/7 ngày'))
-console.log('PASS · 2 lessons, 7 sections, 11 questions, local notes and resume')
+const total=next.w.STUDY_DATA.lessons;
+assert.equal(total.length,7);
+for(let i=2;i<=6;i++){
+ const l=total[i];assert(l.qs.length&&l.parts.length);
+ assert(next.go('lesson/'+l.id+'/0').includes('Nhận diện ảnh và 3D'));
+ const quiz=next.go('quiz/'+l.id);
+ assert(quiz.includes('class="quiz-question"'),l.id);
+ assert(l.qs.some(q=>quiz.includes(q.question)),l.id);
+}
+console.log('PASS · 7 lessons, 25 sections, 29 questions, preserved notes and resume');

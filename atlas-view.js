@@ -76,7 +76,8 @@ window.gpViewer=async(el,item)=>{
  const canvas=el.querySelector('canvas'),message=el.querySelector('.av-load'),ctx=canvas.getContext('2d');
  const {id,angle,others,typeById,types}=item;
  let yaw=angle,pitch=0,zoom=1,solo=false,drag=null,frame=0;
- const models=await Promise.all([...new Set([id,...others])].map(mesh));
+ const [focus,nearby]=await Promise.all([mesh(id),Promise.allSettled([...new Set(others)].filter(n=>n!==id).map(mesh))]);
+ const models=[focus,...nearby.filter(m=>m.status==='fulfilled').map(m=>m.value)];
  if(!el.isConnected)return;
  function draw(){
   if(!el.isConnected)return;
