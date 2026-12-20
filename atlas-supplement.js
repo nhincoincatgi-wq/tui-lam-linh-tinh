@@ -246,13 +246,32 @@ window.ATLAS_SUPPLEMENT = {
       "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
       "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
-      "day": "gp05",
-      "id": 24477,
-      "angle": 0,
-      "others": [],
-      "answer": "Xương chày phải",
-      "pages": "37–53",
-      "type": "bone"
+      "day": "gp02",
+      "id": 22334,
+      "angle": 3.1,
+      "others": [
+        22324,
+        22336
+      ],
+      "answer": "Cơ sinh đôi trên phải",
+      "pages": "13",
+      "type": "muscle"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp02",
+      "id": 22336,
+      "angle": 3.1,
+      "others": [
+        22324,
+        22334
+      ],
+      "answer": "Cơ sinh đôi dưới phải",
+      "pages": "13",
+      "type": "muscle"
     },
     {
       "credit": "BodyParts3D, The Database Center for Life Science",
@@ -264,8 +283,7 @@ window.ATLAS_SUPPLEMENT = {
       "angle": -0.6,
       "others": [
         38928,
-        22456,
-        24474
+        22456
       ],
       "answer": "Cơ may",
       "pages": "17–24",
@@ -281,8 +299,7 @@ window.ATLAS_SUPPLEMENT = {
       "angle": 0,
       "others": [
         38930,
-        38932,
-        24474
+        38932
       ],
       "answer": "Cơ thẳng đùi",
       "pages": "17–24",
@@ -298,8 +315,7 @@ window.ATLAS_SUPPLEMENT = {
       "angle": 0.6,
       "others": [
         38928,
-        38932,
-        24474
+        38932
       ],
       "answer": "Cơ rộng ngoài",
       "pages": "17–24",
@@ -315,8 +331,7 @@ window.ATLAS_SUPPLEMENT = {
       "angle": -0.8,
       "others": [
         38928,
-        38930,
-        24474
+        38930
       ],
       "answer": "Cơ rộng trong",
       "pages": "17–24",
@@ -363,8 +378,7 @@ window.ATLAS_SUPPLEMENT = {
       "angle": -0.5,
       "others": [
         22452,
-        22459,
-        24474
+        22459
       ],
       "answer": "Cơ khép dài",
       "pages": "17–29",
@@ -412,12 +426,275 @@ window.ATLAS_SUPPLEMENT = {
       "angle": -0.9,
       "others": [
         22456,
-        22459,
-        24474
+        22459
       ],
       "answer": "Cơ thon",
       "pages": "17–29",
       "type": "muscle"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp03",
+      "id": 22322,
+      "angle": -0.5,
+      "others": [
+        16586,
+        22342
+      ],
+      "answer": "Cơ chậu phải",
+      "pages": "17–29",
+      "type": "muscle"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp03",
+      "id": 22342,
+      "angle": -0.5,
+      "others": [
+        16586,
+        22322
+      ],
+      "answer": "Cơ thắt lưng lớn phải",
+      "pages": "17–29",
+      "type": "muscle"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp03",
+      "id": 21964,
+      "angle": -0.35,
+      "others": [
+        16586
+      ],
+      "answer": "Dây chằng bẹn phải",
+      "pages": "17–29",
+      "type": "ligament"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp04",
+      "id": 45888,
+      "angle": 3.14,
+      "others": [
+        45891,
+        22358
+      ],
+      "answer": "Đầu dài cơ nhị đầu đùi",
+      "pages": "30–36",
+      "type": "muscle"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp04",
+      "id": 45891,
+      "angle": 2.5,
+      "others": [
+        24474,
+        24480
+      ],
+      "answer": "Đầu ngắn cơ nhị đầu đùi",
+      "pages": "30–36",
+      "type": "muscle"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp04",
+      "id": 22358,
+      "angle": 3.14,
+      "others": [
+        22448,
+        45888
+      ],
+      "answer": "Cơ bán gân",
+      "pages": "30–36",
+      "type": "muscle"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp04",
+      "id": 22448,
+      "angle": 3.3,
+      "others": [
+        45888,
+        24474
+      ],
+      "answer": "Cơ bán màng",
+      "pages": "30–36",
+      "type": "muscle"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp04",
+      "id": 24486,
+      "angle": 0,
+      "others": [
+        24474,
+        24477
+      ],
+      "answer": "Xương bánh chè",
+      "pages": "30–36",
+      "type": "bone"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp04",
+      "id": 22591,
+      "angle": 3.14,
+      "others": [
+        24474,
+        24477
+      ],
+      "answer": "Cơ khoeo",
+      "pages": "30–36",
+      "type": "muscle"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp05",
+      "id": 24477,
+      "angle": 0,
+      "others": [
+        24480
+      ],
+      "answer": "Xương chày",
+      "pages": "37–53",
+      "type": "bone"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp05",
+      "id": 24480,
+      "angle": 0.45,
+      "others": [
+        24477
+      ],
+      "answer": "Xương mác",
+      "pages": "37–53",
+      "type": "bone"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp06",
+      "id": 24500,
+      "angle": -0.75,
+      "others": [],
+      "answer": "Xương ghe bàn chân phải",
+      "pages": "54–60",
+      "type": "bone"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp06",
+      "id": 43253,
+      "angle": -0.55,
+      "others": [
+        32650
+      ],
+      "answer": "Đốt gần ngón cái phải",
+      "pages": "54–60",
+      "type": "bone"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp06",
+      "id": 32650,
+      "angle": -0.55,
+      "others": [
+        43253
+      ],
+      "answer": "Đốt xa ngón cái phải",
+      "pages": "54–60",
+      "type": "bone"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp06",
+      "id": 32634,
+      "angle": -0.65,
+      "others": [
+        32642,
+        32652
+      ],
+      "answer": "Đốt gần ngón II phải",
+      "pages": "54–60",
+      "type": "bone"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp06",
+      "id": 32642,
+      "angle": -0.65,
+      "others": [
+        32634,
+        32652
+      ],
+      "answer": "Đốt giữa ngón II phải",
+      "pages": "54–60",
+      "type": "bone"
+    },
+    {
+      "credit": "BodyParts3D, The Database Center for Life Science",
+      "creditUrl": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "license": "CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "day": "gp06",
+      "id": 32652,
+      "angle": -0.65,
+      "others": [
+        32634,
+        32642
+      ],
+      "answer": "Đốt xa ngón II phải",
+      "pages": "54–60",
+      "type": "bone"
     }
   ],
   "external": {

@@ -17,7 +17,8 @@ Các tệp .bin trong thư mục này dùng cùng giấy phép CC BY-SA 2.1 Japa
 | 22340 | Cơ hình lê phải |
 | 22338 | Cơ vuông đùi phải |
 | 22324 | Cơ bịt trong phải |
-| 24477 | Xương chày phải |
+| 22334 | Cơ sinh đôi trên phải |
+| 22336 | Cơ sinh đôi dưới phải |
 | 22354 | Cơ may |
 | 38928 | Cơ thẳng đùi |
 | 38930 | Cơ rộng ngoài |
@@ -28,3 +29,20 @@ Các tệp .bin trong thư mục này dùng cùng giấy phép CC BY-SA 2.1 Japa
 | 22452 | Cơ khép ngắn |
 | 22459 | Cơ khép lớn |
 | 43883 | Cơ thon |
+| 22322 | Cơ chậu phải |
+| 22342 | Cơ thắt lưng lớn phải |
+| 21964 | Dây chằng bẹn phải |
+| 45888 | Đầu dài cơ nhị đầu đùi |
+| 45891 | Đầu ngắn cơ nhị đầu đùi |
+| 22358 | Cơ bán gân |
+| 22448 | Cơ bán màng |
+| 24486 | Xương bánh chè |
+| 22591 | Cơ khoeo |
+| 24477 | Xương chày |
+| 24480 | Xương mác |
+| 24500 | Xương ghe bàn chân phải |
+| 43253 | Đốt gần ngón cái phải |
+| 32650 | Đốt xa ngón cái phải |
+| 32634 | Đốt gần ngón II phải |
+| 32642 | Đốt giữa ngón II phải |
+| 32652 | Đốt xa ngón II phải |

@@ -29,7 +29,7 @@ Kiểm tra tại tests/layout.html trên cả hai kích thước, chuyển ngày
 
 ## Atlas nhận diện toàn chi dưới
 
-- 35 lượt chỉ điểm (ảnh thực hành đã duyệt và bảng giải phẫu công cộng); 20 mục 3D tích hợp. Tổng ôn gom các lượt có hình từ toàn bộ vùng.
+- 35 lượt chỉ điểm (ảnh thực hành đã duyệt và bảng giải phẫu công cộng); 38 mục 3D tích hợp. Tổng ôn gom các lượt có hình từ toàn bộ vùng.
 - Màu: xương màu ngà, cơ đỏ mận, động mạch đỏ tươi, tĩnh mạch xanh lam, thần kinh vàng, dây chằng xanh ngọc, gân/mạc xám, khớp/sụn tím. Mô hình mục tiêu có viền sáng.
 - Không đưa ảnh gốc, PDF riêng, hình do AI tạo hoặc nhãn không chắc vào site. Tên trong danh mục chưa có hình được ghi rõ; các liên kết 3D bên ngoài không tính là mục tích hợp.
 - Chạy `node tests/progress.cjs` và `node tests/atlas-verify.cjs`; mở `tests/layout.html` để kiểm tra bố cục.
