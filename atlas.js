@@ -1,6 +1,5 @@
 (() => {
 'use strict';
-let pack;
 const photos=[
  [
   ['002',55,59,'Ổ cối','5–7'],['005',40,21,'Hố chậu','5–7'],
@@ -45,35 +44,13 @@ window.openAtlas=(root,param)=>{
  <div class="av-card article"></div>
  ${model?`<p class="gp-hint"><a href="https://github.com/Kevin-Mattheus-Moerman/BodyParts3D">BodyParts3D</a>, (c) The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">CC Attribution-Share Alike 2.1 Japan</a>. Lưới đã chuyển định dạng và tô màu, cùng giấy phép.</p>`:''}</section>`;
  const card=root.querySelector('.av-card');
- if(!model&&!pack){
-  card.innerHTML=`<div><h2>Mở bộ ảnh riêng</h2><p>Chọn tệp Anh-chi-duoi-1-2.json đã tải về. Ảnh chỉ mở trong thẻ này và không gửi lên máy chủ.</p>
-   <label class="btn">Chọn bộ ảnh<input type="file" accept=".json,application/json" hidden></label><p role="status"></p></div>
-   <div><p>Chưa có tệp ảnh?</p>${link(day,true,'Luyện 3D ngay')}</div>`;
-  const status=card.querySelector('[role=status]');
-  card.querySelector('input').onchange=async e=>{
-   const file=e.target.files[0];if(!file)return;
-   try{
-    if(file.size>1500000)throw Error();
-    const data=JSON.parse(await file.text());
-    for(const [id] of photos.flat())if(typeof data[id]!=='string'||!/^UklGR[A-Za-z0-9+/]+=*$/.test(data[id]))throw Error();
-    pack={};
-    for(const [id] of photos.flat()){
-     if(pack[id])continue;
-     const bytes=Uint8Array.from(atob(data[id]),c=>c.charCodeAt(0));
-     pack[id]=URL.createObjectURL(new Blob([bytes],{type:'image/webp'}));
-    }
-    render();
-   }catch{status.textContent='Không đọc được bộ ảnh. Chọn lại tệp JSON ngày 1 và 2.'}
-  };
-  return;
- }
  function render(){
   const [id,x,y,answer,pages]=set[i];
   try{localStorage.setItem(key,String(i))}catch{}
   card.innerHTML=`<div class="av-visual">
    ${model?`<canvas width="760" height="760" aria-label="Mô hình xoay được, tìm cấu trúc màu cam"></canvas>
     <div class="av-tools">${controls.map(([action,label,aria])=>`<button disabled class="secondary" data-view="${action}" ${aria?'aria-label="'+aria+'"':''}>${label}</button>`).join('')}</div>`:
-    `<div class="av-frame"><img src="${pack[id]}" alt="Ảnh thực hành có vòng chỉ điểm"><i hidden style="left:${x}%;top:${y}%"></i></div>`}
+    `<div class="av-frame"><img src="./atlas/${id}.webp" alt="Ảnh thực hành có vòng chỉ điểm"><i hidden style="left:${x}%;top:${y}%"></i></div>`}
     <span class="av-load" role="status">Đang tải…</span></div>
    <div class="av-panel"><div class="gp-over" aria-live="polite">Ngày ${day} · ${model?'3D':'Ảnh'} · ${i+1} / ${set.length}</div>
    <h2>${model?'Cấu trúc màu cam là gì?':'Vòng tròn đánh dấu gì?'}</h2>
