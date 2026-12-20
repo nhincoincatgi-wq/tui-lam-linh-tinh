@@ -6,7 +6,7 @@ window.setupNhiRoom=function(base,publicKey){
  const box=document.getElementById("room"),open=el("open"),state=el("state"),badge=el("badge");
  const join=el("join"),live=el("live"),name=el("name"),input=el("input"),send=el("send"),go=el("go");
  const log=el("log"),hint=el("hint"),names=el("names"),people=el("people"),down=el("new"),retry=el("retry");
- const topic="realtime:nhi-y6-chat-v1";
+ const topic="realtime:cqm-chat-v2";
  const endpoint=base.replace(/^https:/,"wss:")+"/realtime/v1/websocket?vsn=1.0.0&apikey="+encodeURIComponent(publicKey);
  const users=new Map(),muted=new Set(),recent=new Map();
  const clean=(s,n)=>typeof s==="string"&&s.length<=n?s.normalize("NFC").replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069\u200b\ufeff]/g," ").replace(/\s+/g," ").trim():"";
@@ -163,7 +163,7 @@ window.setupNhiRoom=function(base,publicKey){
   id=nick="";stop();tries=lastSend=0;muted.clear();log.replaceChildren();
   join.hidden=false;live.hidden=el("leave").hidden=names.hidden=true;
   people.setAttribute("aria-expanded","false");el("me").textContent=hint.textContent=name.value=input.value="";
-  status("Phòng công khai · Nhi Y6");counter(0);if(!box.hidden)name.focus();
+  status("Phòng công khai · Cầu qua môn");counter(0);if(!box.hidden)name.focus();
  }
  join.onsubmit=e=>{
   e.preventDefault();if(id)return;

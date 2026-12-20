@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 // Use a public Supabase publishable key only. Restricted by Postgres RLS.
-const base="https://ekbcojseovloexsesjbd.supabase.co",publicKey="sb_publishable_-SsliiNFj6VuMSTEMxqqyQ_t2ihxzsN";
+const base="",publicKey="";
 if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(base)||!publicKey.startsWith("sb_publishable_"))return;
 // The room is independent of study accounts: never pass a session or study data.
 let leaveRoom;
