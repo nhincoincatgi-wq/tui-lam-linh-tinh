@@ -41,6 +41,18 @@ Các tệp .bin trong thư mục này dùng cùng giấy phép CC BY-SA 2.1 Japa
 | 24477 | Xương chày |
 | 24480 | Xương mác |
 | 22544 | Cơ chày trước |
+| 22546 | Cơ duỗi ngón cái dài |
+| 22548 | Cơ duỗi các ngón dài |
+| 22550 | Cơ mác ba |
+| 22552 | Cơ mác dài |
+| 22554 | Cơ mác ngắn |
+| 45957 | Đầu trong cơ bụng chân |
+| 45960 | Đầu ngoài cơ bụng chân |
+| 22558 | Cơ dép |
+| 22560 | Cơ gan chân |
+| 65014 | Cơ gấp ngón cái dài |
+| 65016 | Cơ gấp các ngón dài |
+| 65018 | Cơ chày sau |
 | 24500 | Xương ghe bàn chân phải |
 | 43253 | Đốt gần ngón cái phải |
 | 32650 | Đốt xa ngón cái phải |
@@ -49,3 +61,18 @@ Các tệp .bin trong thư mục này dùng cùng giấy phép CC BY-SA 2.1 Japa
 | 32652 | Đốt xa ngón II phải |
 | 24497 | Xương gót |
 | 24482 | Xương sên |
+| 24507 | Xương bàn chân I |
+| 24509 | Xương bàn chân II |
+| 24511 | Xương bàn chân III |
+| 24513 | Xương bàn chân IV |
+| 24515 | Xương bàn chân V |
+| 24521 | Xương chêm trong |
+| 24523 | Xương chêm giữa |
+| 24525 | Xương chêm ngoài |
+| 24528 | Xương hộp |
+| 37459 | Cơ dạng ngón cái |
+| 37461 | Cơ gấp các ngón ngắn |
+| 44249 | Dây chằng gan chân dài |
+| 51142 | Cơ duỗi các ngón ngắn |
+| 51144 | Cơ duỗi ngón cái ngắn |
+| 258847 | Gân gót (gân Achilles) |
