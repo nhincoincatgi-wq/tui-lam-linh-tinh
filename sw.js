@@ -16,6 +16,7 @@ const V="cqm-20261220-atlas3", CORE=[
   "./orders.js?v=20261220-reset1",
   "./atlas.css?v=20261220-atlas3",
   "./atlas-view.js?v=20261220-atlas3",
+  "./atlas-supplement.js?v=20261220-atlas3",
   "./atlas.js?v=20261220-atlas3",
   "./app.js?v=20261220-atlas3",
   "./appearance.js?v=20261216-feedback44",

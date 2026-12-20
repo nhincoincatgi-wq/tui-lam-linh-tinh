@@ -60,7 +60,7 @@ const knownNameType=(s,fallback='other')=>{
 const typeFor=(s,t,fallback)=>t==='region'?'other':Object.hasOwn(TYPES,t)?t:knownNameType(s,fallback);
 const keyName=s=>normalized(s).replace(/ (phải|trái)$/u,'');
 const defaultCredit={credit:'BodyParts3D, The Database Center for Life Science',creditUrl:'https://github.com/Kevin-Mattheus-Moerman/BodyParts3D',license:'CC BY-SA 2.1 Japan, lưới đã chuyển định dạng và tô màu',licenseUrl:'https://creativecommons.org/licenses/by-sa/2.1/jp/'};
-const originalP=originalPhotos.flatMap((a,d)=>a.map(([id,x,y,answer,pages])=>({day:'gp0'+(d+1),src:'atlas/'+id+'.webp',x,y,answer,pages,type:knownNameType(answer,'bone')})));
+const originalP=originalPhotos.flatMap((a,d)=>a.map(([id,x,y,answer,pages])=>({day:'gp0'+(d+1),src:'atlas/'+id+'.webp',x,y,answer,pages,type:knownNameType(answer,'bone'),credit:'Ảnh mô hình do người học cung cấp (bản đã duyệt)'})));
 const originalM=originalModels.flatMap((a,d)=>a.map(([id,angle,others,answer,pages])=>({...defaultCredit,day:'gp0'+(d+1),id,angle,others:d?[...others,16202,16586,24474]:others,answer,pages,type:knownNameType(answer,'bone')})));
 const posterSource=s=>typeof s==='string'&&/^atlas\/[a-z0-9/_-]+\.(webp|png|jpe?g|svg)$/i.test(s)&&!s.includes('//');
 const modelSource=s=>/^\d+$/.test(String(s));
@@ -76,6 +76,11 @@ function arrays(){
  return {photos,meshes};
 }
 const tone=(type)=>TYPES[typeFor('',type)];
+function externalModels(id){
+ const links=window.ATLAS_SUPPLEMENT?.external?.[id]??[];
+ if(!links.length)return '';
+ return '<details class="article av-external"><summary>Xem thêm mô hình 3D ở nguồn ngoài</summary><p>Các mô hình này mở ở Corps3D và không thuộc bộ câu hỏi của web.</p><ul>'+links.map(([title,url])=>'<li><a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">'+escape(title)+'</a></li>').join('')+'</ul></details>';
+}
 function inventory(param,mode,set,all){
  const base=window.ATLAS_INVENTORY??{};
  const raw=param==='gp07'?Object.values(base).flat():base[param]??[];
@@ -101,7 +106,7 @@ window.openAtlas=(root,param)=>{
  const idDay='gp0'+n,model=location.hash.split('/')[2]==='model';
  const {photos,meshes}=arrays();
  const forDay=x=>n===7||x.day===idDay;
- const set=(model?meshes:photos).filter(forDay);
+ const set=(model?meshes:photos).filter(forDay).sort((a,b)=>a.day.localeCompare(b.day));
  const region=days[n-1]?.[0]??'Chi dưới';
  const typeById=Object.fromEntries(meshes.map(x=>[x.id,typeFor(x.answer,x.type)]));
  for(const [id,t] of Object.entries(window.ATLAS_SUPPLEMENT?.meshTypes??{}))if(modelSource(id)&&Object.hasOwn(TYPES,t))typeById[id]=t;
@@ -114,8 +119,8 @@ window.openAtlas=(root,param)=>{
  root.innerHTML='<section class="gp av"><div class="gp-head"><div class="gp-over">Thực hành · Chi dưới · Ngày '+n+'</div><a class="crumb" href="'+(days[n-1]?.[3]?'#lesson/'+idDay:'#path')+'">'+(days[n-1]?.[3]?'Về bài ngày '+n+' ›':'Về lộ trình ›')+'</a></div>'
   +'<h1>Nhận diện '+escape(region)+'</h1><div class="av-tabs"><nav aria-label="Ngày học">'+Array.from({length:7},(_,j)=>link(j+1,model,j===6?'Tổng ôn':'Ngày '+(j+1))).join('')+'</nav>'
   +'<nav aria-label="Dạng hình">'+link(n,false,'Ảnh',true)+link(n,true,'Mô hình 3D',true)+'</nav></div>'
-  +'<div class="av-legend" aria-label="Chú giải màu cấu trúc">'+Object.entries(TYPES).filter(([k])=>k!=='other').map(([,t])=>'<span style="--av-mark:'+t.mark+'"><i aria-hidden="true"></i>'+t.label+'</span>').join('')+'</div>'
-  +'<div class="av-card article"></div>'+inventory(idDay,model,set,[...photos,...meshes].filter(forDay))+'</section>';
+  +'<div class="av-legend" aria-label="Chú giải màu cấu trúc">'+Object.entries(TYPES).map(([,t])=>'<span style="--av-mark:'+t.mark+'"><i aria-hidden="true"></i>'+t.label+'</span>').join('')+'</div>'
+  +'<div class="av-card article"></div>'+inventory(idDay,model,set,[...photos,...meshes].filter(forDay))+(model?externalModels(idDay):'')+'</section>';
  const card=root.querySelector('.av-card');
  root.querySelectorAll('[data-index]').forEach(b=>b.onclick=()=>{i=Number(b.dataset.index);render();card.scrollIntoView({block:'start'});card.querySelector('input')?.focus({preventScroll:true})});
  function render(){
