@@ -40,9 +40,12 @@ Các tệp .bin trong thư mục này dùng cùng giấy phép CC BY-SA 2.1 Japa
 | 22591 | Cơ khoeo |
 | 24477 | Xương chày |
 | 24480 | Xương mác |
+| 22544 | Cơ chày trước |
 | 24500 | Xương ghe bàn chân phải |
 | 43253 | Đốt gần ngón cái phải |
 | 32650 | Đốt xa ngón cái phải |
 | 32634 | Đốt gần ngón II phải |
 | 32642 | Đốt giữa ngón II phải |
 | 32652 | Đốt xa ngón II phải |
+| 24497 | Xương gót |
+| 24482 | Xương sên |
