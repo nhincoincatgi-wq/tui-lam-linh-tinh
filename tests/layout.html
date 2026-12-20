@@ -1,0 +1,25 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiểm tra bố cục · Cầu qua môn</title>
+<style>
+body{font:16px system-ui;color:#244636;background:#e9edea;margin:12px}
+button{font:inherit;padding:8px;margin:3px}iframe{border:0;display:block;transform-origin:top left}
+section{overflow:hidden;margin:10px 0}output{display:block;padding:6px}
+</style>
+<h1>Kiểm tra bố cục</h1>
+<button data-size="390,844">Điện thoại</button><button data-size="1366,768">Laptop</button>
+<output></output><section><iframe title="Cầu qua môn" src="../index.html#home" width="390" height="844"></iframe></section>
+<script>
+const f=document.querySelector('iframe'),o=document.querySelector('output');
+function layout(){
+ const scale=Math.min(1,f.parentElement.clientWidth/f.width);
+ f.style.transform='scale('+scale+')';
+ f.parentElement.style.height=Math.ceil(f.height*scale)+'px';
+}
+function measure(){
+ const d=f.contentDocument;if(!d)return;
+ o.textContent=f.width+' × '+f.height+' · '+d.title+' · '+(d.documentElement.scrollWidth>d.documentElement.clientWidth?'Tràn ngang '+(d.documentElement.scrollWidth-d.documentElement.clientWidth)+' px':'Vừa chiều ngang');
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{[f.width,f.height]=b.dataset.size.split(',');layout()});
+f.onload=()=>{layout();measure();new ResizeObserver(measure).observe(f.contentDocument.documentElement);f.contentWindow.addEventListener('hashchange',measure)};
+window.onresize=layout; layout();
+</script></html>

@@ -9,9 +9,9 @@ for(const area of ["sessionStorage","localStorage"])try{
   db.setItem(mark,"1");
  }
 }catch{}
-// Empty course is intentional. Keep lesson and question IDs unique across subjects.
+// Keep lesson and question IDs unique across subjects.
 window.STUDY_DATA = {
-  version: "empty-20261220", categories: [], primary: [], lessons: [], sources: [],
+  version: "lower-limb-v1", categories: [], primary: [], lessons: [], sources: [],
   axes: ["Kiến thức", "Nhận diện", "Liên hệ", "Ứng dụng", "Ca trắc nghiệm", "Ca tự luận"],
   practice: [], orders: {}
 };

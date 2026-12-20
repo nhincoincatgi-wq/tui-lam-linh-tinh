@@ -1,15 +1,10 @@
 (()=> {
 "use strict";
 const categories=window.STUDY_DATA.categories;
-const emptyCourse=window.STUDY_DATA.version==="empty-20261220"&&!window.STUDY_DATA.lessons.length;
-function waiting(){
- return '<section class="article" style="margin-top:24px"><div class="kicker">Góc học tập</div><h2>Chưa có bài ôn</h2><p class="muted">Bài học, lộ trình và đề luyện sẽ xuất hiện khi có môn mới.</p><a class="secondary" href="#resources">Tài liệu riêng ›</a></section>';
-}
 const {lessons,primary,sources}=window.STUDY_DATA; const numbered=lessons.filter(l=>l.source==="course"); const perWard=20,examSize=primary.length*perWard; const quizCache=new Map(); const allQ=numbered.reduce((n,l)=>n+l.qs.length,0);
 const root=document.getElementById("app"),toastEl=document.getElementById("toast");
 // Never rewrite saved progress using a partial bank after a failed script load.
-if(!window.NHI_ACTIVE||!window.createNhiLab||(!emptyCourse&&(!primary.length||!numbered.length||
-   numbered.some(l=>!l.qs?.length||!l.cases?.length)||!window.CQM_CASE_PRACTICE?.length))){
+if(!window.NHI_ACTIVE||!window.createNhiLab||(!window.STUDY_DATA.days?.length||!numbered.length||numbered.some(l=>!l.qs?.length||!l.parts?.length))){
  root.innerHTML='<div class="empty" role="alert">Chưa tải đủ kho câu hỏi. Tiến độ trên máy được giữ nguyên. <button type="button" class="secondary" id="retry-load">Tải lại trang</button></div>';
  document.getElementById("retry-load").onclick=()=>location.reload();
  return;
@@ -71,7 +66,7 @@ function practiceSet(target){
  return {
   title:"Câu tình huống · "+(byLesson?byLesson.title:cat(ward).title),
   items:practice.filter(q=>byLesson?q.id===byLesson.id:q.cat===ward),
-  back:byLesson?"#lesson/"+byLesson.id:"#study/"+ward,
+  back:byLesson?resumeGP(byLesson):"#study/"+ward,
   refs:byLesson?.refs||refsFor(numbered.filter(l=>l.cat===ward)),practice:true
  };
 }
@@ -432,7 +427,63 @@ function ringBell(){
  }catch{fadeBell()}
 }
 
-function home(){const next=lessons.find(l=>l.id===state.last&&!state.done.includes(l.id))||ready.find(l=>!state.done.includes(l.id));return `${honorBanner()}<section class="hero" id="shrine"><div class="hero-copy"><div class="shrine-head"><span class="kicker">Góc tịnh tâm trước khi học</span>${BellAudio?`<button type="button" id="prayer-bell" aria-pressed="${bellEnabled}" aria-label="Chuông khi lạy Phật và dâng lễ">${bellLabel()}</button>`:""}</div><h1>Cầu qua môn<br><em>Góc học tập</em></h1><p>Nam mô A Di Đà Phật. Học bài thật chăm để tích lượt lạy, rồi cầu qua môn nha.</p><div class="merit-row"><div><b id="merit-total">${fmt(totalMerit())}</b><small>Công đức tích lũy</small></div><div><b id="merit-today">${fmt(state.today)}</b><small>Lạy hôm nay</small></div><div><b id="prayer-credits">${fmt(state.prayerCredits)}</b><small>Lượt lạy còn lại</small></div></div><div class="btns"><button class="btn" id="pray" ${state.prayerCredits<1?"disabled aria-disabled=\"true\"":""}>${state.prayerCredits>0?"🙏 Lạy Phật (−1 lượt)":"🔒 Chưa có lượt lạy"}</button><button type="button" id="gift-open" data-gift="open" class="secondary" aria-haspopup="dialog">Cúng dường · ${fmt(giftBalance())} điểm</button></div><div class="merit-rule"><span id="prayer-tip">${state.prayerCredits>0?"Em có "+fmt(state.prayerCredits)+" lượt lạy đã tích lũy.":"Trả lời đúng câu hỏi để tích lượt lạy."}</span><small>Đúng 3 câu liên tiếp: +1 điểm đổi lễ. Mỗi câu đúng: +1 lượt lạy, kể cả khi làm lại.</small><a class="gift-study" href="#study">Học để nhận lượt ›</a></div></div><figure class="hero-image"><img src="assets/phat.webp" alt="Tượng Phật mạ vàng an nhiên trên đài sen trong chùa">${giftShelf()}</figure></section>${shop()}${emptyCourse?waiting():homeStudy(next)}`}
+const days=window.STUDY_DATA.days;
+const first=numbered[0];
+function completed(l){return l.parts.every((_,i)=>state.readParts?.[l.id+'-'+i])}
+function resumeGP(l){
+ const i=state.lastPart?.[l.id];
+ return '#lesson/'+l.id+'/'+(l.parts[i]?i:0);
+}
+function gpStart(){
+ const l=numbered.find(l=>!completed(l))||first;
+ return `<a class="jr-home" href="${resumeGP(l)}"><span><b>Giải phẫu chi dưới · Ngày 1</b><small>${l.title}</small></span><strong>${completed(l)?"Ôn lại":state.lastPart?.[l.id]!=null?"Học tiếp":"Vào học"} ›</strong></a>`;
+}
+function gpPlan(){
+ const count=numbered.filter(completed).length;
+ return `<section class="gp article"><div class="gp-head"><div><div class="gp-over">Giải phẫu chi dưới · 7 ngày</div><h2>Lộ trình từ chậu đến bàn chân</h2></div><b>${count}/${days.length} ngày đã học</b></div>
+ <div class="gp-track" aria-hidden="true">${days.map((d,i)=>`<i class="${numbered.some(l=>l.id===d[3]&&completed(l))?'on':''}"></i>`).join('')}</div>
+ ${days.map(([title,pages,goal,id],i)=>{
+ const l=numbered.find(x=>x.id===id);
+ return `<div class="gp-day"><span class="gp-num">${String(i+1).padStart(2,"0")}</span><div><b>${title}</b><span class="muted">${goal}</span><small>${pages?'Tr. '+pages:'Tổng ôn'}${l?' · '+l.parts.filter((_,n)=>state.readParts?.[id+'-'+n]).length+'/'+l.parts.length+' phần':''}</small></div>${l?`<a class="btn" href="${resumeGP(l)}">${completed(l)?'✓ Ôn lại':state.lastPart?.[id]!=null?'Học tiếp':'Vào học'} ›</a>`:'<small>Chưa mở</small>'}</div>`
+ }).join("")}
+ <p class="gp-hint">Số trang theo tệp Giải phẫu chi dưới 2026 của TS.BSCKII. Trần Phương Nam. Tiến độ lưu riêng trên trình duyệt này.</p></section>`;
+}
+function gpPractice(){
+ return `<section class="gp article"><div class="gp-over">Luyện thi · Ngày 1</div><h1>Tự kiểm tra</h1><p>Chọn đáp án để xem giải thích. Trên laptop, dùng phím 1–4 và hai phím mũi tên trái, phải.</p>
+ ${numbered.map(l=>`<div class="gp-actions"><a class="btn" href="#quiz/${l.id}">${l.title} · ${Object.keys(state.quizProgress[l.id]?.answers||{}).length}/${l.qs.length} câu ›</a></div>`).join("")}
+ <div class="gp-actions"><a class="secondary" href="#practice/wrong">Sổ câu sai</a><a class="secondary" href="#practice/stars">Câu đã đánh dấu</a></div></section>`;
+}
+function gpLesson(l,part){
+ const i=Number.isInteger(Number(part))&&l.parts[Number(part)]?Number(part):state.lastPart?.[l.id]||0;
+ const p=l.parts[i]||l.parts[0],ix=l.parts.indexOf(p),base='#lesson/'+l.id+'/',last=ix===l.parts.length-1;
+ const done=n=>!!state.readParts?.[l.id+'-'+n],count=l.parts.filter((_,n)=>done(n)).length;
+ const notes=part==="notes";
+ if(!refreshing&&!notes&&state.lastPart?.[l.id]!==ix){(state.lastPart??={})[l.id]=ix;save()}
+ return `<section class="gp"><div class="gp-head"><a class="crumb" href="#path">‹ Lộ trình 7 ngày</a><button class="secondary" data-star="${l.id}" aria-pressed="${state.saved.includes(l.id)}">${state.saved.includes(l.id)?'★ Đã đánh dấu':'☆ Đánh dấu bài'}</button></div>
+ <div class="page-head"><div class="gp-over">Ngày 1 · Giải phẫu chi dưới</div><h1>${l.title}</h1></div>
+ <div class="gp-grid"><aside class="gp-list"><b>Đã học ${count}/${l.parts.length} phần</b>
+ ${l.parts.map((part,n)=>`<a href="${base+n}" ${!notes&&ix===n?'aria-current="step"':''}><span>${done(n)?'✓':'0'+(n+1)}</span>${part.title}</a>`).join("")}
+ <a href="${base}notes" ${notes?'aria-current="page"':''}>Ghi chú riêng</a>
+ <a href="#quiz/${l.id}">Tự kiểm tra · ${l.qs.length} câu ›</a></aside>
+ <article class="article">${notes?privateNotes(l):`
+ <div class="gp-over">Phần ${ix+1} · Tr. ${p.pages}</div><h2>${p.title}</h2>
+ <p class="gp-prompt">${p.lead}</p>
+ <dl>${p.rows.map(([name,body])=>`<div><dt>${name}</dt><dd>${body}</dd></div>`).join("")}</dl>
+ <div class="gp-prompt"><div class="gp-over">Tự nhớ lại</div><b>${p.ask}</b><details><summary>Xem đáp án</summary><p>${p.answer}</p></details></div>
+ <div class="gp-actions"><button class="secondary" data-gp-read="${ix}" aria-pressed="${done(ix)}">${done(ix)?'✓ Đã học · Bỏ dấu':'Đánh dấu đã học'}</button>
+ <a class="btn" href="${last?'#quiz/'+l.id:base+(ix+1)}">${last?'Tự kiểm tra':'Phần tiếp theo'} ›</a></div>
+ <p class="gp-hint">Biên soạn theo Giải phẫu chi dưới 2026, TS.BSCKII. Trần Phương Nam, tr. ${p.pages}.</p>`}</article></div></section>`;
+}
+function gpRoute(page,param){
+ const l=numbered.find(l=>l.id===param)||first;
+ if(page==="path")return gpPlan();
+ if(page==="practice"){if(!["wrong","stars","retry"].includes(param))return gpPractice();const html=lab.show(param);return html.includes("lab-primary")?gpPractice():html}
+ current=l.id;
+ if(page==="quiz")return quizPage(l.id);
+ return gpLesson(l,location.hash.split("/")[2]);
+}
+
+function home(){return `${gpStart()}${honorBanner()}<section class="hero" id="shrine"><div class="hero-copy"><div class="shrine-head"><span class="kicker">Góc tịnh tâm trước khi học</span>${BellAudio?`<button type="button" id="prayer-bell" aria-pressed="${bellEnabled}" aria-label="Chuông khi lạy Phật và dâng lễ">${bellLabel()}</button>`:""}</div><h1>Cầu qua môn<br><em>Giải phẫu chi dưới</em></h1><p>Nam mô A Di Đà Phật. Học bài thật chăm để tích lượt lạy, rồi cầu qua môn nha.</p><div class="merit-row"><div><b id="merit-total">${fmt(totalMerit())}</b><small>Công đức tích lũy</small></div><div><b id="merit-today">${fmt(state.today)}</b><small>Lạy hôm nay</small></div><div><b id="prayer-credits">${fmt(state.prayerCredits)}</b><small>Lượt lạy còn lại</small></div></div><div class="btns"><button class="btn" id="pray" ${state.prayerCredits<1?"disabled aria-disabled=\"true\"":""}>${state.prayerCredits>0?"🙏 Lạy Phật (−1 lượt)":"🔒 Chưa có lượt lạy"}</button><button type="button" id="gift-open" data-gift="open" class="secondary" aria-haspopup="dialog">Cúng dường · ${fmt(giftBalance())} điểm</button></div><div class="merit-rule"><span id="prayer-tip">${state.prayerCredits>0?"Em có "+fmt(state.prayerCredits)+" lượt lạy đã tích lũy.":"Trả lời đúng câu hỏi để tích lượt lạy."}</span><small>Đúng 3 câu liên tiếp: +1 điểm đổi lễ. Mỗi câu đúng: +1 lượt lạy, kể cả khi làm lại.</small><a class="gift-study" href="#study">Học để nhận lượt ›</a></div></div><figure class="hero-image"><img src="assets/phat.webp" alt="Tượng Phật mạ vàng an nhiên trên đài sen trong chùa">${giftShelf()}</figure></section>${shop()}${gpPlan()}`}
 function homeStudy(next){return `<a class="jr-home" href="#path"><span><b>Học theo lộ trình</b><small>${pathLessons.filter(completePath).length}/${pathLessons.length} bài · ${targetPath()?esc(targetPath().title):"Đã hoàn thành các chủ đề"}</small></span><strong>Vào học ›</strong></a><div class="overview"><a class="stat" href="#study"><small>Tiến độ học tập</small><strong>${doneCount()}/${ready.length} bài đã học</strong>${progress()}</a><a class="stat" href="#study/saved"><small>Bài đã đánh dấu</small><strong>${state.saved.length} bài</strong><span class="muted small">Xem lại khi cần ›</span></a><a class="stat" href="${next?"#lesson/"+next.id:"#study"}"><small>${next?"Học tiếp":"Ôn lại"}</small><strong style="font-size:17px">${esc(next?.title||"Tất cả chủ đề")}</strong><span class="muted small">Tiếp tục ›</span></a></div><section class="section"><div class="section-top"><div><h2><a href="#study" style="color:inherit">Học theo chủ đề</a></h2><p class="muted">Lý thuyết, câu hỏi và case.</p></div><a class="secondary" href="#study">Xem tất cả</a></div><div class="grid">${catCards()}</div></section><section class="section"><div class="section-top"><div><h2>Luyện đề nhanh</h2><p class="muted">${fmt(allQ)} câu ôn bài · ${practice.length} ca trắc nghiệm · ${essayCount} ca tự luận.</p></div><a class="secondary" href="#practice">Thi thử · Sổ câu sai ›</a></div><div class="grid"><a class="cat" href="#quiz/all"><span class="cat-icon">✅</span><div><h3>Đề tổng hợp các chủ đề</h3><small>${examSize} câu ngẫu nhiên · ${perWard} câu/chủ đề</small></div><span class="arrow">›</span></a>${practiceCards()}</div></section>`}
 function norm(s){return s.toLocaleLowerCase("vi").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d")}
 function filtered(){return lessons.filter(l=>(filter==="all"||filter==="saved"&&state.saved.includes(l.id)||filter==="unread"&&!state.done.includes(l.id)&&!l.draft||filter===l.cat)&&(!query||norm(l.title+" "+cat(l.cat).title).includes(norm(query))))}
@@ -480,7 +531,7 @@ function modeOptions(l){
   ["tinh-huong-"+l.id,"Ca trắc nghiệm · "+practiceSet(l.id).items.length+" ca"]];
 }
 function modePicker(scope,id){
- if(guided())return "";
+ if(guided()||window.STUDY_DATA.days)return "";
  const l=numbered.find(x=>x.id===id);
  if(!l)return "";
  const choices=modeOptions(l);
@@ -510,7 +561,7 @@ function quizSet(scope){
   .map(q=>({...q,lesson:l.title,id:l.id,cat:l.cat,
    group:byLesson?q.group:l.title+" · "+q.group})));
  const set={refs:refsFor(selected),title:byLesson?byLesson.title:cat(scope).title,items,
-  back:byLesson?"#lesson/"+byLesson.id:"#study/"+scope};
+  back:byLesson?resumeGP(byLesson):"#study/"+scope};
  if(items.length)quizCache.set(scope,set);
  return set;
 }
@@ -666,11 +717,23 @@ function quizPage(scope){
  const answers=order?order.map(i=>qstate.answers[i]):qstate.answers;
  const ix=Math.min(Math.max(position(qstate),0),n-1),q=set.items[ix],selected=answers[ix],answered=set.items.reduce((total,item,i)=>total+Number(answers[i]!==undefined),0),score=set.items.reduce((v,x,i)=>v+(answers[i]===x.answer?1:0),0);return `<div class="topline"><a class="crumb" href="${set.back}">‹ ${guided()?"Về lộ trình":"Về ôn tập"}</a><button class="secondary" id="quiz-reset">${isExam?"Bốc đề mới":guided()?"Làm lại bước này":"Làm lại đề"}</button></div><div class="page-head"><span class="label">${set.practice?"TRẮC NGHIỆM TÌNH HUỐNG":"TRẮC NGHIỆM"}</span><h1>${esc(set.title)}</h1>${isExam?`<p class="muted">${examSize} câu ngẫu nhiên · ${perWard} câu mỗi chủ đề. Đề mới không lặp câu của đề ngay trước.</p>`:""}<div class="reward-hint"><b>🙏 Lượt lạy còn lại: ${fmt(state.prayerCredits)}</b><span>${selected===undefined?"Trả lời đúng để nhận 1 lượt lạy, kể cả câu đã làm.":selected===q.answer?"Đã nhận 1 lượt lạy cho lần trả lời đúng.":"Câu sai không cộng lượt lạy."}</span></div></div><div class="reader"><article class="article">${modePicker(scope,q.id)}${mixable?orderControls(qstate,set,ix):""}<div class="quiz-top"><span>Câu ${ix+1}/${n}</span><span class="status">${isExam?esc(cat(q.cat).title)+" · ":""}${esc(q.lesson)}</span></div><div class="progress"><span style="width:${Math.round(100*answered/n)}%"></span></div>${lab.tools(q)}<h2 class="quiz-question">${esc(q.question)}</h2><div class="quiz-options">${q.options.map((v,j)=>`<button class="quiz-option ${selected!==undefined&&j===q.answer?"correct":""} ${selected===j&&j!==q.answer?"wrong":""}" aria-keyshortcuts="${j+1}" data-choice="${j}" ${selected!==undefined?"disabled":""}><span class="choice-letter">${"ABCD"[j]}</span><span>${esc(v)}</span><b>${selected!==undefined&&j===q.answer?"✓":selected===j?"✕":""}</b></button>`).join("")}</div>${selected!==undefined?`<div class="model-answer ${selected===q.answer?"pass":"fail"}"><b>${selected===q.answer?"Chính xác!":"Chưa đúng."} Đáp án: ${"ABCD"[q.answer]}</b>${window.explainY6(q,selected,esc)}</div>`:""}<div class="btns quiz-nav"><button class="secondary" data-quiz-step="-1" aria-keyshortcuts="ArrowLeft" ${ix===0?"disabled":""}>‹ Câu trước</button><button class="btn" data-quiz-step="1" aria-keyshortcuts="ArrowRight" ${ix===n-1?"disabled":""}>Câu sau ›</button></div>${answered===n?`<div class="review-box"><h3>Kết quả: ${score}/${n} câu đúng (${Math.round(100*score/n)}%)</h3><p>Chọn các câu màu đỏ trong bảng câu hỏi để xem lại phần sai. ${score/n>=.8?"Đã đạt mức điểm ôn tập.":"Hãy ôn lại rồi làm lại đề để đạt từ 80%."}</p><a class="secondary" href="#home">${set.practice?"Về trang chủ ›":"Về trang chủ sử dụng lượt lạy ›"}</a></div>`:""}</article><aside class="side"><h3>Kết quả</h3><div class="score">${score}<small>/${n}</small></div><p>Đã trả lời ${answered}/${n} câu</p><div class="qgrid">${set.items.map((x,j)=>`<button class="qnum ${j===ix?"current":""} ${answers[j]===undefined?"":answers[j]===x.answer?"ok":"bad"}" data-quiz-jump="${j}" aria-label="Câu ${j+1}">${j+1}</button>`).join("")}</div><p class="small muted" style="margin-top:12px">Xanh: đúng · Đỏ: sai · Trắng: chưa làm</p>${set.refs?.length?`<details><summary>Nguồn đối chiếu</summary><div class="sources">${set.refs.map(s=>`<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)} ↗</a>`).join("")}</div></details>`:""}</aside></div>`}
 function validLink(value){try{const u=new URL(value);return u.protocol==="https:"||u.protocol==="http:"?u.href:""}catch{return ""}}
-function privateNotes(l){const link=validLink(state.docLink),lecture=validLink(state.lectureLink);return `<h2>Ghi chú của em</h2><p class="muted">Ghi chép chỉ lưu trên trình duyệt này, không gửi lên GitHub.</p><div class="btns" style="margin-bottom:18px">${link?`<a class="secondary" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Mở tài liệu tổng ôn ↗</a>`:`<a class="secondary" href="#resources">Thêm tài liệu riêng ›</a>`}${lecture?`<a class="secondary" href="${esc(lecture)}" target="_blank" rel="noopener noreferrer">Bài giảng ↗</a>`:""}</div><label for="private-note" class="label">Ghi chú bài ${esc(l.title)}</label><textarea id="private-note" class="note" rows="12" placeholder="Ghi lại chẩn đoán, tiêu chuẩn, biện luận, CLS và điều trị từ bài giảng của khoa...">${esc(state.notes[l.id]||"")}</textarea><button class="btn" data-save-note="${l.id}">Lưu ghi chú</button><p class="muted small" style="margin-top:12px">Sau khi học xong, chuyển sang Vấn đáp để tự kiểm tra.</p>`}
+function privateNotes(l){const link=validLink(state.docLink),lecture=validLink(state.lectureLink);return `<h2>Ghi chú của em</h2><p class="muted">Ghi chép chỉ lưu trên trình duyệt này, không gửi lên GitHub.</p><div class="btns" style="margin-bottom:18px">${link?`<a class="secondary" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Mở tài liệu tổng ôn ↗</a>`:`<a class="secondary" href="#resources">Thêm tài liệu riêng ›</a>`}${lecture?`<a class="secondary" href="${esc(lecture)}" target="_blank" rel="noopener noreferrer">Bài giảng ↗</a>`:""}</div><label for="private-note" class="label">Ghi chú bài ${esc(l.title)}</label><textarea id="private-note" class="note" rows="12" placeholder="Ghi lại mốc xương, dây chằng hoặc chi tiết dễ nhầm…">${esc(state.notes[l.id]||"")}</textarea><button class="btn" data-save-note="${l.id}">Lưu ghi chú</button><p class="muted small" style="margin-top:12px">Sau khi học xong, chọn Tự kiểm tra để tự kiểm tra.</p>`}
 function resources(){return `<div class="page-head"><p class="crumb"><a href="#home">Trang chủ</a> / Tài liệu</p><h1>Tài liệu riêng</h1><p class="muted">Thêm đường dẫn Google Docs và thư mục bài giảng trên thiết bị này; đường dẫn này không công khai lên repo.</p></div><div class="article"><h3>Google Docs tổng ôn</h3><label class="label" for="doc-link">Đường dẫn tài liệu</label><input id="doc-link" class="search" type="url" placeholder="https://docs.google.com/document/d/..." value="${esc(state.docLink)}"><h3>Thư mục bài giảng</h3><label class="label" for="lecture-link">Đường dẫn Google Drive (không bắt buộc)</label><input id="lecture-link" class="search" type="url" placeholder="https://drive.google.com/drive/folders/..." value="${esc(state.lectureLink)}"><div class="btns" style="margin-top:17px"><button class="btn" id="save-links">Lưu tài liệu</button>${validLink(state.docLink)?`<a class="secondary" href="${esc(validLink(state.docLink))}" target="_blank" rel="noopener noreferrer">Mở Docs ↗</a>`:""}${validLink(state.lectureLink)?`<a class="secondary" href="${esc(validLink(state.lectureLink))}" target="_blank" rel="noopener noreferrer">Mở Drive ↗</a>`:""}</div><p class="notice" style="margin-top:20px">Liên kết, ghi chú riêng và bản nháp tự luận chỉ lưu trong trình duyệt này. Không nhập thông tin định danh người bệnh.</p></div>${sources.length?sourceList(sources):''}`}
 function route(scroll=true){let [page,param]=location.hash.slice(1).split("/");if(!["home","study","lesson","resources","quiz","path","practice"].includes(page))page="home";document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active",a.dataset.nav===(["lesson","quiz"].includes(page)?"study":page)));
-if(emptyCourse&&page!=="home"&&page!=="resources"){current="";root.innerHTML=waiting();document.title="Cầu qua môn"}else if(page==="practice"){current="";root.innerHTML=lab.show(param);document.title="Luyện thi | Cầu qua môn"}else if(page==="path"){pathRoute(param)}else if(page==="home"){resetDay();save();root.innerHTML=home();document.title="Cầu qua môn"}else if(page==="study"){filter=param||"all";if(!["all","saved","unread",...categories.map(c=>c.id)].includes(filter))filter="all";root.innerHTML=study();document.title="Ôn tập theo chủ đề | Cầu qua môn"}else if(page==="quiz"){current=!param||param==="all"||param==="old85"?mixed:param;root.innerHTML=quizPage(current);document.title="Trắc nghiệm | Cầu qua môn"}else if(page==="resources"){root.innerHTML=resources();document.title="Tài liệu | Cầu qua môn"}else{const l=lessons.find(x=>x.id===param);if(!l){location.hash="study";return}if(current!==l.id){tab="theory";openCase=false;current=l.id}if(scroll&&location.hash==="#lesson/"+l.id+"/orders"&&window.orderLessons?.[l.id])tab="orders";state.last=l.id;save();root.innerHTML=lesson(l);document.title=l.title+" | Cầu qua môn"}const grid=root.querySelector?.(".qgrid");if(grid){const item=grid.querySelector(".current");if(item)grid.scrollTop=item.getBoundingClientRect().top-grid.getBoundingClientRect().top-grid.clientHeight/2}if(scroll)window.scrollTo(0,0)}
-document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.caseMove!==undefined){moveEssay(Number(b.dataset.caseMove),true);return}if(b.dataset.gift){giftAction(b.dataset.gift);return}if(b.dataset.order){changeOrder(b.dataset.order);return}if(b.dataset.lab){lab.click(b);return}if(b.dataset.jrReset){restartPath(b.dataset.jrReset);return}if(b.dataset.jr){pathFinish(b.dataset.jr);return}if(b.id==="quiz-reset"){const target=quizState(current);
+current="";
+if(page==="home"){resetDay();save();root.innerHTML=home()}
+else if(page==="resources"){root.innerHTML=resources()}
+else {root.innerHTML=gpRoute(page,param)}
+document.title=({home:"Giải phẫu chi dưới",path:"Lộ trình 7 ngày",study:"Ôn tập",lesson:"Ngày 1",practice:"Luyện thi",quiz:"Tự kiểm tra",resources:"Tài liệu"})[page]+" | Cầu qua môn";
+const grid=root.querySelector?.(".qgrid");if(grid){const item=grid.querySelector(".current");if(item)grid.scrollTop=item.getBoundingClientRect().top-grid.getBoundingClientRect().top-grid.clientHeight/2}if(scroll)window.scrollTo(0,0)}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.gpRead!==undefined){
+ const l=numbered.find(x=>x.id===current),ix=Number(b.dataset.gpRead);
+ if(!l?.parts[ix])return;
+ const k=l.id+'-'+ix,parts=state.readParts??={};
+ parts[k]=!parts[k];
+ if(completed(l))rewardLesson(l.id);else state.done=state.done.filter(x=>x!==l.id);
+ save();route(false);root.querySelector('[data-gp-read]')?.focus({preventScroll:true});return;
+}if(b.dataset.caseMove!==undefined){moveEssay(Number(b.dataset.caseMove),true);return}if(b.dataset.gift){giftAction(b.dataset.gift);return}if(b.dataset.order){changeOrder(b.dataset.order);return}if(b.dataset.lab){lab.click(b);return}if(b.dataset.jrReset){restartPath(b.dataset.jrReset);return}if(b.dataset.jr){pathFinish(b.dataset.jr);return}if(b.id==="quiz-reset"){const target=quizState(current);
  if(current===mixed){
   if(Object.keys(target.answers).length&&!confirm("Bốc đề mới và thay kết quả đề hiện tại? Lượt lạy đã nhận vẫn được giữ."))return;
   if(!newExam()){toast("Chưa đủ câu mới. Hãy tải lại trang.");return}
@@ -787,5 +850,5 @@ if(window.setupNhiAccount){
  notifyAccount=()=>{if(!applying)changed()};
 }
 
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=20261220-reset1").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=20261220-gp1").catch(()=>{});
 })();

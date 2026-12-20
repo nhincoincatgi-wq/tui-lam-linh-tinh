@@ -1,8 +1,15 @@
 # Cầu qua môn
 
-Trang học đang để trống. Đã ngắt dịch vụ tài khoản và chat. Chỉ kết nối lại sau khi cấu hình máy chủ mới hoặc xác nhận đã xoá dữ liệu trên máy chủ cũ.
+Giai đoạn 1 · Giải phẫu chi dưới. Đã ngắt dịch vụ tài khoản và chat. Chỉ kết nối lại sau khi cấu hình máy chủ mới hoặc xác nhận đã xoá dữ liệu trên máy chủ cũ.
 
-## Thêm môn
+## Tiến độ ngày 20/12/2026
+
+- Lộ trình 7 ngày trong anatomy.js. Ngày 1 đã có ba phần, ghi chú, tự kiểm tra và sáu câu trắc nghiệm. Nguồn là Giải phẫu chi dưới 2026, trang 5–10. Chỉ đăng nội dung tự biên soạn.
+- Trình duyệt lưu phần đang mở, dấu hoàn thành, ghi chú và kết quả. Giữ nguyên lower-limb-v1 và mã câu khi thêm bài. Đổi phiên bản cache trong sw.js và đồng bộ đường dẫn trong index.html, app.js.
+- Tiếp theo là vùng mông, trang 11–16. Thêm gp02, liên kết ngày 2 và cập nhật các chỗ đang hiển thị Ngày 1. Chưa tích hợp 3D. Không đưa ảnh riêng, tài liệu gốc hoặc đường dẫn cá nhân vào repo.
+- Kiểm tra bố cục bằng tests/layout.html ở hai chiều rộng 390 và 1366 px.
+
+## Khung học cũ khi mở rộng sang môn khác
 
 Khai báo trong `study-data.js` một mã phiên bản mới, categories (id, title, icon), primary (thứ tự mã chủ đề), lessons, sources, axes, practice và orders. Dùng mã bài và mã câu riêng cho từng môn.
 
