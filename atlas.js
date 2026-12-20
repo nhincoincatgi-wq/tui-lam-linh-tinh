@@ -75,6 +75,11 @@ function arrays(){
  const meshes=[...originalM,...(extra.models??[]).filter(x=>modelSource(x.id)).map(x=>({...x,id:Number(x.id),angle:x.angle??0,others:(x.others??[]).filter(modelSource).map(Number)}))];
  return {photos,meshes};
 }
+window.atlasCounts=id=>{
+ const {photos,meshes}=arrays();
+ const match=item=>id==='gp07'||item.day===id;
+ return {photo:photos.filter(match).length,model:meshes.filter(match).length};
+};
 const tone=(type)=>TYPES[typeFor('',type)];
 function externalModels(id){
  const links=window.ATLAS_SUPPLEMENT?.external?.[id]??[];
@@ -98,7 +103,7 @@ function inventory(param,mode,set,all){
    return '<li>'+(exists?'<button type="button" class="av-index-go" data-index="'+n+'">'+escape(i.name)+'</button>':escape(i.name))+'<span>'+ (exists?(mode?'Có 3D':'Có ảnh'):'Chưa có '+(mode?'3D':'ảnh'))+'</span></li>'
   }).join('')+'</ul></div>':'';
  }).join('');
- return '<details class="article av-inventory"><summary>Danh mục cấu trúc · '+percent+'/'+byName.size+' có '+(mode?'3D':'ảnh')+'</summary><p>Danh mục bao gồm cả cấu trúc đã học nhưng chưa có hình xác minh. Các mục có hình bấm được.</p><div class="av-index">'+groups+'</div></details>';
+ return '<details class="article av-inventory"><summary>Danh mục cấu trúc · '+percent+'/'+byName.size+' có '+(mode?'3D':'ảnh')+'</summary><p>Chọn tên để ôn từng cấu trúc.</p><div class="av-index">'+groups+'</div></details>';
 }
 window.openAtlas=(root,param)=>{
  const days=window.STUDY_DATA?.days??[];
@@ -116,11 +121,13 @@ window.openAtlas=(root,param)=>{
  const link=(d,m,title,showCount=false)=>{const active=n===d&&model===m,count=(m?meshes:photos).filter(x=>d===7||x.day==='gp0'+d).length;
   return '<a class="'+(active?'btn':'secondary')+'" '+(active?'aria-current="page"':'')+' href="#atlas/gp0'+d+'/'+(m?'model':'photo')+'">'+title+(showCount?' <small>('+count+')</small>':'')+'</a>';
  };
- root.innerHTML='<section class="gp av"><div class="gp-head"><div class="gp-over">Thực hành · Chi dưới · Ngày '+n+'</div><a class="crumb" href="'+(days[n-1]?.[3]?'#lesson/'+idDay:'#path')+'">'+(days[n-1]?.[3]?'Về bài ngày '+n+' ›':'Về lộ trình ›')+'</a></div>'
-  +'<h1>Nhận diện '+escape(region)+'</h1><div class="av-tabs"><nav aria-label="Ngày học">'+Array.from({length:7},(_,j)=>link(j+1,model,j===6?'Tổng ôn':'Ngày '+(j+1))).join('')+'</nav>'
-  +'<nav aria-label="Dạng hình">'+link(n,false,'Ảnh',true)+link(n,true,'Mô hình 3D',true)+'</nav></div>'
-  +'<div class="av-legend" aria-label="Chú giải màu cấu trúc">'+Object.entries(TYPES).map(([,t])=>'<span style="--av-mark:'+t.mark+'"><i aria-hidden="true"></i>'+t.label+'</span>').join('')+'</div>'
-  +'<div class="av-card article"></div>'+inventory(idDay,model,set,[...photos,...meshes].filter(forDay))+(model?externalModels(idDay):'')+'</section>';
+ root.innerHTML='<section class="gp av"><div class="gp-head"><a class="crumb" href="#home">‹ Ôn tập</a>'
+  +'<select aria-label="Ngày ôn tập">'+days.map(([title],i)=>'<option value="'+(i+1)+'" '+(n===i+1?'selected':'')+'>Ngày '+(i+1)+' · '+escape(title)+'</option>').join('')+'</select></div>'
+  +'<div class="rv-switch">'+link(n,false,'Ảnh',true)+link(n,true,'3D',true)+'<a class="secondary" href="#quiz/'+idDay+'">Trắc nghiệm</a></div>'
+  +'<div class="av-card article"></div>'+inventory(idDay,model,set,[...photos,...meshes].filter(forDay))
+  +'<details class="rv-key"><summary>Chú giải màu</summary><div class="av-legend">'+Object.values(TYPES).map(t=>'<span style="--av-mark:'+t.mark+'"><i aria-hidden="true"></i>'+t.label+'</span>').join('')+'</div></details>'+(model?externalModels(idDay):'')+'</section>';
+ const select=root.querySelector('select');
+ select.onchange=()=>{location.hash='atlas/gp0'+select.value+'/'+(model?'model':'photo')};
  const card=root.querySelector('.av-card');
  root.querySelectorAll('[data-index]').forEach(b=>b.onclick=()=>{i=Number(b.dataset.index);render();card.scrollIntoView({block:'start'});card.querySelector('input')?.focus({preventScroll:true})});
  function render(){

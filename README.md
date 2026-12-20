@@ -2,13 +2,9 @@
 
 Atlas nhận diện · Giải phẫu chi dưới. Đã ngắt dịch vụ tài khoản và chat. Chỉ kết nối lại sau khi cấu hình máy chủ mới hoặc xác nhận đã xoá dữ liệu trên máy chủ cũ.
 
-## Tiến độ ngày 20/12/2026
+## Chế độ ôn tập
 
-- Lộ trình 7 ngày trong anatomy.js. Ngày 1 đã có ba phần, ghi chú, tự kiểm tra và sáu câu trắc nghiệm. Nguồn là Giải phẫu chi dưới 2026, trang 5–10. Chỉ đăng nội dung tự biên soạn.
-- Trình duyệt lưu phần đang mở, dấu hoàn thành, ghi chú và kết quả. Giữ nguyên lower-limb-v1 và mã câu khi thêm bài. Đổi phiên bản cache trong sw.js và đồng bộ đường dẫn trong index.html, app.js.
-- Ngày 2 trong anatomy-day2.js (gp02), trang 11–16. Bốn phần về cơ, mạch và thần kinh vùng mông, bốn câu tự nhớ lại và năm câu trắc nghiệm. Mỗi ngày có ghi chú và tiến độ riêng. Chạy node tests/progress.cjs ở thư mục gốc để kiểm tra.
-- Đã mở toàn bộ 7 ngày. Ngày 3–7 dùng bài giảng 2026 theo lộ trình; có 18 phần ôn nhận diện mới, mỗi phần có câu tự kiểm tra. Danh mục ghi rõ mục nào có hoặc chưa có hình.
-- Kiểm tra bố cục bằng tests/layout.html ở hai chiều rộng 390 và 1366 px.
+Trang chủ mở thẳng 7 chủ đề với ảnh, mô hình 3D và 29 câu trắc nghiệm. Các đường dẫn bài giảng cũ trở về bảng ôn tập. Ghi chú cũ vẫn nằm trên thiết bị. Giữ nguyên mã câu và phiên bản lower-limb-v1 để tiếp tục tiến độ.
 
 ## Khung học cũ khi mở rộng sang môn khác
 
@@ -23,7 +19,7 @@ GitHub Pages triển khai từ main.
 
 ## Nhận diện ngày 1 và 2 · 20/12/2026
 
-Từ trang chủ hoặc trong bài học, chọn Ảnh thực hành hay Mô hình 3D. Ngày 1 và 2 ban đầu có 18 lượt chỉ điểm trên 9 bản ảnh đã xử lý và 9 cấu trúc 3D. Bấm Enter hoặc Xem đáp án để tự đối chiếu. Vị trí được nhớ riêng theo ngày và chế độ trên trình duyệt. Không lưu câu đoán. Chỉ tải lưới khi mở 3D. Xem atlas/LICENSE.md để biết nguồn và giấy phép. Không đưa PDF và ảnh gốc vào kho.
+Từ trang chủ chọn Ảnh hay 3D. Ngày 1 và 2 ban đầu có 18 lượt chỉ điểm trên 9 bản ảnh đã xử lý và 9 cấu trúc 3D. Bấm Enter hoặc Xem đáp án để tự đối chiếu. Vị trí được nhớ riêng theo ngày và chế độ trên trình duyệt. Không lưu câu đoán. Chỉ tải lưới khi mở 3D. Xem atlas/LICENSE.md để biết nguồn và giấy phép. Không đưa PDF và ảnh gốc vào kho.
 
 Kiểm tra tại tests/layout.html trên cả hai kích thước, chuyển ngày, thử hiện/ẩn, đổi lượt, xoay và tách mô hình. Chỉ thêm mốc khi đối chiếu rõ vị trí trên ảnh và tên trong bài giảng.
 

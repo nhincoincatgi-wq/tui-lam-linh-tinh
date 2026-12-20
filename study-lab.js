@@ -86,7 +86,7 @@ window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantAnswerC
  function grade(a){return a.ids.reduce((s,id,i)=>s+Number(correct(bank.get(id),a.ans[i])),0)}
  function tools(q,report=true){
   const star=lab().stars.includes(q.credit);
-  return `${report?streakInfo():""}<div class="lab-actions"><button type="button" data-lab="star" data-id="${q.credit}" aria-pressed="${star}">${star?"★ Đã đánh dấu":"☆ Đánh dấu câu"}</button>${report?`<button type="button" data-lab="report" data-id="${q.credit}">Báo lỗi câu hỏi</button>`:""}<span class="quiz-keys"><kbd>1–4</kbd> Chọn A–D · <kbd>←</kbd> <kbd>→</kbd> Chuyển câu</span></div>`;
+  return `<div class="lab-actions"><button type="button" data-lab="star" data-id="${q.credit}" aria-pressed="${star}">${star?"★ Đã đánh dấu":"☆ Đánh dấu câu"}</button>${report?`<button type="button" data-lab="report" data-id="${q.credit}">Báo lỗi câu hỏi</button>`:""}<span class="quiz-keys"><kbd>1–4</kbd> Chọn A–D · <kbd>←</kbd> <kbd>→</kbd> Chuyển câu</span></div>`;
  }
  function stats(a){
   const t=lab();
@@ -120,7 +120,7 @@ window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantAnswerC
   <label for="lab-date">Giờ thi tại Việt Nam</label><input type="datetime-local" id="lab-date" value="${esc(t.date)}"><div class="btns"><button class="secondary" data-lab="date">Lưu ngày thi</button>${t.date?'<button class="lab-link" data-lab="clear">Xóa mốc</button>':""}</div></details>
   <details class="lab-date"><summary>Danh hiệu công đức</summary><p>Phật tử từ 0 · Sa di từ 100 · Đại đức từ 250 · Cao tăng từ 500 · Phật tổ từ 1.000 công đức.</p><p>Trả lời câu hỏi hoặc hoàn thành bài học để duy trì chuỗi ngày học.</p></details></aside></div>`;
  }
- function back(){return '<a class="crumb" href="#practice">‹ Luyện thi</a>'}
+ function back(){return '<a class="crumb" href="#home">‹ Ôn tập</a>'}
  function timeText(a){
   const n=Math.max(0,Math.ceil((a.end-Date.now())/1000));
   return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
@@ -129,7 +129,7 @@ window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantAnswerC
   const missed=mode==="wrong",ids=missed?wrong():lab().stars;
   const heading=missed?"Sổ câu sai":"Câu đã đánh dấu";
   return `${back()}<div class="page-head"><h1>${heading}</h1><p class="muted">${missed?"Trả lời đúng khi ôn lại để đưa câu ra khỏi sổ.":"Bỏ dấu sao nếu không muốn giữ câu trong danh sách."}</p></div>
-  ${!ids.length?`<div class="empty">${missed?"Không còn câu nào cần sửa.":"Em chưa đánh dấu câu hỏi nào."} <a href="#study">Vào ôn tập ›</a></div>`:
+  ${!ids.length?`<div class="empty">${missed?"Không còn câu nào cần sửa.":"Em chưa đánh dấu câu hỏi nào."} <a href="#home">Vào ôn tập ›</a></div>`:
   `<button class="btn" data-lab="review" data-id="all">Ôn tất cả · ${ids.length} câu ›</button><div class="lab-list">${wards.map(w=>{
    const n=ids.filter(id=>bank.get(id).cat===w).length;
    return n?`<button class="secondary" data-lab="review" data-id="${w}">${cat(w).title}<span>${n} câu ›</span></button>`:"";
@@ -193,7 +193,7 @@ window.createNhiLab=({bank,pools,cat,esc,fmt,today,save,route,toast,grantAnswerC
   ${showAnswer?`<div class="model-answer ${sel===q.answer?"pass":"fail"}"><b>${!answered?"Bỏ trống · ":""}Đáp án ${"ABCD"[q.answer]}</b>${window.explainY6(q,sel,esc)}</div>`:""}
   <div class="btns quiz-nav"><button class="secondary" data-lab="jump" data-id="${ix-1}" data-lab-step="-1" aria-keyshortcuts="ArrowLeft" ${ix?"":"disabled"}>‹ Câu trước</button>
   ${ix<n-1?`<button class="btn" data-lab="jump" data-id="${ix+1}" data-lab-step="1" aria-keyshortcuts="ArrowRight">Câu sau ›</button>`:!complete?'<button class="btn" data-lab="gap">Câu bỏ trống ›</button>':""}</div>
-  ${complete&&!mock?`<div class="review-box"><b>Hoàn thành · ${grade(a)}/${n} câu đúng</b><p><a href="#practice">Về luyện thi ›</a></p></div>`:""}
+  ${complete&&!mock?`<div class="review-box"><b>Hoàn thành · ${grade(a)}/${n} câu đúng</b><p><a href="#home">Về ôn tập ›</a></p></div>`:""}
   </article><aside class="side"><h3>Bảng câu hỏi</h3><div class="qgrid">${grid}</div></aside></div>`;
  }
 
