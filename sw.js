@@ -1,23 +1,4 @@
-const V="cqm-20261220-review1", CORE=[
-  "./",
-  "./index.html",
-  "./assets/icon-192.webp",
-  "./manifest.webmanifest?v=20261220-reset1",
-  "./styles.css?v=20261216-feedback44",
-  "./study-data.js?v=20261220-review1",
-  "./anatomy.js?v=20261220-review1",
-  "./anatomy.css?v=20261220-review1",
-  "./anatomy-day2.js?v=20261220-review1",
-  "./anatomy-days3-7.js?v=20261220-review1",
-  "./bank-y6.js?v=20261220-reset1",
-  "./study-lab.js?v=20261220-review1",
-  "./quiz-feedback.js?v=20261216-feedback44",
-  "./atlas.css?v=20261220-review1",
-  "./atlas-view.js?v=20261220-review1",
-  "./atlas-supplement.js?v=20261220-review1",
-  "./atlas.js?v=20261220-review1",
-  "./app.js?v=20261220-review1",
-];
+const V="cqm-noi2-v1", CORE=["./","./index.html","./assets/icon-192.webp","./manifest.webmanifest?v=20261220-reset1"];
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(V).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
 });
