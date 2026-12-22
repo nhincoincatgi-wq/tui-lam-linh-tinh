@@ -4,7 +4,7 @@ const categories=window.STUDY_DATA.categories;
 const {lessons,primary,sources}=window.STUDY_DATA; const numbered=lessons.filter(l=>l.source==="course"); const perWard=20,examSize=primary.length*perWard; const quizCache=new Map(); const allQ=numbered.reduce((n,l)=>n+l.qs.length,0);
 const root=document.getElementById("app"),toastEl=document.getElementById("toast");
 // Never rewrite saved progress using a partial bank after a failed script load.
-if(!window.NHI_ACTIVE||!window.createNhiLab||(!window.STUDY_DATA.days?.length||numbered.length!==7||!window.atlasCounts||numbered.some(l=>!l.qs?.length))){
+if(!window.NHI_ACTIVE||!window.createNhiLab||(!window.STUDY_DATA.title&&(!window.STUDY_DATA.days?.length||numbered.length!==7||!window.atlasCounts||numbered.some(l=>!l.qs?.length)))){
  root.innerHTML='<div class="empty" role="alert">Chưa tải đủ kho câu hỏi. Tiến độ trên máy được giữ nguyên. <button type="button" class="secondary" id="retry-load">Tải lại trang</button></div>';
  document.getElementById("retry-load").onclick=()=>location.reload();
  return;
@@ -428,17 +428,17 @@ function ringBell(){
 const reviewNames=['Xương chậu, khớp háng và xương đùi','Vùng mông','Đùi trước và trong','Đùi sau, khoeo và gối','Cẳng chân','Cổ chân và bàn chân','Tổng ôn'];
 function home(){
  const rows=numbered.map((lesson,i)=>{
-  const {id,qs}=lesson, counts=window.atlasCounts(id);
+  const {id,qs}=lesson, counts=window.atlasCounts?.(id)||{};
   const done=Object.keys(state.quizProgress[id]?.answers||{}).length;
-  const label=reviewNames[i];
+  const label=window.STUDY_DATA.title?esc(lesson.title):reviewNames[i];
   function link(mode,title,count){
    const href=mode==='quiz'?'#quiz/'+id:'#atlas/'+id+'/'+mode;
-   return count? `<a href="${href}" aria-label="${title} · ${label} · ${count} lượt">${title}</a>`:'<span aria-label="Chưa có hình">—</span>';
+   return count? `<a href="${href}" aria-label="${title} · ${label} · ${count} lượt">${title}</a>`:`<span title="Chưa có nội dung">${title}</span>`;
   }
-  return `<li><div class="rv-topic"><span>0${i+1}</span><div><b>${label}</b><small>${done}/${qs.length} câu đã làm</small></div></div>
+  return `<li><div class="rv-topic"><span>0${i+1}</span><div><b>${label}</b><small>${qs.length?done+"/"+qs.length+" câu đã làm":"Chưa có nội dung"}</small></div></div>
    <div class="rv-modes">${link('photo','Ảnh',counts.photo)}${link('model','3D',counts.model)}${link('quiz','Trắc nghiệm',qs.length)}</div></li>`;
  }).join('');
- return `<section class="rv-home"><h1>Ôn tập giải phẫu chi dưới</h1>
+ return `<section class="rv-home"><h1>${esc(window.STUDY_DATA.title||"Ôn tập giải phẫu chi dưới")}</h1>
  <ol>${rows}</ol><div class="rv-shortcuts"><a href="#practice/wrong">Sổ câu sai ›</a><a href="#practice/stars">☆ Câu đã đánh dấu</a></div></section>`;
 }
 function modeOptions(l){
@@ -635,10 +635,10 @@ function quizPage(scope){
 function route(scroll=true){
  const [page,param]=location.hash.slice(1).split("/");
  current="";
- let title="Ôn tập giải phẫu chi dưới";
- if(page==="atlas"){
+ let title=window.STUDY_DATA.title||"Ôn tập giải phẫu chi dưới";
+ if(page==="atlas"&&window.openAtlas){
   window.openAtlas(root,param);title="Nhận diện ảnh và 3D";
- }else if(page==="quiz" && numbered.some(l=>l.id===param)){
+ }else if(page==="quiz" && numbered.some(l=>l.id===param&&l.qs.length)){
   current=param;root.innerHTML=quizPage(param);title="Trắc nghiệm";
  }else if(page==="practice"&&["wrong","stars","retry"].includes(param)){
   const html=lab.show(param);
@@ -765,5 +765,5 @@ if(window.setupNhiAccount){
  notifyAccount=()=>{if(!applying)changed()};
 }
 
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=20261220-review1").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=noi2b").catch(()=>{});
 })();
