@@ -635,9 +635,25 @@ function lessonRows(id,selected=""){
  <a href="#khoa/${id}/${slug}" ${current?'aria-current="page"':''}><span class="lx-num">${current?'▶':String(i+1).padStart(2,'0')}</span><b>${esc(title)}</b><small>${v.length} video</small></a></div>`;
  }).join("");
 }
+function renderTheory(id,slug,number){
+ const entry=window.noi2Notes?.[slug];
+ if(!entry)return '<p class="muted">Chưa tải được lý thuyết. Vui lòng tải lại trang.</p>';
+ const [pages,marks,rows]=entry;
+ const section=([label,body])=>`<div><dt>${esc(label)}</dt><dd>${esc(body)}</dd></div>`;
+ return `<section class="nt" aria-label="Lý thuyết">
+ <div class="nt-head"><h2>Lý thuyết</h2><small>Nội 2 · Y6</small></div>
+ <dl>${rows.map(section).join("")}</dl>
+ <h3>Xem lại bài giảng</h3>
+ <div class="nt-marks">${marks.map(([time,topic],i)=>`<a href="#khoa/${id}/${slug}/${i+1}/xem" ${i+1===number?'class="nt-selected"':''}><strong>▶ ${esc(time)}</strong> ${esc(topic)}</a>`).join("")}</div>
+ ${pages?`<p>Đọc thêm · <cite>Tiếp cận chẩn đoán bệnh nội khoa</cite>, YDS 2023, tr. ${esc(pages)}.</p>`:""}
+ <p>Tóm tắt ôn tập người lớn. Khi thực hành, đối chiếu phác đồ hiện hành của bệnh viện.</p>
+ </section>`;
+}
 function lecturePage(id,[slug,title,...videos],part){
  const choices=lectureChoices[slug]||videos.map((v,i)=>[i+1,"Phần "+(i+1)]);
  const [number,name]=choices.find(([n])=>String(n)===part)||choices[0];
+ const mark=location.hash.split("/")[4]==="xem"&&window.noi2Notes?.[slug]?.[1]?.[number-1]?.[0];
+ const start=mark?Math.max(0,mark.split(":").reduce((s,x)=>s*60+Number(x),0)-4):0;
  const video=videos[number-1],pos=lectureList[id].findIndex(r=>r[0]===slug);
  const tabs=videos.length>1?choices.map(([n,label])=>
  `<a ${n===number?'aria-current="page"':''} href="#khoa/${id}/${slug}/${n}">${n===number?'<span aria-hidden="true">▶</span> ':''}${esc(label)}</a>`).join(""):"";
@@ -645,8 +661,8 @@ function lecturePage(id,[slug,title,...videos],part){
  <div class="lx-top"><a href="#khoa/${id}">←　${departments[id]}</a><a href="https://youtu.be/${video}" target="_blank" rel="noopener">YouTube ↗</a></div>
  <h1>${esc(title)}</h1>
  ${tabs?`<div class="lx-tabs" role="group" aria-label="Chọn video">${tabs}</div>`:""}
- <iframe title="${esc(title)}${tabs?' · '+esc(name):''}" src="https://www.youtube.com/embed/${video}?playsinline=1" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; fullscreen; picture-in-picture; web-share" allowfullscreen></iframe>
- <div id="lesson-theory" data-lesson="${id}/${slug}"></div></div>
+ <iframe title="${esc(title)}${tabs?' · '+esc(name):''}" src="https://www.youtube.com/embed/${video}?playsinline=1${start?`&amp;start=${start}`:""}" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; fullscreen; picture-in-picture; web-share" allowfullscreen></iframe>
+ <div id="lesson-theory" data-lesson="${id}/${slug}">${renderTheory(id,slug,number)}</div></div>
  <details class="lx-side" ${matchMedia("(min-width: 961px)").matches?"open":""}><summary>${departments[id]} <small>Bài ${pos+1} / ${lectureList[id].length}</small></summary>${lessonRows(id,slug)}</details></section>`;
 }
 function departmentPage(id){
