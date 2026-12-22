@@ -915,3 +915,26 @@ document.addEventListener("click",e=>{
  if(panel.getBoundingClientRect().top>innerHeight-120)wrap.querySelector('.cm-tree').scrollIntoView({block:'start'});
 });
 })();
+(() => {
+ const root=document.getElementById("app");
+ const escapeText=value=>String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+ function displayMap(){
+  const target=root.querySelector('#lesson-theory[data-lesson^="tim/"]');
+  const list=target?.querySelector('.nt > dl');
+  if(!list)return;
+  const slug=target.dataset.lesson.split('/')[1];
+  const title=root.querySelector('.lx-main h1')?.textContent;
+  const rows=window.noi2Notes?.[slug]?.[2];
+  if(!title||!rows)return;
+  const html=window.timMindMap(slug,title,rows,escapeText);
+  if(!html)return;
+  const template=document.createElement("template");
+  template.innerHTML=html;
+  target.querySelector('.nt-head')?.remove();
+  list.replaceWith(template.content);
+ }
+ if(root){
+  new MutationObserver(displayMap).observe(root,{childList:true});
+  displayMap();
+ }
+})();
