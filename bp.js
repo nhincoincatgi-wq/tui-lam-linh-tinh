@@ -566,11 +566,27 @@ const btn=(a,t,main=false)=>'<button type="button" data-bp="'+a+'" class="'+(mai
 function mount(){
  const target=root.querySelector('[data-lesson="tim/tang-huyet-ap"]');
  const wrap=target?.querySelector('.cm-wrap');
- if(!target?.bp||!wrap||wrap.dataset.bpReady)return;
+ if(!target||!wrap||wrap.dataset.bpReady)return;
  const panels=[...wrap.querySelectorAll('.cm-panels section')];
  if(panels.length!==6)return;
  wrap.dataset.bpReady='1';
- const {data,run,commit,glide}=target.bp;
+ const storage='noi2-bp-practice-tab-v1';
+ let previous;
+ try{previous=JSON.parse(sessionStorage.getItem(storage))}catch{}
+ const data={section:bank[previous?.section]&&Number.isInteger(previous.section)?previous.section:0,
+ parts:bank.map((u,i)=>{
+  const old=previous?.parts?.[i];
+  const a=u.questions.map((_,j)=>[0,1,2,3].includes(old?.a?.[j])?old.a[j]:null);
+  return {a,attempted:a.map((v,j)=>v!==null||old?.attempted?.[j]===true),pos:[0,1,2,3,4,5].includes(old?.pos)?old.pos:0,quiz:old?.quiz===true};
+ })};
+ function commit(i,j){
+  data.section=i;
+  if(Number.isInteger(j))data.parts[i].attempted[j]=true;
+  try{sessionStorage.setItem(storage,JSON.stringify(data))}catch{}
+ }
+ function glide(node,dir){
+  if(node.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)node.animate([{opacity:.35,transform:'translateX('+dir*14+'px)'},{opacity:1,transform:'none'}],{duration:230,easing:'ease-out'});
+ }
  const branches=[...wrap.querySelectorAll('.cm-branch')];
  const header=document.createElement('div');
  header.className='learn-box';
@@ -606,12 +622,12 @@ function mount(){
    const j=p.pos,q=qs[j],count=p.a.filter(x=>x!==null).length;
    let html='';
    if(!p.quiz){
-    html='<div class="learn-actions"><b>Thực hành · '+count+'/5</b>'+btn('start',count===5?'Xem kết quả':count?'Làm tiếp →':'Luyện 5 câu →',true)+'</div><small>Đúng 3 câu liên tiếp ở lượt đầu được 1 điểm. Mỗi phần đúng 4/5 được 2 điểm thưởng, đúng 5/5 được tổng 3 điểm thưởng.</small>';
+    html='<div class="learn-actions"><b>Thực hành · '+count+'/5</b>'+btn('start',count===5?'Xem kết quả':count?'Làm tiếp →':'Luyện 5 câu →',true)+'</div><small>Tiến độ lưu trong tab này. Bài tập chưa tích điểm đổi lễ.</small>';
    }else if(!q){
-    html='<div class="prompt">Đúng '+score()+'/5 · '+score()*20+'%</div><div>Đã nhận '+p.earned+'/3 điểm thưởng mốc.</div>'+qs.map((x,k)=>p.a[k]===x[2]?'':'<div class="learn-step">'+x[0]+'</div>').join('')+'<div class="learn-actions">'+btn('solutions','Xem lời giải')+(score()<5?btn('retry','Ôn câu sai'):'')+btn('forward',i<5?'Phần tiếp →':'Về sơ đồ ↑',true)+'</div>';
+    html='<div class="prompt">Đúng '+score()+'/5 · '+score()*20+'%</div>'+qs.map((x,k)=>p.a[k]===x[2]?'':'<div class="learn-step">'+x[0]+'</div>').join('')+'<div class="learn-actions">'+btn('solutions','Xem lời giải')+(score()<5?btn('retry','Ôn câu sai'):'')+btn('forward',i<5?'Phần tiếp →':'Về sơ đồ ↑',true)+'</div>';
    }else{
     const v=p.a[j],locked=v!==null;
-    html='<div class="learn-top"><span>Câu '+(j+1)+'/5</span><span>Chuỗi đúng '+run()+'/3</span></div><div class="prompt">'+q[0]+'</div>'+q[1].map((s,k)=>'<button type="button" class="answer '+(locked&&k===q[2]?'good':v===k?'bad':'')+'" data-bp="'+k+'" '+(locked?'disabled':'')+'><b>'+'ABCD'[k]+'</b><span>'+s+(locked&&q[2]===k?' ✓':'')+(v===k?' · Đã chọn':'')+'</span></button>').join('');
+    html='<div class="learn-top"><span>Câu '+(j+1)+'/5</span><span>Đúng '+score()+'/5</span></div><div class="prompt">'+q[0]+'</div>'+q[1].map((s,k)=>'<button type="button" class="answer '+(locked&&k===q[2]?'good':v===k?'bad':'')+'" data-bp="'+k+'" '+(locked?'disabled':'')+'><b>'+'ABCD'[k]+'</b><span>'+s+(locked&&q[2]===k?' ✓':'')+(v===k?' · Đã chọn':'')+'</span></button>').join('');
     if(locked)html+='<div class="learn-hint"><b>'+(v===q[2]?'Chính xác':'Đáp án '+'ABCD'[q[2]])+'</b><br>'+q[3]+'</div>';
     html+='<div class="learn-actions">'+btn('read','Xem bài')+(j?btn('back','← Trước'):'')+(locked?btn('next',j===4?'Kết quả →':'Câu tiếp →',true):'')+'</div>';
    }
@@ -631,7 +647,7 @@ function mount(){
    if(/^[0-3]$/.test(a)){
     if(p.a[j]!==null)return;
     const right=Number(a)===qs[j][2];p.a[j]=Number(a);
-    commit(i,j,right,score());draw();window.quizFeedback?.(right);
+    commit(i,j);draw();window.quizFeedback?.(right);
     const next=stage.querySelector('[data-bp=next]');next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'});return;
    }
    if(a==='forward'){
