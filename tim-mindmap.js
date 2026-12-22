@@ -988,7 +988,7 @@ const maps={
 };
 const colors=['#147863','#385abc','#92521a','#a23868','#6e48aa','#166b87'];
 window.timMindMap=(slug,title,rows,esc)=>{
- const nodes=maps[slug];
+ const nodes=maps[slug]||rows.map(([heading,body])=>[heading,"",[],[["",body]]]);
  if(!nodes)return "";
  const lines=nodes.map((_,i)=>{
  const x=i<3?30:70,y=15+(i%3)*35,m=i<3?34:66;
@@ -997,7 +997,7 @@ window.timMindMap=(slug,title,rows,esc)=>{
  const buttons=nodes.map(([name,hint],i)=>`<button type="button" class="cm-branch" style="--tone:${colors[i]};--r:${i%3+1};--c:${i<3?1:3}" data-cm="${i}" aria-pressed="${i===0}" aria-controls="cm-panel-${i}"><span>${i+1}</span><b>${esc(name)}</b><small>${esc(hint)}</small></button>`).join("");
  const sections=nodes.map(([name,hint,refs,extra],i)=>{
  const points=[...refs.map(n=>rows[n]),...extra];
- return `<section id="cm-panel-${i}" style="--tone:${colors[i]}" ${i?'hidden':''}><h3><span>${i+1}</span>${esc(name)}</h3>${points.map(([label,body,time])=>time?`<div class="cm-point" style="padding-bottom:17px"><details style="margin:0;border:0;background:transparent;padding:0"><summary style="cursor:pointer;font-weight:700;color:var(--green);line-height:1.6">${esc(label)}</summary><div style="padding:7px 0">${esc(body)}</div></details><div data-strip="${esc(time)}"></div><a style="display:inline-flex;align-items:center;background:var(--soft);color:var(--green);border-radius:10px;padding:5px 10px;margin-top:6px;font-size:13px;font-weight:600" href="#khoa/tim/ecg/2/m${time.split(':').reduce((n,x)=>60*n+Number(x),0)}">▶ ${esc(time)} · Xem video</a></div>`:`<div class="cm-point"><b>${esc(label)}</b><div>${esc(body)}</div></div>`).join("")}</section>`;
+ return `<section id="cm-panel-${i}" style="--tone:${colors[i]}" ${i?'hidden':''}><h3><span>${i+1}</span>${esc(name)}</h3>${points.map(([label,body,time])=>time?`<div class="cm-point" style="padding-bottom:17px"><details style="margin:0;border:0;background:transparent;padding:0"><summary style="cursor:pointer;font-weight:700;color:var(--green);line-height:1.6">${esc(label)}</summary><div style="padding:7px 0">${esc(body)}</div></details><div data-strip="${esc(time)}"></div><a style="display:inline-flex;align-items:center;background:var(--soft);color:var(--green);border-radius:10px;padding:5px 10px;margin-top:6px;font-size:13px;font-weight:600" href="#khoa/tim/ecg/2/m${time.split(':').reduce((n,x)=>60*n+Number(x),0)}">▶ ${esc(time)} · Xem video</a></div>`:`<div class="cm-point">${label?"<b>"+esc(label)+"</b>":""}<div>${esc(body)}</div></div>`).join("")}</section>`;
  }).join("");
  return `<div class="cm-wrap"><div class="cm-head"><h2>${slug==="ecg"?"Nhận diện ECG":"Sơ đồ tư duy"}</h2><button type="button" data-cm="all" aria-pressed="false">Mở tất cả</button></div>
  ${slug==="ecg"?'<p style="font-size:14px;color:var(--text)">ECG bệnh lý · ThS.BS Nguyễn Thế Quyền</p><div style="padding:14px 16px;background:var(--soft);border-radius:14px;font-size:14px"><b>Nhìn DII dài → V1 và V6 → nhóm ST–T.</b><br>RR đều không? Có P và P có dẫn xuống thất không? QRS rộng hay hẹp? ST thay đổi ở vùng nào?<br><small>25 mm/s · 10 mm/mV. Ngang 1 ô nhỏ = 40 ms, dọc 1 ô nhỏ = 0,1 mV.</small></div>':""}
@@ -1066,7 +1066,7 @@ function loadSamples(target){
  gallery.then(()=>insertSamples(target)).catch(()=>{gallery=null});
 }
  function displayMap(){
-  const target=root.querySelector('#lesson-theory[data-lesson^="tim/"]');
+  const target=root.querySelector('#lesson-theory[data-lesson]');
   const list=target?.querySelector('.nt > dl');
   if(!list)return;
   const slug=target.dataset.lesson.split('/')[1];
