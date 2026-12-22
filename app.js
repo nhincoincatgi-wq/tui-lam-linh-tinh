@@ -1093,7 +1093,7 @@ function startECG(){
  function draw(dir=0){
  const extra=pathology.attempted.filter(Boolean).length;
  const done=extra+data.parts.reduce((n,p)=>n+p.attempted.filter(Boolean).length,0);
- box.querySelector('[data-progress]').textContent=done+'/52 câu · '+giftBalance()+' điểm đổi lễ';
+ box.querySelector('[data-progress]').textContent=done+'/52';
  box.querySelector('.learn-track i').style.width=done/52*100+'%';
  tabs.innerHTML=[...units.map(x=>x.short),'ECG bệnh lý'].map((name,i)=>'<button type="button" data-act="unit'+i+'" aria-pressed="'+(i===index)+'"><small>'+(i===3?'04 · '+extra+'/33':'0'+(i+1)+' · '+data.parts[i].attempted.filter(Boolean).length+'/'+units[i].qs.length)+'</small>'+name+'</button>').join('');
  lesson.hidden=index!==3;body.hidden=index===3;
