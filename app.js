@@ -627,12 +627,11 @@ const lectureChoices={
  copd:[[2,"Chẩn đoán"],[1,"Chẩn đoán & điều trị"]],
  ...Object.fromEntries(["lipid","viem-gan","than-man"].map(key=>[key,[[2,"Chẩn đoán"],[1,"Điều trị"]]]))
 };
-function lessonRows(id,selected="",items=[]){
+function lessonRows(id,selected=""){
  const rows=lectureList[id];
  return rows.map(([slug,title,...v],i)=>{
- const item=items[i],current=selected===slug;
- return (id==="tim"&&i===6?'<h3 class="lx-sub">Bổ sung</h3>':"")+
- `<div class="lx-row ${current?'lx-on':''}">${item?'<input type="checkbox" aria-label="Đã học '+esc(title)+'" data-noi2-check="'+i+'" '+(item.done?'checked':'')+'>':''}
+ const current=selected===slug;
+ return `<div class="lx-row ${current?'lx-on':''}">
  <a href="#khoa/${id}/${slug}" ${current?'aria-current="page"':''}><span class="lx-num">${current?'▶':String(i+1).padStart(2,'0')}</span><b>${esc(title)}</b><small>${v.length} video</small></a></div>`;
  }).join("");
 }
@@ -651,20 +650,12 @@ function lecturePage(id,[slug,title,...videos],part){
  <details class="lx-side" ${matchMedia("(min-width: 961px)").matches?"open":""}><summary>${departments[id]} <small>Bài ${pos+1} / ${lectureList[id].length}</small></summary>${lessonRows(id,slug)}</details></section>`;
 }
 function departmentPage(id){
- const tim=id==="tim",rows=lectureList[id];
- if(tim)state.noi2Plan=cardiologyPlan(state.noi2Plan);
- const {items,previous}=tim?state.noi2Plan:{items:[],previous:[]};
- const done=items.filter(x=>x.done).length;
+ const rows=lectureList[id];
  return `<section class="lx lx-index">
- <div class="lx-top"><a href="#home">←　Nội 2</a>${tim?'<a href="https://drive.google.com/drive/folders/12jdrE5ZvJv5eQIS7ckZyozKE63AgNzNk?usp=drive_link" target="_blank" rel="noopener">Tài liệu ↗</a>':''}</div>
+ <div class="lx-top"><a href="#home">←　Nội 2</a></div>
  <h1>${departments[id]}</h1>
- <div class="lx-stats">${rows.length} bài · ${rows.reduce((s,r)=>s+r.length-2,0)} video ${tim?`<span>${done}/${items.length} bài trong kế hoạch đã học · ${fmt(giftBalance())} điểm đổi lễ</span>`:''}</div>
- <div class="lx-list">${lessonRows(id,"",items.slice(0,cardiologyTopics.length))}</div>
- ${tim?`<div class="lx-extra">
- ${items.slice(cardiologyTopics.length).map((x,i)=>`<label><input type="checkbox" data-noi2-check="${i+cardiologyTopics.length}" ${x.done?"checked":""}> ${esc(x.title)}</label>`).join("")}
- <form id="noi2-lesson"><input name="title" required maxlength="120" placeholder="Tên bài học" aria-label="Tên bài học"><button class="btn">Thêm bài</button></form>
- <small>Mỗi bài hoàn thành lần đầu nhận 1 điểm đổi lễ và 1 lượt lạy.</small>
- ${previous.length?`<details><summary>Kế hoạch Nội 2 trước đây</summary>${previous.map(x=>`<p>${esc(x.title)}${x.done?' (đã học)':''}</p>`).join('')}</details>`:''}</div>`:''}</section>`;
+ <div class="lx-stats">${rows.length} bài · ${rows.reduce((s,r)=>s+r.length-2,0)} video</div>
+ <div class="lx-list">${lessonRows(id)}</div></section>`;
 }
 function soundMokugyo(){
  if(!BellAudio||!bellEnabled)return;
@@ -683,27 +674,6 @@ function soundMokugyo(){
  }catch{}
 }
 if(noi2){
- document.addEventListener("submit",e=>{
-  if(e.target.id!=="noi2-lesson")return;
-  e.preventDefault();
-  const title=e.target.elements.title.value.trim(),items=state.noi2Plan.items;
-  if(!title||items.some(item=>item.title.toLowerCase()===title.toLowerCase()))return;
-  items.push({title,done:false,credited:false});
-  save();route(false);root.querySelector('[name="title"]').focus();
- });
- document.addEventListener("change",e=>{
-  if(e.target.dataset.noi2Check===undefined)return;
-  const item=state.noi2Plan.items[Number(e.target.dataset.noi2Check)];
-  if(!item)return;
-  item.done=e.target.checked;
-  if(item.done&&!item.credited){
-   item.credited=true;
-   state.gifts.earned++;
-   state.prayerCredits++;
-   toast("Đã nhận 1 điểm đổi lễ và 1 lượt lạy");
-  }
-  save();route(false);
- });
  document.addEventListener("click",e=>{
   const button=e.target.closest("button");
   if(!button)return;
