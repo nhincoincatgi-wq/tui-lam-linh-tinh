@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 // Use a public Supabase publishable key only. Restricted by Postgres RLS.
-const base="",publicKey="";
+const base="https://ekbcojseovloexsesjbd.supabase.co",publicKey="sb_publishable_-SsliiNFj6VuMSTEMxqqyQ_t2ihxzsN";
 if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(base)||!publicKey.startsWith("sb_publishable_"))return;
 // The room is independent of study accounts: never pass a session or study data.
 let leaveRoom;
@@ -28,13 +28,27 @@ async function rpc(req){
  if(!res.ok||data.error&&data.error!=="conflict")throw Object.assign(Error("request"),{code:data.error});
  return data;
 }
+// Keep the previous course intact when the same account switches to Nội 2.
+let priorCourse;
+function readCourse(row){
+ if(!row?.progress)return row;
+ const p=row.progress;
+ if(p.course==="noi2"){
+  priorCourse=p.priorCourse;
+  return row;
+ }
+ if(p.version!==1||!p.study||!p.path)throw Error("invalid progress");
+ priorCourse=p;
+ return {...row,progress:{version:1,study:{},path:{}}};
+}
 async function table(revision,progress){
+ if(progress)progress={...progress,course:"noi2",priorCourse};
  const row=await rpc({action:progress?"save":"load",token:session.token,revision,progress});
- return row.error==="conflict"||!row.progress?[]:[row];
+ return row.error==="conflict"||!row.progress?[]:[progress?row:readCourse(row)];
 }
 window.setupNhiAccount=({select,snapshot,cleanProgress,toast,onHonor=()=>{}})=>{
  // Only a tab-local draft of the same validated payload can survive a quick reload.
- const draftKey="nhi-y6-unsent-1";
+ const draftKey="cqm-noi2-unsent-1";
  function draft(p){
   try{
    if(p)window.sessionStorage.setItem(draftKey,JSON.stringify({id:session.id,revision,p}));
@@ -83,7 +97,7 @@ window.setupNhiAccount=({select,snapshot,cleanProgress,toast,onHonor=()=>{}})=>{
  async function enter(auth){
   if(!auth?.id||!auth.token)throw Error("login");
   const guest=snapshot();
-  session=auth;
+  priorCourse=undefined;session=auth;
   try{
    let [row]=await table();
    if(!row){
@@ -202,7 +216,7 @@ window.setupNhiAccount=({select,snapshot,cleanProgress,toast,onHonor=()=>{}})=>{
  ranks.ontoggle=()=>{if(ranks.open)board()};
  join.onchange=()=>board(join.checked);
  
- const authKey="nhi-y6-login-v1",remember=$("acct-remember");
+ const authKey="cqm-noi2-login-v1",remember=$("acct-remember");
  function readLogin(place){
   try{
    const s=JSON.parse(window[place].getItem(authKey));
@@ -229,7 +243,7 @@ window.setupNhiAccount=({select,snapshot,cleanProgress,toast,onHonor=()=>{}})=>{
   btn.querySelector("span").textContent="Kết nối…";message("Đang tải tiến độ…","wait");
   action(async()=>{
    try{
-    const row=await rpc({action:"load",token:saved.token});
+    const row=readCourse(await rpc({action:"load",token:saved.token}));
     if(!row?.progress||saved.token!==readLogin(place)?.token)throw Object.assign(Error("login"),{code:"expired"});
     let pending=null;
     try{
