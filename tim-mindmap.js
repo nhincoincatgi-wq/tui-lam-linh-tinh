@@ -997,7 +997,7 @@ window.timMindMap=(slug,title,rows,esc)=>{
  const buttons=nodes.map(([name,hint],i)=>`<button type="button" class="cm-branch" style="--tone:${colors[i]};--r:${i%3+1};--c:${i<3?1:3}" data-cm="${i}" aria-pressed="${i===0}" aria-controls="cm-panel-${i}"><span>${i+1}</span><b>${esc(name)}</b><small>${esc(hint)}</small></button>`).join("");
  const sections=nodes.map(([name,hint,refs,extra],i)=>{
  const points=[...refs.map(n=>rows[n]),...extra];
- return `<section id="cm-panel-${i}" style="--tone:${colors[i]}" ${i?'hidden':''}><h3><span>${i+1}</span>${esc(name)}</h3>${points.map(([label,body,time])=>time?`<div class="cm-point" style="padding-bottom:17px"><details style="margin:0;border:0;background:transparent;padding:0"><summary style="cursor:pointer;font-weight:700;color:var(--green);line-height:1.6">${esc(label)}</summary><div style="padding:7px 0">${esc(body)}</div></details><a style="display:inline-flex;align-items:center;background:var(--soft);color:var(--green);border-radius:10px;padding:5px 10px;margin-top:6px;font-size:13px;font-weight:600" href="#khoa/tim/ecg/2/m${time.split(':').reduce((n,x)=>60*n+Number(x),0)}">▶ ${esc(time)} · Xem ECG mẫu</a></div>`:`<div class="cm-point"><b>${esc(label)}</b><div>${esc(body)}</div></div>`).join("")}</section>`;
+ return `<section id="cm-panel-${i}" style="--tone:${colors[i]}" ${i?'hidden':''}><h3><span>${i+1}</span>${esc(name)}</h3>${points.map(([label,body,time])=>time?`<div class="cm-point" style="padding-bottom:17px"><details style="margin:0;border:0;background:transparent;padding:0"><summary style="cursor:pointer;font-weight:700;color:var(--green);line-height:1.6">${esc(label)}</summary><div style="padding:7px 0">${esc(body)}</div></details><div data-strip="${esc(time)}"></div><a style="display:inline-flex;align-items:center;background:var(--soft);color:var(--green);border-radius:10px;padding:5px 10px;margin-top:6px;font-size:13px;font-weight:600" href="#khoa/tim/ecg/2/m${time.split(':').reduce((n,x)=>60*n+Number(x),0)}">▶ ${esc(time)} · Xem video</a></div>`:`<div class="cm-point"><b>${esc(label)}</b><div>${esc(body)}</div></div>`).join("")}</section>`;
  }).join("");
  return `<div class="cm-wrap"><div class="cm-head"><h2>${slug==="ecg"?"Nhận diện ECG":"Sơ đồ tư duy"}</h2><button type="button" data-cm="all" aria-pressed="false">Mở tất cả</button></div>
  ${slug==="ecg"?'<p style="font-size:14px;color:var(--text)">ECG bệnh lý · ThS.BS Nguyễn Thế Quyền</p><div style="padding:14px 16px;background:var(--soft);border-radius:14px;font-size:14px"><b>Nhìn DII dài → V1 và V6 → nhóm ST–T.</b><br>RR đều không? Có P và P có dẫn xuống thất không? QRS rộng hay hẹp? ST thay đổi ở vùng nào?<br><small>25 mm/s · 10 mm/mV. Ngang 1 ô nhỏ = 40 ms, dọc 1 ô nhỏ = 0,1 mV.</small></div>':""}
@@ -1022,6 +1022,49 @@ document.addEventListener("click",e=>{
 (() => {
  const root=document.getElementById("app");
  const escapeText=value=>String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const samples={"8:05":[1,8],"8:24":[2,8],"9:02":[3,9],"40:20":[18,3],"45:56":[21,10],"50:04":[22,11],"55:17":[23,11],"58:13":[24,12],"1:03:21":[25,12],"1:05:34":[26,13],"1:07:22":[27,13],"1:09:51":[28,14],"1:11:10":[29,14],"1:12:42":[30,16],"1:14:09":[31,16],"1:19:47":[33,16],"1:17:26":[31,16]};
+function insertSamples(target){
+ for(const el of target.querySelectorAll('[data-strip]')){
+  const sample=samples[el.dataset.strip];
+  if(!sample||!window.quyenECG?.[sample[0]]||el.firstChild)continue;
+  const [id,page]=sample;
+  const label=el.parentElement.querySelector('summary').textContent;
+  const b=document.createElement('button');
+  b.type='button';
+  b.style.cssText='display:block;max-width:100%;padding:0;background:white;cursor:zoom-in;border:0;border-radius:9px;overflow:hidden;height:auto;margin:10px 0 4px';
+  b.setAttribute('aria-label','Phóng to ECG · '+label);
+  const img=new Image();
+  img.alt='ECG minh họa · '+label;
+  img.src='data:image/webp;base64,'+window.quyenECG[id];
+  img.style.cssText='display:block;width:auto;max-width:100%;height:auto;max-height:340px;object-fit:contain';
+  b.append(img);
+  b.onclick=()=>{
+   const d=document.createElement('dialog');
+   d.style.cssText='width:94vw;max-width:1500px;border:none;border-radius:14px;padding:12px;background:white;color:#18372e';
+   d.innerHTML='<div style="display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:10px"><strong></strong><button type="button" style="cursor:pointer;padding:8px 14px">Đóng</button></div><div style="overflow:auto;max-height:75dvh"></div>';
+   d.querySelector('strong').textContent=label;
+   const big=img.cloneNode();
+   big.style.cssText='display:block;width:100%;height:auto;max-width:none;cursor:zoom-in';
+   big.onclick=()=>{const zoom=big.style.width==='100%';big.style.width=zoom?'200%':'100%';big.style.cursor=zoom?'zoom-out':'zoom-in'};
+   d.lastElementChild.append(big);
+   d.querySelector('button').onclick=()=>d.close();
+   d.onclose=()=>d.remove();
+   document.body.append(d);d.showModal();
+  };
+  const cap=document.createElement('small');
+  cap.textContent='Slide thầy Quyền · tr. '+page+' · Chạm hình để phóng to';
+  cap.style.cssText='font-size:12px;color:var(--muted)';
+  el.append(b,cap);
+ }
+}
+let gallery;
+function loadSamples(target){
+ if(window.quyenECG)return insertSamples(target);
+ if(!gallery)gallery=new Promise((resolve,reject)=>{
+ const s=document.createElement('script');s.src='./ecg-quyen-slides.js';s.onload=resolve;s.onerror=reject;document.head.append(s);
+ });
+ gallery.then(()=>insertSamples(target)).catch(()=>{gallery=null});
+}
  function displayMap(){
   const target=root.querySelector('#lesson-theory[data-lesson^="tim/"]');
   const list=target?.querySelector('.nt > dl');
@@ -1037,6 +1080,7 @@ document.addEventListener("click",e=>{
   target.querySelector('.nt-head')?.remove();
   list.replaceWith(template.content);
   if(slug==="ecg"){
+   loadSamples(target);
    const m=location.hash.match(/^#khoa\/tim\/ecg\/2\/m(\d{1,4})$/);
    const player=root.querySelector('.lx-main iframe');
    if(m&&player&&Number(m[1])<=4843){
