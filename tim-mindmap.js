@@ -1,112 +1,214 @@
 (() => {
 const maps={
  "ecg": [
+ [
+  "P bất thường",
+  "Nhìn DII và V1",
+  [],
   [
-   "Giấy & tần số",
-   "25 mm/s · 10 mm/mV",
    [
-    0,
-    1
+    "P cao nhọn → gợi lớn nhĩ phải",
+    "Đo chiều cao P ở DII. Với chuẩn 10 mm/mV, P >2,5 mm tức cao hơn 2,5 ô nhỏ. Chú ý chiều cao, đừng đếm chiều ngang.",
+    "8:05"
    ],
    [
-    [
-     "Kiểm chất lượng",
-     "Tìm rung đường nền, đảo điện cực chi, mất chuyển đạo. Nếu tốc độ 50 mm/s, mỗi ô nhỏ chỉ còn 0,02 giây."
-    ],
-    [
-     "Tính nhanh",
-     "Hai R cách nhau 4 ô lớn ở 25 mm/s tương ứng 75 lần/phút. Đừng dùng một khoảng RR duy nhất khi nhịp không đều."
-    ]
-   ]
-  ],
-  [
-   "Nhịp & trục",
-   "P → QRS · DI, aVF",
-   [
-    2
+    "P rộng, hai đỉnh → gợi lớn nhĩ trái",
+    "Ở DII, P rộng ≥120 ms (3 ô nhỏ ở 25 mm/s), thường có hai đỉnh. Đối chiếu V1 tìm P hai pha với phần âm cuối sâu và rộng. Trên mẫu của thầy, P rộng 4 ô = 160 ms.",
+    "8:24"
    ],
    [
-    [
-     "Nhịp",
-     "Đánh dấu từng P, so PP và RR, kiểm tra mọi P có dẫn xuống thất và mỗi QRS có P đi trước hay không."
-    ],
-    [
-     "Trục nhanh",
-     "DI dương, aVF âm và DII âm gợi lệch trái. DI âm, aVF dương gợi lệch phải. Nếu cả hai âm, kiểm tra điện cực rồi xét trục vô định."
-    ]
-   ]
-  ],
-  [
-   "Khoảng dẫn truyền",
-   "PR · QRS · QTc",
-   [
-    3
+    "Có P nhưng không giống P xoang",
+    "P xoang thường dương ở DII và âm ở aVR. Nếu P đảo ở các chuyển đạo dưới, tìm vị trí P so với QRS. P ngược sát trước, nằm trong hoặc ngay sau QRS hẹp gợi nhịp bộ nối.",
+    "9:02"
    ],
    [
-    [
-     "Đo đúng",
-     "PR từ đầu P đến đầu QRS. QT từ đầu QRS đến cuối T. Chọn chuyển đạo nhìn rõ điểm kết thúc sóng."
-    ],
-    [
-     "Hiệu chỉnh",
-     "Công thức Bazett dùng QT chia căn bậc hai RR khi cả hai tính bằng giây. Cẩn trọng khi nhịp quá nhanh hoặc quá chậm."
-    ]
-   ]
-  ],
-  [
-   "Nhĩ & block AV",
-   "RR · P · nhịp rơi",
-   [
-    4
+    "P đổi hình → chủ nhịp lang thang",
+    "Trong cùng một chuyển đạo có ≥3 hình dạng P, PR thay đổi và RR không đều. Nếu tần số nhĩ >100 lần/phút, nghĩ nhịp nhanh nhĩ đa ổ. Khác rung nhĩ ở chỗ vẫn chỉ được từng sóng P.",
+    "11:12"
    ],
    [
-    [
-     "Block độ I",
-     "PR trên 200 ms, mọi P đều dẫn xuống thất. Độ III có phân ly nhĩ thất với nhịp thoát, cần đánh giá huyết động ngay."
-    ],
-    [
-     "Đừng nhầm",
-     "Nhịp không đều vẫn có thể do ngoại tâm thu. Tìm nhát đến sớm và sóng P trước khi kết luận rung nhĩ."
-    ]
-   ]
-  ],
-  [
-   "Dẫn truyền thất",
-   "V1 đối chiếu V6",
-   [],
-   [
-    [
-     "Block nhánh phải",
-     "QRS rộng, dạng rsR′ hoặc rSR′ ở V1–V2 và S cuối rộng ở DI, V6. Đánh giá cả hình dạng lẫn thời gian QRS."
-    ],
-    [
-     "Block nhánh trái",
-     "QRS rộng, R rộng hoặc có khấc ở DI, aVL, V5–V6 và phức bộ âm trội ở V1. Biến đổi ST–T thứ phát gây khó đánh giá thiếu máu."
-    ],
-    [
-     "Nhịp nhanh QRS rộng",
-     "Ưu tiên loại trừ nhịp nhanh thất, nhất là khi có bệnh tim cấu trúc. Kiểm tra mạch và tình trạng tưới máu ngay."
-    ]
-   ]
-  ],
-  [
-   "ST–T & kết luận",
-   "Vùng tổn thương",
-   [
-    5
+    "P lạ đến sớm → ngoại tâm thu nhĩ",
+    "Dùng hai nhịp trước để dự đoán P kế tiếp. Nếu một P khác hình chen vào sớm, tìm QRS theo sau, thường hẹp. P sớm có thể làm méo T hoặc bị chặn nên không có QRS theo sau.",
+    "13:24"
    ],
    [
-    [
-     "Ghi bổ sung",
-     "ST chênh xuống V1–V3 kèm R nổi bật gợi tổn thương thành sau. Ghi V7–V9. Khi nhồi máu dưới, xem thêm V3R–V4R."
-    ],
-    [
-     "Trả kết quả",
-     "Nêu nhịp, tần số, trục, khoảng dẫn truyền, bất thường QRS, ST–T và kết luận. Đau ngực còn tiếp diễn cần ECG nối tiếp dù bản đầu bình thường."
-    ]
+    "Nhiều P lạ giống nhau, nhịp nhanh",
+    "Nếu một hình dạng P khác xoang lặp lại nhanh, đều, giữa các P còn đường đẳng điện, nghĩ nhịp nhanh nhĩ đơn ổ. Phân biệt với một nhát ngoại tâm thu đơn độc.",
+    "15:13"
    ]
   ]
  ],
+ [
+  "Không thấy P rõ",
+  "Răng cưa hay nền rung?",
+  [],
+  [
+   [
+    "Sóng F liên tục → cuồng nhĩ",
+    "Tìm chuỗi răng cưa rõ ở DII, DIII, aVF hoặc V1. Lần theo khoảng F–F đều qua cả QRS và T, vì một số sóng F có thể bị che.",
+    "17:16"
+   ],
+   [
+    "Đếm số F cho mỗi QRS",
+    "Bốn sóng F mới có một QRS là dẫn truyền 4:1. Nếu nhĩ khoảng 300 lần/phút, thất khoảng 75. Nhịp nhanh đều khoảng 150 lần/phút cần tìm cuồng nhĩ 2:1, không kết luận chỉ từ tần số.",
+    "18:38"
+   ],
+   [
+    "Mất P có tổ chức → nghĩ rung nhĩ",
+    "Không nhận ra các P giống nhau lặp lại. Đường nền có thể gợn nhỏ, gợn lớn hoặc gần phẳng. Kiểm tra thêm DII dài và V1.",
+    "19:53"
+   ],
+   [
+    "RR không đều hoàn toàn",
+    "Khi dẫn truyền nhĩ thất còn nguyên, rung nhĩ có khoảng RR thay đổi không theo chu kỳ. Cuồng nhĩ dẫn truyền thay đổi cũng có RR không đều nhưng vẫn tìm được chuỗi F đều. Nếu còn các P riêng biệt, xét ngoại tâm thu hoặc nhịp nhĩ đa ổ.",
+    "21:45"
+   ]
+  ]
+ ],
+ [
+  "PR & nhịp rơi",
+  "Block AV · kích thích sớm",
+  [],
+  [
+   [
+    "Độ I → PR dài, không rơi nhịp",
+    "Đo từ đầu P đến đầu QRS. PR >200 ms, tức >5 ô nhỏ ở 25 mm/s. Mọi P đều dẫn xuống thất. PR dài đơn độc không phải block độ II.",
+    "23:55"
+   ],
+   [
+    "Mobitz I → dài dần rồi rơi",
+    "So các PR liên tiếp trước khoảng nghỉ. PR thường dài dần, một P không có QRS theo sau, PR sau nghỉ ngắn lại. Nhìn cả nhóm nhịp để thấy chu kỳ Wenckebach.",
+    "25:07"
+   ],
+   [
+    "Mobitz II → PR cố định rồi rơi",
+    "P xuất hiện đúng hạn, thỉnh thoảng không dẫn. Các PR của nhịp dẫn trước và sau lần rơi bằng nhau, PP ổn định. Nếu P đến sớm và khác hình, nghĩ ngoại tâm thu nhĩ bị chặn.",
+    "26:29"
+   ],
+   [
+    "Block 2:1 và block cao độ",
+    "Cứ hai P mới có một QRS thì mô tả block nhĩ thất 2:1. Chỉ một PR giữa hai lần rơi không đủ phân biệt Mobitz I và II. Có ≥2 P liên tiếp không dẫn nhưng vẫn còn nhịp dẫn gợi block cao độ.",
+    "27:29"
+   ],
+   [
+    "Độ III → P và QRS độc lập",
+    "Đánh dấu P–P rồi R–R riêng. P đi xuyên QRS hoặc T, không có PR cố định, tần số nhĩ thường nhanh hơn thất. Tìm bằng chứng không còn nhịp dẫn, vì phân ly nhĩ thất còn gặp trong nhịp thất.",
+    "28:59"
+   ],
+   [
+    "PR ngắn + sóng delta → tiền kích thích",
+    "PR <120 ms, đầu QRS lên thoai thoải tạo sóng delta và QRS thường rộng. Đường phụ làm một phần thất khử cực sớm. PR ngắn đơn thuần chưa đủ gọi hình ảnh WPW.",
+    "32:18"
+   ]
+  ]
+ ],
+ [
+  "QRS & điện thế",
+  "Sóng Q · dày thất",
+  [],
+  [
+   [
+    "Q bất thường hoặc R tăng kém",
+    "Q là nhát âm đầu tiên trước R. Kiểm tra Q/QS ở các chuyển đạo liên tiếp, đặc biệt V2–V3. Nếu R tăng kém từ V1 đến V4, kiểm tra đặt điện cực và so ECG cũ trước khi nghĩ sẹo nhồi máu.",
+    "35:37"
+   ],
+   [
+    "Đọc tiến triển R/S",
+    "Bình thường R nhỏ, S sâu ở V1. R tăng dần về phía V5, còn S giảm. Vùng chuyển tiếp R gần bằng S thường quanh V3–V4. Đọc cả dãy V1–V6 thay vì tách một chuyển đạo.",
+    "40:20"
+   ],
+   [
+    "Dày thất trái → đo S sâu và R cao",
+    "Sokolow–Lyon dùng độ sâu S ở V1 cộng R cao hơn ở V5 hoặc V6, ngưỡng thường dùng ≥35 mm. Cornell dùng S ở V3 + R ở aVL, >28 mm ở nam hoặc >20 mm ở nữ. Kiểm chuẩn biên độ trước khi tính.",
+    "42:03"
+   ],
+   [
+    "Tìm biến đổi ST–T thứ phát",
+    "Ở chuyển đạo bên có R cao như DI, aVL, V5–V6, tìm ST chênh xuống dốc và T âm bất đối xứng. Thầy nhấn mạnh đọc thêm hình ảnh này sau khi đo điện thế. Điện thế cao đơn độc chỉ gợi ý.",
+    "43:18"
+   ],
+   [
+    "Dày thất phải → R trội ở V1",
+    "Ở người lớn, R/S >1 tại V1 cùng trục phải và S sâu ở V5–V6 gợi dày thất phải. Nếu R trội ở V1, kiểm thêm QRS rộng kiểu block nhánh phải và ST chênh xuống do tổn thương thành sau.",
+    "45:56"
+   ]
+  ]
+ ],
+ [
+  "QRS rộng",
+  "Block nhánh · nhịp thất",
+  [],
+  [
+   [
+    "Block nhánh trái hoàn toàn",
+    "QRS ≥120 ms. V1 thường có QS hoặc rS âm sâu, V5–V6 và DI có R rộng, tù hoặc có khấc. Thường mất q vách ở các chuyển đạo bên. ST–T có thể ngược chiều QRS chính.",
+    "50:04"
+   ],
+   [
+    "Block nhánh phải hoàn toàn",
+    "QRS ≥120 ms. Tìm rSR′ hoặc rsR′ ở V1–V2 với R′ cuối nổi bật, kèm S cuối rộng ở DI và V6. So hai đầu V1 và V6 trước khi gọi tên block.",
+    "55:17"
+   ],
+   [
+    "QRS rộng đến sớm → ngoại tâm thu thất",
+    "Một nhát rộng khác hẳn nhịp nền, đến trước thời điểm dự kiến, thường không có P dẫn ngay trước. ST–T thường ngược chiều QRS và hay có nghỉ bù hoàn toàn. Loại ngoại tâm thu nhĩ dẫn truyền lệch hướng.",
+    "58:13"
+   ],
+   [
+    "Nhịp thoát thất → đến muộn, chậm",
+    "Sau khoảng nghỉ, các QRS rộng xuất hiện chậm. Trong ví dụ, PP khoảng 5 ô lớn tương ứng 60 lần/phút, RR khoảng 11 ô lớn tương ứng 27 lần/phút. Hai chuỗi độc lập. Phân biệt nhát thoát đến muộn với ngoại tâm thu đến sớm.",
+    "1:03:21"
+   ],
+   [
+    "Nhanh thất → chuỗi nhịp thất nhanh",
+    "Theo bài giảng, ≥3 nhát nguồn gốc thất liên tiếp với tần số >100 lần/phút. Tìm phân ly nhĩ thất, nhát bắt được hoặc nhát hỗn hợp. Nhịp nhanh QRS rộng chưa rõ nguồn gốc phải nghĩ đến nhanh thất.",
+    "1:05:34"
+   ],
+   [
+    "Rung thất → mất QRS có tổ chức",
+    "Dao động hỗn loạn về biên độ và tần số, không xác định được các QRS riêng biệt. Nếu gặp trên monitor thật, kiểm tra đáp ứng và mạch ngay, đánh giá nhiễu song song với xử trí cấp cứu.",
+    "1:07:22"
+   ]
+  ]
+ ],
+ [
+  "ST–T & định khu",
+  "Điểm J · soi gương",
+  [],
+  [
+   [
+    "Xác định điểm J trước khi đo",
+    "Tìm nơi QRS kết thúc và ST bắt đầu. So với đường đẳng điện, ưu tiên đoạn TP. Đọc cùng nhóm chuyển đạo và kiểm tra có block nhánh hoặc dày thất gây biến đổi thứ phát không.",
+    "1:09:51"
+   ],
+   [
+    "ST chênh xuống và T đảo",
+    "ST chênh xuống ngang hoặc dốc xuống ở các chuyển đạo liên tiếp gợi thiếu máu cơ tim trong bệnh cảnh phù hợp. So với ECG cũ và ECG nối tiếp. T âm đơn độc không đủ kết luận nhồi máu.",
+    "1:11:10"
+   ],
+   [
+    "ST chênh lên → kiểm hai chuyển đạo liên tiếp",
+    "Khi không có dày thất trái hoặc block nhánh trái, xét ST mới chênh lên tại J ≥1 mm ở ≥2 chuyển đạo liên tiếp ngoài V2–V3. Riêng V2–V3, nam <40 tuổi ≥2,5 mm, nam ≥40 tuổi ≥2 mm, nữ ≥1,5 mm. Soi gương hỗ trợ, không bắt buộc.",
+    "1:12:42"
+   ],
+   [
+    "Định khu nhanh",
+    "V1–V2 vùng vách, V3–V4 vùng trước, DI và aVL bên cao, V5–V6 bên thấp. DII, DIII, aVF là thành dưới. Ghép các vùng có biến đổi tương ứng, ví dụ trước–bên.",
+    "1:14:09"
+   ],
+   [
+    "Thành dưới → xem DI và aVL",
+    "ST chênh lên ở DII, DIII, aVF kèm chênh xuống đối ứng ở DI hoặc aVL củng cố nhận định tổn thương thành dưới. Xem thêm V3R–V4R khi nghi tổn thương thất phải.",
+    "1:17:26"
+   ],
+   [
+    "Thành sau → đừng bỏ qua V1–V3",
+    "ST chênh xuống ở V1–V3, nhất là kèm T dương và R trội, có thể là hình soi gương của ST chênh lên thành sau. Ghi thêm V7–V9 để tìm ST chênh lên trực tiếp.",
+    "1:19:47"
+   ]
+  ]
+ ]
+],
  "tang-huyet-ap": [
   [
    "Đo & xác nhận",
@@ -895,9 +997,10 @@ window.timMindMap=(slug,title,rows,esc)=>{
  const buttons=nodes.map(([name,hint],i)=>`<button type="button" class="cm-branch" style="--tone:${colors[i]};--r:${i%3+1};--c:${i<3?1:3}" data-cm="${i}" aria-pressed="${i===0}" aria-controls="cm-panel-${i}"><span>${i+1}</span><b>${esc(name)}</b><small>${esc(hint)}</small></button>`).join("");
  const sections=nodes.map(([name,hint,refs,extra],i)=>{
  const points=[...refs.map(n=>rows[n]),...extra];
- return `<section id="cm-panel-${i}" style="--tone:${colors[i]}" ${i?'hidden':''}><h3><span>${i+1}</span>${esc(name)}</h3>${points.map(([label,body])=>`<div class="cm-point"><b>${esc(label)}</b><div>${esc(body)}</div></div>`).join("")}</section>`;
+ return `<section id="cm-panel-${i}" style="--tone:${colors[i]}" ${i?'hidden':''}><h3><span>${i+1}</span>${esc(name)}</h3>${points.map(([label,body,time])=>time?`<div class="cm-point" style="padding-bottom:17px"><details style="margin:0;border:0;background:transparent;padding:0"><summary style="cursor:pointer;font-weight:700;color:var(--green);line-height:1.6">${esc(label)}</summary><div style="padding:7px 0">${esc(body)}</div></details><a style="display:inline-flex;align-items:center;background:var(--soft);color:var(--green);border-radius:10px;padding:5px 10px;margin-top:6px;font-size:13px;font-weight:600" href="#khoa/tim/ecg/2/m${time.split(':').reduce((n,x)=>60*n+Number(x),0)}">▶ ${esc(time)} · Xem ECG mẫu</a></div>`:`<div class="cm-point"><b>${esc(label)}</b><div>${esc(body)}</div></div>`).join("")}</section>`;
  }).join("");
- return `<div class="cm-wrap"><div class="cm-head"><h2>Sơ đồ tư duy</h2><button type="button" data-cm="all" aria-pressed="false">Mở tất cả</button></div>
+ return `<div class="cm-wrap"><div class="cm-head"><h2>${slug==="ecg"?"Nhận diện ECG":"Sơ đồ tư duy"}</h2><button type="button" data-cm="all" aria-pressed="false">Mở tất cả</button></div>
+ ${slug==="ecg"?'<p style="font-size:14px;color:var(--text)">ECG bệnh lý · ThS.BS Nguyễn Thế Quyền</p><div style="padding:14px 16px;background:var(--soft);border-radius:14px;font-size:14px"><b>Nhìn DII dài → V1 và V6 → nhóm ST–T.</b><br>RR đều không? Có P và P có dẫn xuống thất không? QRS rộng hay hẹp? ST thay đổi ở vùng nào?<br><small>25 mm/s · 10 mm/mV. Ngang 1 ô nhỏ = 40 ms, dọc 1 ô nhỏ = 0,1 mV.</small></div>':""}
  <div class="cm-tree" role="group" aria-label="Các nhánh ${esc(title)}"><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" stroke-width="2.5">${lines}</svg>
  <div class="cm-root"><svg width="46" height="19" viewBox="0 0 46 19" aria-hidden="true"><path d="M1 10h12l4-5 5 13 5-17 4 9h14" fill="none" stroke="#a7efd2" stroke-linejoin="round" stroke-width="2"/></svg>${esc(title)}</div>
  ${buttons}</div><div class="cm-panels" aria-live="polite">${sections}</div></div>`;
@@ -911,6 +1014,7 @@ document.addEventListener("click",e=>{
  all.setAttribute('aria-pressed',String(open));all.textContent=open?'Thu gọn':'Mở tất cả';
  wrap.querySelectorAll('.cm-branch').forEach((el,i)=>el.setAttribute('aria-pressed',String(open||i===index)));
  wrap.querySelectorAll('.cm-panels section').forEach((el,i)=>el.hidden=!open&&i!==index);
+ if(wrap.closest('[data-lesson="tim/ecg"]'))wrap.querySelectorAll('.cm-point details').forEach(el=>el.open=open);
  const panel=wrap.querySelector('.cm-panels');
  if(panel.getBoundingClientRect().top>innerHeight-120)wrap.querySelector('.cm-tree').scrollIntoView({block:'start'});
 });
@@ -932,6 +1036,29 @@ document.addEventListener("click",e=>{
   template.innerHTML=html;
   target.querySelector('.nt-head')?.remove();
   list.replaceWith(template.content);
+  if(slug==="ecg"){
+   const m=location.hash.match(/^#khoa\/tim\/ecg\/2\/m(\d{1,4})$/);
+   const player=root.querySelector('.lx-main iframe');
+   if(m&&player&&Number(m[1])<=4843){
+    const u=new URL(player.src);
+    if(u.pathname==="/embed/qPMOUO3_EYc"){
+     u.searchParams.set("start",m[1]);
+     player.src=u.href;
+     const link=root.querySelector('.lx-top a[target="_blank"]');
+     if(link)link.href="https://youtu.be/qPMOUO3_EYc?t="+m[1];
+     const item=target.querySelector('a[href="'+location.hash+'"]');
+     const section=item?.closest('section[id^="cm-panel-"]');
+     if(section){
+      const wrap=target.querySelector(".cm-wrap");
+      const idx=section.id.split("-").pop();
+      wrap.dataset.selected=idx;
+      wrap.querySelectorAll('.cm-branch').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.cm===idx)));
+      wrap.querySelectorAll('.cm-panels section').forEach(el=>el.hidden=el!==section);
+      item.parentElement.querySelector('details').open=true;
+     }
+    }
+   }
+  }
  }
  if(root){
   new MutationObserver(displayMap).observe(root,{childList:true});
