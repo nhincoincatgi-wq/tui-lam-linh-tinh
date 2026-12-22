@@ -460,9 +460,19 @@ function shrineHome(){
   <div class="merit-rule"><a class="gift-study" href="#khoa/tim">Học để nhận lượt ›</a></div>
  </div><figure class="hero-image"><img src="./assets/phat.webp" alt="Tượng Phật mạ vàng trên đài sen">${giftShelf()}</figure></section>${shop()}`;
 }
+const cardiologyTopics=["ECG","Tăng huyết áp","Bệnh van tim","Suy tim cấp và mạn","Hội chứng mạch vành cấp","Hội chứng mạch vành mạn"];
+function cardiologyPlan(plan={items:[],previous:[]}){
+ const rest=[...plan.items];
+ const items=cardiologyTopics.map(title=>{
+  const i=rest.findIndex(row=>row.title.trim().normalize().toLowerCase()===title.toLowerCase());
+  return i<0?{title,done:false,credited:false}:{...rest.splice(i,1)[0],title};
+ });
+ return {...plan,items:items.concat(rest)};
+}
 function departmentPage(id){
  const heading=`<div class="page-head"><h1>${departments[id]}</h1></div>`;
  if(id!=="tim")return heading+'<p class="muted">Nội dung đang được chuẩn bị.</p>';
+ state.noi2Plan=cardiologyPlan(state.noi2Plan);
  const {items,previous}=state.noi2Plan;
  return heading+`<article class="article">
   <h2>Mục tiêu Y6</h2>
