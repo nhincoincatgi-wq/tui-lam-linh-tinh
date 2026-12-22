@@ -397,16 +397,25 @@ const bank=[
   "25:07"
  ]
 ];
-// Practice-only module. No account access or changes to reward state.
+// Keep progress scoped to the current ECG lesson and selected account.
 const root=document.getElementById('app');
 if(!root)return;
 const all=bank.map((_,i)=>i);
-let pos=0,order=all.slice(),answers=[],active=false,review=false;
+
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const button=(act,label,main=false)=>'<button type="button" data-review="'+act+'" class="'+(main?'primary':'')+'">'+label+'</button>';
 function install(){
  const section=root.querySelector('[data-lesson="tim/ecg"] .nt');
  if(!section||section.querySelector('.pathology-review'))return;
+ const api=section.ecgReview;
+ if(!api)return;
+ const progress=api.progress;
+ let {pos,order,answers,active,review}=progress;
+ if(/\/(m[0-9]+|xem)$/.test(location.hash))active=false;
+ function persist(id){
+  Object.assign(progress,{pos,order,answers,active,review});
+  api.persist(id,Number.isInteger(id)&&right(id),answered().filter(right).length);
+ }
  const box=document.createElement('div');
  box.className='learn-box pathology-review';
  section.prepend(box);
@@ -415,11 +424,14 @@ function install(){
  function show(dir=0){
  const done=answered(),score=done.filter(right).length;
  let html='<div class="learn-top"><span>LUYỆN ĐỌC ECG</span><span>'+done.length+'/33 câu · Đúng '+score+'</span></div><div class="learn-track"><i style="width:'+100*done.length/33+'%"></i></div>';
+ const {balance,run}=api.wallet();
+ html+='<div class="learn-top" style="margin:10px 0"><span>Chuỗi đúng '+run+'/3</span><span>'+balance+' điểm đổi lễ</span></div>';
  const id=order[pos],q=bank[id];
  if(!active){
-  html+='<h2>Nhận diện ECG bệnh lý</h2><p>33 câu có hình từ 6 nhóm bất thường. Phóng to để đọc, chọn đáp án rồi xem giải thích.</p>'+button('start',done.length===33?'Xem kết quả':done.length?'Làm tiếp →':'Luyện 33 câu →',true)+'<p>Điểm tự ôn trong tab này, không cộng vào ví đổi lễ.</p>';
+  html+='<h2>Nhận diện ECG bệnh lý</h2><p>33 câu có hình từ 6 nhóm bất thường. Phóng to để đọc, chọn đáp án rồi xem giải thích.</p>'+button('start',done.length===33?'Xem kết quả':done.length?'Làm tiếp →':'Luyện 33 câu →',true)+'<p>Đúng 3 câu liên tiếp ở lượt đầu được 1 điểm. Hoàn thành với 27–32 câu đúng được 2 điểm thưởng, đúng cả 33 được tổng 3 điểm thưởng. Làm lại chỉ nhận phần thưởng mốc còn thiếu.</p>';
  }else if(!q){
   const wrong=all.filter(i=>!right(i));
+  html+='<p>Đã nhận '+progress.earned+'/3 điểm thưởng mốc bệnh lý.</p>';
   html+='<h2>'+score+'/33 câu đúng · '+Math.round(100*score/33)+'%</h2><div class="learn-actions">'+(wrong.length?button('retry','Ôn '+wrong.length+' câu sai',true):'')+button('solutions','Xem lời giải')+button('reset','Làm lại 33 câu')+button('read','Xem bài')+'</div>';
   if(wrong.length)html+='<h3 style="margin-top:20px">Câu cần xem lại</h3>'+wrong.map(i=>'<div class="learn-step">'+escape(bank[i][0])+'</div>').join('');
  }else{
@@ -443,7 +455,7 @@ function install(){
   if(/^[0-3]$/.test(a)){
    if(!bank[id]||Number.isInteger(answers[id]))return;
    if(!box.querySelector('[data-strip] img')?.naturalWidth){box.querySelector('[data-strip]')?.scrollIntoView({block:'center'});return}
-   answers[id]=Number(a);show();
+   answers[id]=Number(a);persist(id);show();
    window.quizFeedback?.(right(id));
    const next=box.querySelector('[data-review=next]');next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'});return;
   }
@@ -454,7 +466,7 @@ function install(){
   if(a==='solutions'){order=all.slice();pos=0;review=true}
   if(a==='retry'){order=all.filter(i=>!right(i));order.forEach(i=>delete answers[i]);pos=0;review=true}
   if(a==='reset'){answers=[];pos=0;review=false;order=all.slice();for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}
-  show(a==='prev'||a==='read'?-1:1);
+  persist();show(a==='prev'||a==='read'?-1:1);
  };
  box.onkeydown=e=>{
   if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||document.querySelector('dialog[open]'))return;
