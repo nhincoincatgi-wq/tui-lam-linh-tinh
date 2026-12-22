@@ -469,18 +469,148 @@ function cardiologyPlan(plan={items:[],previous:[]}){
  });
  return {...plan,items:items.concat(rest)};
 }
-function ecgPage(){
- return `<a class="crumb" href="#khoa/tim">‹ Tim mạch</a>
- <div class="page-head"><h1>ECG</h1></div>
+const lectureList={
+ "tim": [
+  [
+   "ecg",
+   "ECG",
+   "vp6-GNDDU4k"
+  ],
+  [
+   "tang-huyet-ap",
+   "Tăng huyết áp"
+  ],
+  [
+   "van-tim",
+   "Bệnh van tim",
+   "m89CG1J5Nwo"
+  ],
+  [
+   "suy-tim",
+   "Suy tim cấp và mạn",
+   "QHB58h9EXwM",
+   "RwC9Ud_geq4"
+  ],
+  [
+   "vanh-cap",
+   "Hội chứng mạch vành cấp",
+   "XXUKJzarZV8"
+  ],
+  [
+   "vanh-man",
+   "Hội chứng mạch vành mạn",
+   "MlTj0w9vzOo",
+   "RJfTt68iUjE",
+   "pa0-TGvuYvc"
+  ],
+  [
+   "huyet-khoi",
+   "Thuyên tắc huyết khối tĩnh mạch",
+   "E01FBibJJp4"
+  ],
+  [
+   "rung-nhi",
+   "Rung nhĩ",
+   "KhLpnqiAorw",
+   "C_QHJ0ehSIE",
+   "H68_aVfkOYc"
+  ],
+  [
+   "lipid",
+   "Rối loạn lipid máu",
+   "3xKcP6ZXrIA"
+  ]
+ ],
+ "ho-hap": [
+  [
+   "suy-ho-hap",
+   "Suy hô hấp cấp",
+   "NXP1FOoQvD0"
+  ],
+  [
+   "hen",
+   "Hen",
+   "iTSI4CLJt78"
+  ],
+  [
+   "copd",
+   "COPD",
+   "zL0wigQIBT4"
+  ],
+  [
+   "ho-ra-mau",
+   "Ho ra máu",
+   "MoqUEZKsJrg"
+  ],
+  [
+   "nkhhd",
+   "Nhiễm khuẩn hô hấp dưới",
+   "i4cViEn8THI"
+  ],
+  [
+   "tdmp",
+   "Tràn dịch màng phổi",
+   "wkqRXf0eQrk"
+  ]
+ ],
+ "tieu-hoa": [
+  [
+   "viem-gan",
+   "Viêm gan",
+   "AV-UFXXH_Lg"
+  ],
+  [
+   "viem-tuy",
+   "Viêm tụy cấp",
+   "Wj6Nm6hL4Bo"
+  ]
+ ],
+ "than": [
+  [
+   "than-man",
+   "Bệnh thận mạn",
+   "PydH5K1HMqo"
+  ],
+  [
+   "nktn",
+   "Nhiễm khuẩn đường tiết niệu",
+   "TQQEvWn5--s",
+   "cfVVVQxRM1Q"
+  ],
+  [
+   "than-cap",
+   "Tổn thương thận cấp",
+   "J9xoHIq6U3Y",
+   "HQjfl9-6HWY"
+  ]
+ ]
+};
+function lectureLink(id,[slug,title,...videos]){
+ return `<a style="font-weight:700;text-decoration:underline;text-underline-offset:3px" href="#khoa/${id}/${slug}">${esc(title)}</a>`+(videos.length>1?` <small class="muted">· ${videos.length} video</small>`:"");
+}
+function lectureIndex(id,start=0){
+ return `<article class="article"><h2>${start?"Bài giảng bổ sung":"Bài giảng"}</h2><ol>${lectureList[id].slice(start).map(row=>`<li style="padding:8px 0">${lectureLink(id,row)}</li>`).join("")}</ol></article>`;
+}
+function lecturePage(id,[slug,title,...videos],part){
+ const index=videos[Number(part)-1]?Number(part)-1:0;
+ const video=videos[index];
+ const label=slug==="ecg"?"đọc nhanh ECG":"Bài giảng";
+ const tabs=videos.length>1?videos.map((v,i)=>{
+  const name=slug==="suy-tim"?["Suy tim cấp","Suy tim mạn"][i]:"Phần "+(i+1);
+  return `<a class="${i===index?"btn":"secondary"}" ${i===index?'aria-current="page"':''} href="#khoa/${id}/${slug}/${i+1}">${name}</a>`;
+ }).join(""):"";
+ return `<a class="crumb" href="#khoa/${id}">‹ ${departments[id]}</a>
+ <div class="page-head"><h1>${esc(title)}</h1></div>
  <article class="article" style="max-width:960px;margin-inline:auto">
-  <h2 style="margin-top:0">đọc nhanh ECG</h2>
-  <iframe title="đọc nhanh ECG" src="https://www.youtube.com/embed/vp6-GNDDU4k?playsinline=1" style="display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:14px;background:#111" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; fullscreen; picture-in-picture; web-share" allowfullscreen></iframe>
-  <p><a href="https://youtu.be/vp6-GNDDU4k" target="_blank" rel="noopener">Mở trên YouTube ↗</a></p>
+ <h2 style="margin-top:0">${label}</h2>
+ ${tabs?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${tabs}</div>`:""}
+ ${video?`<iframe title="${label} · ${esc(title)}" src="https://www.youtube.com/embed/${video}?playsinline=1" style="display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:14px;background:#111" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; fullscreen; picture-in-picture; web-share" allowfullscreen></iframe>
+ <p><a href="https://youtu.be/${video}" target="_blank" rel="noopener">Mở trên YouTube ↗</a></p>`:'<p class="muted">Chưa có video riêng cho bài này trong danh sách Nội 2 NTTU.</p>'}
  </article>`;
 }
 function departmentPage(id){
  const heading=`<div class="page-head"><h1>${departments[id]}</h1></div>`;
- if(id!=="tim")return heading+'<p class="muted">Nội dung đang được chuẩn bị.</p>';
+ if(id!=="tim")return heading+lectureIndex(id);
  state.noi2Plan=cardiologyPlan(state.noi2Plan);
  const {items,previous}=state.noi2Plan;
  return heading+`<article class="article">
@@ -491,9 +621,9 @@ function departmentPage(id){
   <p>${items.filter(item=>item.done).length} / ${items.length} bài đã học · ${fmt(giftBalance())} điểm đổi lễ</p>
   <p>Mỗi bài hoàn thành lần đầu nhận 1 điểm đổi lễ và 1 lượt lạy.</p>
   <form id="noi2-lesson"><label>Tên bài học <input name="title" required maxlength="120"></label> <button class="btn">Thêm bài</button></form>
-  <ul>${items.map((item,i)=>`<li><label><input type="checkbox" aria-label="${esc(item.title)}" data-noi2-check="${i}" ${item.done?"checked":""}> ${i===0?'</label><a href="#khoa/tim/ecg" style="text-decoration:underline;font-weight:700">ECG</a>':esc(item.title)+'</label>'}</li>`).join("")}</ul>
+  <ul>${items.map((item,i)=>`<li><label><input type="checkbox" aria-label="${esc(item.title)}" data-noi2-check="${i}" ${item.done?"checked":""}> ${i<cardiologyTopics.length?'</label>'+lectureLink("tim",lectureList.tim[i]):esc(item.title)+'</label>'}</li>`).join("")}</ul>
   ${previous.length?`<h2>Kế hoạch Nội 2 trước đây</h2><ul>${previous.map(item=>`<li>${esc(item.title)}${item.done?" (đã học)":""}</li>`).join("")}</ul>`:""}
- </article>`;
+ </article>${lectureIndex("tim",cardiologyTopics.length)}`;
 }
 function soundMokugyo(){
  if(!BellAudio||!bellEnabled)return;
@@ -775,10 +905,11 @@ function route(scroll=true){
  let title="Ôn tập giải phẫu chi dưới";
  if(noi2&&(page==="home"||page===""||page==="cung-duong")){
   root.innerHTML=shrineHome();title="Nội 2";
- }else if(noi2&&location.hash==="#khoa/tim/ecg"){
-  root.innerHTML=ecgPage();title="ECG · Tim mạch";
  }else if(noi2&&page==="khoa"&&Object.hasOwn(departments,param)){
-  root.innerHTML=departmentPage(param);title=departments[param];
+  const [,,slug,part]=location.hash.split("/");
+  const row=lectureList[param].find(x=>x[0]===slug);
+  root.innerHTML=row?lecturePage(param,row,part):departmentPage(param);
+  title=row?row[1]+" · "+departments[param]:departments[param];
  }else if(page==="atlas"){
   window.openAtlas(root,param);title="Nhận diện ảnh và 3D";
  }else if(page==="quiz" && numbered.some(l=>l.id===param)){
