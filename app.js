@@ -469,6 +469,15 @@ function cardiologyPlan(plan={items:[],previous:[]}){
  });
  return {...plan,items:items.concat(rest)};
 }
+function ecgPage(){
+ return `<a class="crumb" href="#khoa/tim">‹ Tim mạch</a>
+ <div class="page-head"><h1>ECG</h1></div>
+ <article class="article" style="max-width:960px;margin-inline:auto">
+  <h2 style="margin-top:0">đọc nhanh ECG</h2>
+  <iframe title="đọc nhanh ECG" src="https://www.youtube.com/embed/vp6-GNDDU4k?playsinline=1" style="display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:14px;background:#111" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; fullscreen; picture-in-picture; web-share" allowfullscreen></iframe>
+  <p><a href="https://youtu.be/vp6-GNDDU4k" target="_blank" rel="noopener">Mở trên YouTube ↗</a></p>
+ </article>`;
+}
 function departmentPage(id){
  const heading=`<div class="page-head"><h1>${departments[id]}</h1></div>`;
  if(id!=="tim")return heading+'<p class="muted">Nội dung đang được chuẩn bị.</p>';
@@ -482,7 +491,7 @@ function departmentPage(id){
   <p>${items.filter(item=>item.done).length} / ${items.length} bài đã học · ${fmt(giftBalance())} điểm đổi lễ</p>
   <p>Mỗi bài hoàn thành lần đầu nhận 1 điểm đổi lễ và 1 lượt lạy.</p>
   <form id="noi2-lesson"><label>Tên bài học <input name="title" required maxlength="120"></label> <button class="btn">Thêm bài</button></form>
-  <ul>${items.map((item,i)=>`<li><label><input type="checkbox" data-noi2-check="${i}" ${item.done?"checked":""}> ${esc(item.title)}</label></li>`).join("")}</ul>
+  <ul>${items.map((item,i)=>`<li><label><input type="checkbox" aria-label="${esc(item.title)}" data-noi2-check="${i}" ${item.done?"checked":""}> ${i===0?'</label><a href="#khoa/tim/ecg" style="text-decoration:underline;font-weight:700">ECG</a>':esc(item.title)+'</label>'}</li>`).join("")}</ul>
   ${previous.length?`<h2>Kế hoạch Nội 2 trước đây</h2><ul>${previous.map(item=>`<li>${esc(item.title)}${item.done?" (đã học)":""}</li>`).join("")}</ul>`:""}
  </article>`;
 }
@@ -766,6 +775,8 @@ function route(scroll=true){
  let title="Ôn tập giải phẫu chi dưới";
  if(noi2&&(page==="home"||page===""||page==="cung-duong")){
   root.innerHTML=shrineHome();title="Nội 2";
+ }else if(noi2&&location.hash==="#khoa/tim/ecg"){
+  root.innerHTML=ecgPage();title="ECG · Tim mạch";
  }else if(noi2&&page==="khoa"&&Object.hasOwn(departments,param)){
   root.innerHTML=departmentPage(param);title=departments[param];
  }else if(page==="atlas"){
