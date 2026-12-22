@@ -1,4 +1,16 @@
-const V="cqm-noi2-v1", CORE=["./","./index.html","./assets/icon-192.webp","./manifest.webmanifest?v=20261220-reset1"];
+const V="cqm-noi2b", CORE=[
+  "./",
+  "./index.html",
+  "./assets/icon-192.webp",
+  "./manifest.webmanifest?v=20261220-reset1",
+  "./styles.css?v=20261216-feedback44",
+  "./anatomy.css?v=20261220-review1",
+  "./bank-y6.js?v=20261220-reset1",
+  "./study-lab.js?v=20261220-review1",
+  "./quiz-feedback.js?v=20261216-feedback44",
+  "./atlas.css?v=20261220-review1",
+  "./app.js?v=noi2b",
+];
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(V).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
 });
