@@ -3,6 +3,7 @@
 const categories=window.STUDY_DATA.categories;
 const {lessons,primary,sources}=window.STUDY_DATA; const numbered=lessons.filter(l=>l.source==="course"); const perWard=20,examSize=primary.length*perWard; const quizCache=new Map(); const allQ=numbered.reduce((n,l)=>n+l.qs.length,0);
 const root=document.getElementById("app"),toastEl=document.getElementById("toast");
+const noi2=root.dataset.noi2==="true";
 // Never rewrite saved progress using a partial bank after a failed script load.
 if(!window.NHI_ACTIVE||!window.createNhiLab||(!window.STUDY_DATA.days?.length||numbered.length!==7||!window.atlasCounts||numbered.some(l=>!l.qs?.length))){
  root.innerHTML='<div class="empty" role="alert">Chưa tải đủ kho câu hỏi. Tiến độ trên máy được giữ nguyên. <button type="button" class="secondary" id="retry-load">Tải lại trang</button></div>';
@@ -190,6 +191,23 @@ function cleanGifts(raw){
  return b;
 }
 state.gifts=cleanGifts(state.gifts);
+const departments={tim:"Tim mạch",than:"Thận","tieu-hoa":"Tiêu Hoá","ho-hap":"Hô Hấp"};
+function readPlanner(storageKey){
+ try{return JSON.parse(localStorage.getItem(storageKey))}
+ catch{return null}
+}
+if(noi2&&!state.noi2Plan){
+ const previous=readPlanner("cqm-noi2-v2");
+ state.noi2Plan={items:previous?.items??[],previous:previous?.previous??readPlanner("cqm-noi2-v1")??[]};
+ state.merit+=previous?.strikes??0;
+ state.gifts.earned+=previous?.points??0;
+ for(const gift of gifts){
+  const count=previous?.offerings?.[gift.id]??0;
+  state.gifts[gift.id]+=count;
+  state.gifts.earned+=count*gift.price;
+ }
+ save();
+}
 function giftBalance(){return state.gifts.earned-spent(state.gifts)}
 // The existing ranking uses raw bows. Titles and shrine use total merit.
 function totalMerit(){return state.merit+giftMerit()}
@@ -220,7 +238,7 @@ function shop(){
  return `<dialog id="gift-shop" aria-labelledby="gift-title">
   <div class="gift-top"><h2 id="gift-title">Cúng dường</h2><button type="button" data-gift="close" aria-label="Đóng">×</button></div>
   <p class="gift-sum"><strong>${fmt(giftBalance())} điểm</strong> · Đúng liên tiếp ${state.gifts.run}/3 câu</p>
-  <p class="gift-intro">Đúng 3 câu liên tiếp được 1 điểm. Mỗi điểm đổi được từ 2 đến 4 công đức, tùy lễ vật.</p>
+  <p class="gift-intro">${noi2?"Hoàn thành mỗi bài lần đầu được 1 điểm đổi lễ.":"Đúng 3 câu liên tiếp được 1 điểm. Mỗi điểm đổi được từ 2 đến 4 công đức, tùy lễ vật."}</p>
   <div class="gift-choices">${gifts.map(g=>`<button class="gift-choice" type="button" data-gift="${g.id}" aria-pressed="false" ${giftBalance()<g.price?"disabled":""}>
    <em class="gift-rate" aria-label="${fmt(g.merit/g.price)} công đức mỗi điểm">×${fmt(g.merit/g.price)}</em>
    ${giftArt(g.id)}<strong>${g.name}</strong><span>${g.price} điểm · +${g.merit} công đức</span>
@@ -228,7 +246,7 @@ function shop(){
    <span class="gift-goal" aria-hidden="true"><i style="width:${Math.min(100,100*giftBalance()/g.price)}%"></i></span>
    <small class="gift-need">${giftBalance()>=g.price?"Đủ điểm":"Thiếu "+(g.price-giftBalance())+" điểm"}</small></button>`).join("")}</div>
   <div class="gift-total" id="gift-summary" role="status">${offerHint()}</div>
-  <div class="gift-buttons"><a class="secondary" href="#study">Ôn tập</a><button type="button" class="btn" id="gift-submit" data-gift="submit" disabled>Dâng lễ</button></div>
+  <div class="gift-buttons"><a class="secondary" href="${noi2?"#khoa/tim":"#study"}">Ôn tập</a><button type="button" class="btn" id="gift-submit" data-gift="submit" disabled>Dâng lễ</button></div>
   <p class="gift-history" id="gift-history">${fmt(state.merit)} lần lạy + ${fmt(giftMerit())} công đức cúng dường = ${fmt(totalMerit())} công đức</p>
  </dialog>`;
 }
@@ -423,6 +441,106 @@ function ringBell(){
    tone.start(start);tone.stop(start+length+.01);
   }
  }catch{fadeBell()}
+}
+
+function shrineHome(){
+ return `<section class="hero" id="shrine"><div class="hero-copy">
+  <div class="shrine-head"><span class="kicker">Góc tịnh tâm trước khi học</span>${BellAudio?`<button type="button" id="prayer-bell" aria-pressed="${bellEnabled}">${bellLabel()}</button>`:""}</div>
+  <h1>Cầu qua môn<br><em>Nội khoa Y6</em></h1>
+  <div class="merit-row">
+   <div><b id="merit-total">${fmt(totalMerit())}</b><small>Công đức tích lũy</small></div>
+   <div><b id="merit-today">${fmt(state.today)}</b><small>Lạy hôm nay</small></div>
+   <div><b id="prayer-credits">${fmt(state.prayerCredits)}</b><small>Lượt lạy còn lại</small></div>
+  </div>
+  <div class="btns">
+   <button type="button" id="pray" class="btn" ${state.prayerCredits<1?"disabled":""}>🙏 Lạy Phật</button>
+   <button type="button" id="mokugyo" class="secondary" ${giftBalance()<1?"disabled":""}>Gõ mõ · 1 điểm</button>
+   <button type="button" id="gift-open" data-gift="open" class="secondary" aria-haspopup="dialog">Cúng dường · ${fmt(giftBalance())} điểm</button>
+  </div>
+  <div class="merit-rule"><a class="gift-study" href="#khoa/tim">Học để nhận lượt ›</a></div>
+ </div><figure class="hero-image"><img src="./assets/phat.webp" alt="Tượng Phật mạ vàng trên đài sen">${giftShelf()}</figure></section>${shop()}`;
+}
+function departmentPage(id){
+ const heading=`<div class="page-head"><h1>${departments[id]}</h1></div>`;
+ if(id!=="tim")return heading+'<p class="muted">Nội dung đang được chuẩn bị.</p>';
+ const {items,previous}=state.noi2Plan;
+ return heading+`<article class="article">
+  <h2>Mục tiêu Y6</h2>
+  <p>Đang chờ tài liệu để điền danh sách mục tiêu học tập.</p>
+  <p><a href="https://drive.google.com/drive/folders/12jdrE5ZvJv5eQIS7ckZyozKE63AgNzNk?usp=drive_link">Thư mục tài liệu Tim mạch</a></p>
+  <h2>Kế hoạch ôn Tim mạch</h2>
+  <p>${items.filter(item=>item.done).length} / ${items.length} bài đã học · ${fmt(giftBalance())} điểm đổi lễ</p>
+  <p>Mỗi bài hoàn thành lần đầu nhận 1 điểm đổi lễ và 1 lượt lạy.</p>
+  <form id="noi2-lesson"><label>Tên bài học <input name="title" required maxlength="120"></label> <button class="btn">Thêm bài</button></form>
+  <ul>${items.map((item,i)=>`<li><label><input type="checkbox" data-noi2-check="${i}" ${item.done?"checked":""}> ${esc(item.title)}</label></li>`).join("")}</ul>
+  ${previous.length?`<h2>Kế hoạch Nội 2 trước đây</h2><ul>${previous.map(item=>`<li>${esc(item.title)}${item.done?" (đã học)":""}</li>`).join("")}</ul>`:""}
+ </article>`;
+}
+function soundMokugyo(){
+ if(!BellAudio||!bellEnabled)return;
+ try{
+  if(!bellCtx||bellCtx.state==="closed")bellCtx=new BellAudio();
+  bellCtx.resume().catch(()=>{});
+  const now=bellCtx.currentTime;
+  for(const [hz,level] of [[385,.25],[690,.12],[1030,.06]]){
+   const tone=bellCtx.createOscillator(),envelope=bellCtx.createGain();
+   tone.frequency.value=hz;
+   envelope.gain.setValueAtTime(level,now);
+   envelope.gain.exponentialRampToValueAtTime(.001,now+.18);
+   tone.connect(envelope).connect(bellCtx.destination);
+   tone.start(now);tone.stop(now+.18);
+  }
+ }catch{}
+}
+if(noi2){
+ document.addEventListener("submit",e=>{
+  if(e.target.id!=="noi2-lesson")return;
+  e.preventDefault();
+  const title=e.target.elements.title.value.trim(),items=state.noi2Plan.items;
+  if(!title||items.some(item=>item.title.toLowerCase()===title.toLowerCase()))return;
+  items.push({title,done:false,credited:false});
+  save();route(false);root.querySelector('[name="title"]').focus();
+ });
+ document.addEventListener("change",e=>{
+  if(e.target.dataset.noi2Check===undefined)return;
+  const item=state.noi2Plan.items[Number(e.target.dataset.noi2Check)];
+  if(!item)return;
+  item.done=e.target.checked;
+  if(item.done&&!item.credited){
+   item.credited=true;
+   state.gifts.earned++;
+   state.prayerCredits++;
+   toast("Đã nhận 1 điểm đổi lễ và 1 lượt lạy");
+  }
+  save();route(false);
+ });
+ document.addEventListener("click",e=>{
+  const button=e.target.closest("button");
+  if(!button)return;
+  if(button.dataset.gift){giftAction(button.dataset.gift);return}
+  if(button.id==="prayer-bell"){toggleBell(button);return}
+  if(button.id==="mokugyo"&&giftBalance()>0){
+   state.gifts.earned--;state.merit++;
+   save();soundMokugyo();route(false);toast("Đã gõ mõ · +1 công đức");
+  }
+  if(button.id==="pray"&&state.prayerCredits>0){
+   resetDay();state.prayerCredits--;state.merit++;state.today++;
+   save();ringBell();route(false);
+   const shrine=document.getElementById("shrine");
+   shrine.classList.add("praying");
+   setTimeout(()=>shrine.classList.remove("praying"),300);
+   toast("🙏 +1 công đức");
+  }
+ });
+ const accountButton=document.getElementById("account-btn");
+ if(accountButton&&!window.setupNhiAccount){
+  const dialog=document.getElementById("nhi-account");
+  accountButton.hidden=false;
+  document.getElementById("acct-form").hidden=true;
+  document.getElementById("acct-status").textContent="Dịch vụ tài khoản đang tạm ngắt. Tiến độ học lưu trên thiết bị này.";
+  accountButton.addEventListener("click",()=>dialog.showModal());
+  document.getElementById("acct-close").addEventListener("click",()=>dialog.close());
+ }
 }
 
 const reviewNames=['Xương chậu, khớp háng và xương đùi','Vùng mông','Đùi trước và trong','Đùi sau, khoeo và gối','Cẳng chân','Cổ chân và bàn chân','Tổng ôn'];
@@ -636,7 +754,11 @@ function route(scroll=true){
  const [page,param]=location.hash.slice(1).split("/");
  current="";
  let title="Ôn tập giải phẫu chi dưới";
- if(page==="atlas"){
+ if(noi2&&(page==="home"||page===""||page==="cung-duong")){
+  root.innerHTML=shrineHome();title="Nội 2";
+ }else if(noi2&&page==="khoa"&&Object.hasOwn(departments,param)){
+  root.innerHTML=departmentPage(param);title=departments[param];
+ }else if(page==="atlas"){
   window.openAtlas(root,param);title="Nhận diện ảnh và 3D";
  }else if(page==="quiz" && numbered.some(l=>l.id===param)){
   current=param;root.innerHTML=quizPage(param);title="Trắc nghiệm";
@@ -647,6 +769,14 @@ function route(scroll=true){
   root.innerHTML=home();
  }
  document.title=title+" | Cầu qua môn";
+ if(noi2){
+  for(const link of document.querySelectorAll("[data-nav]")){
+   const selected=link.dataset.nav===(page==="khoa"?param:page||"home");
+   link.classList.toggle("active",selected);
+   if(selected)link.setAttribute("aria-current","page");
+   else link.removeAttribute("aria-current");
+  }
+ }
 const grid=root.querySelector?.(".qgrid");if(grid){const item=grid.querySelector(".current");if(item)grid.scrollTop=item.getBoundingClientRect().top-grid.getBoundingClientRect().top-grid.clientHeight/2}if(scroll)window.scrollTo(0,0)}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.order){changeOrder(b.dataset.order);return}if(b.dataset.lab){lab.click(b);return}if(b.dataset.jrReset){restartPath(b.dataset.jrReset);return}if(b.dataset.jr){pathFinish(b.dataset.jr);return}if(b.id==="quiz-reset"){const target=quizState(current);
  if(current===mixed){
@@ -765,5 +895,5 @@ if(window.setupNhiAccount){
  notifyAccount=()=>{if(!applying)changed()};
 }
 
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=20261220-review1").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=noi2-3").catch(()=>{});
 })();
