@@ -238,7 +238,7 @@ function shop(){
  return `<dialog id="gift-shop" aria-labelledby="gift-title">
   <div class="gift-top"><h2 id="gift-title">Cúng dường</h2><button type="button" data-gift="close" aria-label="Đóng">×</button></div>
   <p class="gift-sum"><strong>${fmt(giftBalance())} điểm</strong> · Đúng liên tiếp ${state.gifts.run}/3 câu</p>
-  <p class="gift-intro">${noi2?"Hoàn thành mỗi bài lần đầu được 1 điểm đổi lễ.":"Đúng 3 câu liên tiếp được 1 điểm. Mỗi điểm đổi được từ 2 đến 4 công đức, tùy lễ vật."}</p>
+  <p class="gift-intro">${noi2?"ECG · Đúng 3 câu liên tiếp ở lượt đầu nhận 1 điểm. Đạt 80% nhận 2 điểm thưởng mỗi phần, đạt 100% nhận tổng 3 điểm thưởng.":"Đúng 3 câu liên tiếp được 1 điểm. Mỗi điểm đổi được từ 2 đến 4 công đức, tùy lễ vật."}</p>
   <div class="gift-choices">${gifts.map(g=>`<button class="gift-choice" type="button" data-gift="${g.id}" aria-pressed="false" ${giftBalance()<g.price?"disabled":""}>
    <em class="gift-rate" aria-label="${fmt(g.merit/g.price)} công đức mỗi điểm">×${fmt(g.merit/g.price)}</em>
    ${giftArt(g.id)}<strong>${g.name}</strong><span>${g.price} điểm · +${g.merit} công đức</span>
@@ -662,7 +662,7 @@ function lecturePage(id,[slug,title,...videos],part){
  <h1>${esc(title)}</h1>
  ${tabs?`<div class="lx-tabs" role="group" aria-label="Chọn video">${tabs}</div>`:""}
  <iframe title="${esc(title)}${tabs?' · '+esc(name):''}" src="https://www.youtube.com/embed/${video}?playsinline=1${start?`&amp;start=${start}`:""}" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; fullscreen; picture-in-picture; web-share" allowfullscreen></iframe>
- <div id="lesson-theory" data-lesson="${id}/${slug}">${renderTheory(id,slug,number)}</div></div>
+ <div id="lesson-theory" data-lesson="${id}/${slug}">${renderTheory(id,slug,number)}</div>${courseFoot(id,pos)}</div>
  <details class="lx-side" ${matchMedia("(min-width: 961px)").matches?"open":""}><summary>${departments[id]} <small>Bài ${pos+1} / ${lectureList[id].length}</small></summary>${lessonRows(id,slug)}</details></section>`;
 }
 function departmentPage(id){
@@ -926,6 +926,222 @@ function quizPage(scope){
  if(order)set={...set,items:order.map(i=>set.items[i])};
  const answers=order?order.map(i=>qstate.answers[i]):qstate.answers;
  const ix=Math.min(Math.max(position(qstate),0),n-1),q=set.items[ix],selected=answers[ix],answered=set.items.reduce((total,item,i)=>total+Number(answers[i]!==undefined),0),score=set.items.reduce((v,x,i)=>v+(answers[i]===x.answer?1:0),0);return `<div class="topline"><a class="crumb" href="${set.back}">‹ ${guided()?"Về lộ trình":"Về ôn tập"}</a><button class="secondary" id="quiz-reset">${isExam?"Bốc đề mới":guided()?"Làm lại bước này":"Làm lại đề"}</button></div><div class="page-head"><span class="label">${set.practice?"TRẮC NGHIỆM TÌNH HUỐNG":"TRẮC NGHIỆM"}</span><h1>${esc(set.title)}</h1>${isExam?`<p class="muted">${examSize} câu ngẫu nhiên · ${perWard} câu mỗi chủ đề. Đề mới không lặp câu của đề ngay trước.</p>`:""}</div><div class="reader"><article class="article">${modePicker(scope,q.id)}${mixable?orderControls(qstate,set,ix):""}<div class="quiz-top"><span>Câu ${ix+1}/${n}</span><span class="status">${isExam?esc(cat(q.cat).title)+" · ":""}${esc(q.lesson)}</span></div><div class="progress"><span style="width:${Math.round(100*answered/n)}%"></span></div>${lab.tools(q)}<h2 class="quiz-question">${esc(q.question)}</h2><div class="quiz-options">${q.options.map((v,j)=>`<button class="quiz-option ${selected!==undefined&&j===q.answer?"correct":""} ${selected===j&&j!==q.answer?"wrong":""}" aria-keyshortcuts="${j+1}" data-choice="${j}" ${selected!==undefined?"disabled":""}><span class="choice-letter">${"ABCD"[j]}</span><span>${esc(v)}</span><b>${selected!==undefined&&j===q.answer?"✓":selected===j?"✕":""}</b></button>`).join("")}</div>${selected!==undefined?`<div class="model-answer ${selected===q.answer?"pass":"fail"}"><b>${selected===q.answer?"Chính xác!":"Chưa đúng."} Đáp án: ${"ABCD"[q.answer]}</b>${window.explainY6(q,selected,esc)}</div>`:""}<div class="btns quiz-nav"><button class="secondary" data-quiz-step="-1" aria-keyshortcuts="ArrowLeft" ${ix===0?"disabled":""}>‹ Câu trước</button><button class="btn" data-quiz-step="1" aria-keyshortcuts="ArrowRight" ${ix===n-1?"disabled":""}>Câu sau ›</button></div>${answered===n?`<div class="review-box"><h3>Kết quả: ${score}/${n} câu đúng (${Math.round(100*score/n)}%)</h3><p>Chọn các câu màu đỏ trong bảng câu hỏi để xem lại phần sai. ${score/n>=.8?"Đã đạt mức điểm ôn tập.":"Hãy ôn lại rồi làm lại đề để đạt từ 80%."}</p><a class="secondary" href="#home">Về ôn tập ›</a></div>`:""}</article><aside class="side"><h3>Kết quả</h3><div class="score">${score}<small>/${n}</small></div><p>Đã trả lời ${answered}/${n} câu</p><div class="qgrid">${set.items.map((x,j)=>`<button class="qnum ${j===ix?"current":""} ${answers[j]===undefined?"":answers[j]===x.answer?"ok":"bad"}" data-quiz-jump="${j}" aria-label="Câu ${j+1}">${j+1}</button>`).join("")}</div><p class="small muted" style="margin-top:12px">Xanh: đúng · Đỏ: sai · Trắng: chưa làm</p>${set.refs?.length?`<details><summary>Nguồn đối chiếu</summary><div class="sources">${set.refs.map(s=>`<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)} ↗</a>`).join("")}</div></details>`:""}</aside></div>`}
+// Nội 2 · lesson navigation and ECG practice
+const units=[
+ {name:'Đọc giấy ECG',short:'Chuẩn giấy',mark:'0:14',lead:'Trước khi đo, xác định mỗi ô trên bản ghi này tương ứng bao nhiêu thời gian và điện thế.',steps:[
+ ['Kiểm tra bản ghi','Đối chiếu người bệnh, thời điểm ghi và triệu chứng lúc ghi. Xem tốc độ giấy, độ khuếch đại, đường nền và nhiễu. Nếu DI âm và aVR dương bất thường, kiểm tra điện cực hai tay trước khi kết luận về trục.'],
+ ['Đọc theo chiều ngang','Ở 25 mm/s, 1 giây đi được 25 ô nhỏ. Một ô nhỏ là 40 ms, một ô lớn gồm 5 ô nhỏ là 200 ms. Nếu giấy chạy 50 mm/s, thời gian mỗi ô giảm một nửa. Đo PR từ đầu P đến đầu QRS, đo QRS từ lúc bắt đầu đến khi kết thúc khử cực thất.'],
+ ['Đọc theo chiều dọc','Với chuẩn 10 mm/mV, 1 ô nhỏ là 0,1 mV. Xung chuẩn 1 mV cao 2 ô lớn. Nếu máy đặt 5 mm/mV thì cùng điện thế ấy chỉ cao 1 ô lớn.'],
+ ['Tìm đúng chuyển đạo','Ở bản ghi dưới, hai cột trái là chuyển đạo chi. Hai cột phải là V1–V6. Dòng DII cuối cùng ghi liên tục để so các nhịp. Luôn đọc nhãn vì máy có thể sắp xếp khác.']
+ ],task:'Tìm DI, aVR, V1, V4 trên hàng đầu và xung chuẩn ở mép phải. Sau đó lần theo hàng DII dài.',qs:[
+ ['Muốn kiểm tra nhịp trên một đoạn liên tục của hình này, em chọn đâu?',['Dòng cuối DII','Nối DI với aVR','Nối V1 với V4','Chỉ xem xung chuẩn'],0,'Dòng cuối ghi cùng một chuyển đạo. Ba hàng trên đổi chuyển đạo qua từng cột.',1],
+ ['Giấy 25 mm/s. Từ đầu P đến đầu QRS dài 4 ô nhỏ. PR bằng bao nhiêu?',['40 ms','80 ms','160 ms','200 ms'],2,'4 × 40 = 160 ms. Đo từ đầu P, không lấy đỉnh P.'],
+ ['Xung 1 mV cao 10 mm. Sóng cao 7 mm ứng với điện thế nào?',['0,07 mV','0,7 mV','1,4 mV','7 mV'],1,'Lấy 7 mm chia cho 10 mm/mV.'],
+ ['Máy đặt 50 mm/s. QRS dài 5 ô nhỏ. Thời gian thật là bao nhiêu?',['50 ms','200 ms','250 ms','100 ms'],3,'5 mm ÷ 50 mm/s = 0,10 s. Dùng chuẩn 25 ở đây sẽ làm thời gian tăng gấp đôi.'],
+ ['ECG mới có DI âm, aVR dương, khác bản cũ. Nên kiểm tra gì trước khi kết luận trục?',['Độ dài QT','Điện cực hai tay','Chiều cao T ở V5','Tần số từ V2'],1,'Đảo điện cực hai tay có thể làm đảo DI và thay đổi aVR. Kiểm tra cách mắc, ghi lại nếu cần.']
+ ]},
+ {name:'Nhịp xoang và tần số',short:'Nhịp và tần số',mark:'1:17',lead:'Tách hai câu hỏi khi đọc dải DII. Xung xuất phát từ đâu và có bao nhiêu nhịp thất mỗi phút?',steps:[
+ ['So khoảng RR','Chọn cùng một mốc trên các QRS liên tiếp, thường là đỉnh R. So nhiều khoảng trên cùng một chuyển đạo. Nếu nhịp không đều, một khoảng RR riêng lẻ không đại diện cho cả dải.'],
+ ['Lần theo sóng P','Tìm các P cùng hình dạng, dương ở DII và âm ở aVR. Với nhịp xoang dẫn truyền 1:1, mỗi P có một QRS theo sau và mỗi QRS có P đi trước, PR tương đối ổn định. Nếu P và QRS không đi cùng nhau, đánh giá riêng nhịp nhĩ và dẫn truyền nhĩ thất.'],
+ ['Nhịp đều ở 25 mm/s','Một phút gồm 300 ô lớn hay 1.500 ô nhỏ. Tần số thất = 300 chia số ô lớn giữa hai R, hoặc 1.500 chia số ô nhỏ. RR 4 ô lớn cho 75 lần/phút. Ở 50 mm/s, dùng 600 hoặc 3.000 tương ứng.'],
+ ['Nhịp không đều','Đếm QRS trong đoạn biết rõ thời lượng. Với 10 giây nhân 6, với 6 giây nhân 10. Đây là tần số thất trung bình ước tính. Ở người lớn nghỉ, mô tả chậm khi dưới 60, nhanh khi trên 100 lần/phút. Tần số riêng lẻ không xác định nguồn nhịp.']
+ ],task:'Phóng to DII dài. So đỉnh R, tìm sóng nhỏ trước từng QRS rồi đối chiếu P ở aVR. Thử đếm số QRS trước khi xem đáp án.',qs:[
+ ['Quan sát dòng DII dài. Mô tả nào phù hợp nhất?',['Không thấy QRS riêng biệt','RR không đều hoàn toàn','QRS xuất hiện khá đều, có P đi trước','Cứ hai P có một QRS'],2,'Các đỉnh R cách nhau khá đều. Tìm P nhỏ đi trước từng QRS trên dòng cuối.',1],
+ ['Dấu hiệu nào ủng hộ nhịp xoang dẫn truyền 1:1 nhất?',['RR đều đơn độc','P đồng dạng, dương DII, âm aVR, mỗi P dẫn một QRS, PR ổn định','T dương ở V4','QRS hẹp đơn độc'],1,'Phải xem cả hướng P và quan hệ P–QRS. Nhịp đều hoặc QRS hẹp riêng lẻ chưa xác định nguồn nhịp.'],
+ ['Giả sử dải DII cuối hình dài đúng 10 giây. Đếm QRS và ước tính tần số thất.',['48 lần/phút','60 lần/phút','72 lần/phút','84 lần/phút'],3,'Có 14 QRS trên dải DII, bỏ qua xung vuông cuối dải. 14 × 6 = 84 lần/phút.',1],
+ ['Nhịp đều, RR 5 ô lớn ở 25 mm/s. Tần số thất là bao nhiêu?',['60 lần/phút','75 lần/phút','100 lần/phút','150 lần/phút'],0,'300 ÷ 5 = 60 lần/phút.'],
+ ['RR đều 16 ô nhỏ ở 25 mm/s. Tần số gần nhất?',['75 lần/phút','94 lần/phút','107 lần/phút','150 lần/phút'],1,'1.500 ÷ 16 = 93,75 lần/phút. Đếm ô nhỏ khi R không trùng vạch đậm.'],
+ ['RR không đều, có 18 QRS trong 10 giây. Tần số thất trung bình?',['90 lần/phút','180 lần/phút','108 lần/phút','60 lần/phút'],2,'18 × 6 = 108 lần/phút. Không chọn riêng RR ngắn nhất.'],
+ ['Có 8 P và 4 QRS trong 6 giây. Tần số nhĩ và thất lần lượt là bao nhiêu?',['80 và 40','40 và 80','80 và 80','40 và 40'],0,'Đếm riêng P và QRS, mỗi số nhân 10. Cần xem quan hệ P–QRS để đánh giá dẫn truyền.'],
+ ['RR thay đổi không theo chu kỳ, khó thấy P. Bước nào hữu ích nhất?',['Kết luận nhịp xoang vì QRS hẹp','Chỉ đo một RR','Chẩn đoán cuồng nhĩ từ tần số','Xem DII dài và V1, tìm P hoặc hoạt động nhĩ có tổ chức'],3,'Cần phân biệt rung nhĩ với cuồng nhĩ dẫn truyền thay đổi, ngoại tâm thu và nhiễu.']
+ ]},
+ {name:'Xác định trục QRS',short:'Trục QRS',mark:'2:26',lead:'Trục QRS biểu diễn hướng khử cực thất trung bình trên mặt phẳng trán. Đọc các chuyển đạo chi ở người lớn.',steps:[
+ ['Xác định dấu của QRS','Ở mỗi chuyển đạo, so phần dương với tổng phần âm của QRS. Có thể ước lượng nhanh bằng R trừ độ sâu Q và S. Ví dụ R cao 3 mm, S sâu 7 mm, không có Q thì QRS thiên âm. Không tính sóng T.'],
+ ['Nhìn DI và aVF','DI dương hướng về phía trái người bệnh, aVF dương hướng xuống chân. Cả hai dương gợi trục từ 0° đến +90°. DI âm và aVF dương gợi lệch phải. Cả hai âm gợi trục cực đoan.'],
+ ['Khi DI dương, aVF âm','Xem thêm DII. Nếu DII dương, trục nằm giữa −30° và 0°, còn trong giới hạn bình thường ở người lớn. DII âm gợi lệch trái. DII gần đẳng điện trong nhóm này gợi trục sát −30°.'],
+ ['Xử lý trường hợp sát ranh giới','QRS gần cân bằng không nên bị ép thành dương hay âm. Trục gần vuông góc với chuyển đạo đẳng điện. Dùng các chuyển đạo chi khác để chọn hướng, kiểm tra lại điện cực nếu kết quả bất ngờ.']
+ ],task:'Trên hình, chỉ nhìn hai cột trái. Xác định dấu QRS ở DI, aVF rồi kiểm tra DII. Đừng dùng chiều cao sóng T để chọn trục.',qs:[
+ ['Trên ECG này, dấu QRS ở DI và aVF lần lượt là gì?',['Âm và âm','Dương và dương','Âm và dương','Dương và âm'],1,'DI ở góc trái trên, aVF ở cuối cột thứ hai. Phần dương của QRS trội ở cả hai, phù hợp trục bình thường.',1],
+ ['DI dương, aVF âm. Cần xem thêm chuyển đạo nào để phân biệt trục bình thường với lệch trái?',['V1','V6','DII','aVR'],2,'DII có trục +60°. Ranh giới vuông góc liên quan ở đây là −30°.'],
+ ['DI dương, aVF âm, DII dương. Kết luận phù hợp?',['Trục bình thường, từ −30° đến 0°','Lệch phải','Lệch trái rõ','Trục cực đoan'],0,'DII còn dương nên chưa vượt qua ranh giới −30° về bên trái.'],
+ ['DI dương, aVF âm và DII âm. Trục thuộc nhóm nào?',['Bình thường','Cực đoan','Lệch phải','Lệch trái'],3,'DII âm trong nhóm DI dương, aVF âm gợi trục dưới −30°.'],
+ ['DI có R 2 mm, S 6 mm. aVF có R 8 mm, S 1 mm. Không có Q. Trục thuộc nhóm nào?',['Lệch trái','Lệch phải','Bình thường','Cực đoan'],1,'DI có tổng đại số −4 mm, aVF +7 mm. DI âm, aVF dương gợi lệch phải.'],
+ ['Đã kiểm tra điện cực. QRS âm rõ ở cả DI và aVF. Mô tả phù hợp?',['Lệch phải đơn thuần','Lệch trái đơn thuần','Trục cực đoan','Trục 0°'],2,'Cả hai âm đặt hướng khử cực trung bình vào góc phần tư trên phải của người bệnh.']
+ ]}
+];
+function ecgClean(raw){
+ return {unit:[0,1,2,3].includes(raw?.unit)?raw.unit:0,parts:units.map((u,i)=>{
+ const r=raw?.parts?.[i],a=u.qs.map((q,j)=>[0,1,2,3].includes(r?.a?.[j])?r.a[j]:null);
+ return {a,attempted:a.map((x,j)=>x!==null||r?.attempted?.[j]===true),earned:[2,3].includes(r?.earned)?r.earned:0,
+ pos:Number.isInteger(r?.pos)&&r.pos>=0&&r.pos<=a.length?r.pos:0,redo:r?.redo===true,quiz:r?.quiz===true};
+ })};
+}
+const motionStyle=document.createElement('style');
+motionStyle.textContent=`
+#app{overflow-wrap:anywhere;overflow-x:clip}
+.lx-grid,.lx-main,.cm-panels,.cm-panels section,.cm-point{min-width:0}
+.lx-main [hidden],#lesson-theory [hidden]{display:none!important}
+#lesson-theory,.learn-box,.cm-panels{scroll-margin-top:100px}
+.learn-box{margin:22px 0;font-size:15px;line-height:1.6;color:var(--text)}
+.learn-box h2{font-size:clamp(21px,3vw,27px);line-height:1.28;margin:10px 0;letter-spacing:-.03em}
+.learn-box p{margin:8px 0 15px}
+.learn-box button,.learn-foot a{font:inherit;font-weight:650;border:1px solid var(--border);background:var(--panel);color:var(--green);border-radius:14px;cursor:pointer;padding:10px 15px;text-align:left;line-height:1.45;min-height:44px}
+.learn-box button:not(:disabled):hover,.learn-foot a:hover{border-color:var(--accent)}
+.learn-box .primary,.learn-box button[aria-pressed=true]{color:var(--panel);background:var(--accent);border-color:var(--accent)}
+.learn-top,.learn-actions,.learn-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.learn-top,.learn-sub{font-weight:650;color:var(--green);font-size:13px}
+.learn-foot{margin:26px 0 40px}
+.learn-foot a{flex:1;font-size:14px;text-decoration:none}
+.learn-foot a:last-child{text-align:right}
+.learn-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:16px 0}
+.learn-tabs button{font-size:13px;padding:10px;display:flex;flex-direction:column;gap:4px}
+.learn-tabs small{opacity:.85;font-size:11px}
+.learn-box .learn-tabs small{color:inherit}.learn-body{scroll-margin-top:30px}.learn-box{overflow-x:clip}.learn-body:focus{outline:none}.cm-point>div:empty{display:none}
+.learn-track{height:6px;background:var(--border);overflow:hidden;border-radius:10px;margin-top:9px}
+.learn-track i{display:block;height:100%;background:var(--accent);border-radius:inherit;transition:width .28s ease}
+.learn-card{padding:clamp(14px,3vw,24px);border:1px solid var(--border);background:var(--panel);border-radius:20px}
+.learn-step{padding:14px 0;border-top:1px solid var(--border)}
+.learn-step b{display:block;color:var(--green);margin-bottom:4px}
+.learn-hint{border-radius:13px;background:var(--soft);padding:13px 15px;margin:14px 0}
+.learn-box .trace{width:100%;padding:0;overflow:hidden;margin:10px 0 0;cursor:zoom-in}
+.trace img{display:block;width:100%;height:auto}
+.learn-box .answer{width:100%;display:flex;align-items:baseline;gap:12px;margin:8px 0;color:var(--text);font-weight:500}
+.learn-box .answer b{font-weight:750;color:var(--green)}
+.learn-box .answer:disabled{opacity:1;cursor:default}
+.learn-box .answer.good{background:var(--soft);border:2px solid var(--accent)}
+.learn-box .answer.bad{border:2px solid #c45d42}
+.learn-box button:focus-visible,.learn-foot a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.learn-actions{margin-top:16px}
+.learn-dialog{border:0;background:var(--panel);color:var(--text);width:96vw;max-width:1500px;padding:14px;border-radius:16px}
+.learn-dialog::backdrop{background:#061d1fcc}
+.learn-dialog img{display:block;width:100%;max-width:none;cursor:zoom-in}
+.learn-dialog button{background:var(--soft);color:var(--green);border:none;border-radius:10px;font:inherit;padding:9px 15px}
+.learn-dialog>div:last-child{overflow:auto;max-height:75dvh;margin-top:10px}
+@media(max-width:700px){.learn-tabs{grid-template-columns:1fr 1fr}.learn-tabs button{padding:9px;font-size:13px}.learn-box{font-size:14px}.learn-actions button{font-size:13px;padding:11px}.learn-foot a{font-size:12px}}
+body:has(.lx-main) #cqm-pomo:has(#pomo-panel[hidden]):has(#calc-panel[hidden]){position:static;width:fit-content;margin:12px auto 30px}
+body:has(.lx-main) #app{padding-bottom:28px}
+@media(prefers-reduced-motion:no-preference){dialog[open]:not(.learn-dialog){animation:flow-dialog .22s ease-out}@keyframes flow-dialog{from{opacity:.2;translate:0 12px}to{opacity:1;translate:0 0}}}
+@media(prefers-reduced-motion:reduce){.learn-track i{transition:none}html{scroll-behavior:auto!important}}
+`;
+document.head.append(motionStyle);
+let lastRoute=location.hash;
+function glide(node,dir=1){
+ if(!node?.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ node.getAnimations().filter(a=>a.id==='lesson-glide').forEach(a=>a.cancel());
+ node.animate([{opacity:.28,transform:'translate3d('+dir*18+'px,6px,0)'},{opacity:1,transform:'none'}],{id:'lesson-glide',duration:245,easing:'cubic-bezier(.2,.72,.24,1)'});
+}
+function navMotion(scroll){
+ const now=location.hash,old=lastRoute;lastRoute=now;
+ if(!scroll||now===old)return;
+ const rank=h=>h.startsWith('#khoa/')?h.split('/').length:h==='#home'?0:1;
+ const dir=rank(now)<rank(old)||rank(now)===rank(old)&&now.split('/').pop()<old.split('/').pop()?-1:1;
+ glide(root.querySelector('.lx')||root,dir);
+}
+function courseFoot(id,idx){
+ return '<nav class="learn-foot" aria-label="Chuyển bài">'+[-1,1].map(step=>{
+ const item=lectureList[id][idx+step];
+ return item?'<a href="#khoa/'+id+'/'+item[0]+'">'+(step<0?'← Bài trước':'Bài tiếp →')+'<br>'+esc(item[1])+'</a>':'<a href="#khoa/'+id+'">Mục lục<br>'+departments[id]+'</a>';
+ }).join('')+'</nav>';
+}
+function startECG(){
+ const target=root.querySelector('[data-lesson="tim/ecg"]');
+ if(!target)return;
+ const lesson=target.querySelector('.nt');
+ if(!lesson)return;
+ const data=state.ecgStudy=ecgClean(state.ecgStudy);
+ let index=location.hash.includes('/m')||location.hash.endsWith('/xem')?3:data.unit;
+ const box=document.createElement('div');box.className='learn-box';
+ box.innerHTML='<div class="learn-top"><span>ECG · Nền tảng</span><span data-progress></span></div><div class="learn-track"><i></i></div><div class="learn-tabs" role="group" aria-label="Phần học"></div><div class="learn-body" aria-live="polite" tabindex="-1"></div>';
+ target.prepend(box);
+ const body=box.querySelector('.learn-body'),tabs=box.querySelector('.learn-tabs');
+ const btn=(action,label,cls='')=>'<button type="button" class="'+cls+'" data-act="'+action+'">'+label+'</button>';
+ const trace='<button class="trace" type="button" data-act="zoom" aria-label="Phóng to ECG 12 chuyển đạo"><img width="1520" height="686" src="./ecg-paper.svg" alt="ECG 12 chuyển đạo kèm dải DII dài"></button><small>ThS. Nguyễn Thế Quyền · Điện tâm đồ bệnh lý, tr. 3 · Chạm để phóng to</small>';
+ const score=(p,i)=>p.a.filter((x,j)=>x===units[i].qs[j][2]).length;
+ function draw(dir=0){
+ const done=data.parts.reduce((n,p)=>n+p.attempted.filter(Boolean).length,0);
+ box.querySelector('[data-progress]').textContent=done+'/19 câu · '+giftBalance()+' điểm đổi lễ';
+ box.querySelector('.learn-track i').style.width=done/19*100+'%';
+ tabs.innerHTML=[...units.map(x=>x.short),'ECG bệnh lý'].map((name,i)=>'<button type="button" data-act="unit'+i+'" aria-pressed="'+(i===index)+'"><small>'+(i===3?'Tra cứu':'0'+(i+1)+' · '+data.parts[i].attempted.filter(Boolean).length+'/'+units[i].qs.length)+'</small>'+name+'</button>').join('');
+ lesson.hidden=index!==3;body.hidden=index===3;
+ if(index===3){if(dir)glide(lesson,dir);return}
+ const u=units[index],p=data.parts[index],j=p.pos,q=u.qs[j],n=u.qs.length;
+ let html='';
+ if(!p.quiz){
+ html='<div class="learn-top"><span>PHẦN 0'+(index+1)+' / 03</span>'+btn('video','▶ '+u.mark+' · Đọc nhanh ECG')+'</div><h2>'+u.name+'</h2><p>'+u.lead+'</p>'+u.steps.map(([h,t],i)=>'<div class="learn-step"><b>'+(i+1)+'. '+h+'</b>'+t+'</div>').join('')+'<div class="learn-hint">'+u.task+'</div>'+trace+'<div class="learn-actions">'+btn('unit'+(index+1),index===2?'ECG bệnh lý →':'Phần tiếp →')+btn('begin',p.a.every(x=>x!==null)?'Xem kết quả':p.attempted.some(Boolean)?'Tiếp tục luyện tập →':'Luyện tập · '+n+' câu →','primary')+'</div>';
+ }else if(!q){
+ const right=score(p,index);
+ html='<div class="learn-sub">KẾT QUẢ · '+u.name+'</div><h2>'+right+'/'+n+' câu đúng · '+Math.round(100*right/n)+'%</h2><p>Thưởng mốc đã nhận cho phần này: '+p.earned+' điểm. Ví hiện có '+giftBalance()+' điểm đổi lễ.</p>';
+ if(index===2&&data.parts.every(x=>x.a.every(a=>a!==null)))html+='<div class="learn-hint"><b>Thử kết luận ba bước trên ECG mẫu</b><br>Nhịp phù hợp nhịp xoang, tần số thất khoảng 84 lần/phút nếu DII dài 10 giây, trục QRS bình thường. Tiếp tục đánh giá khoảng dẫn truyền, QRS và ST–T trước khi kết luận toàn bộ ECG.</div>'+trace;
+ if(right<n)html+='<b>Cần ôn lại</b>'+u.qs.map((a,k)=>p.a[k]===a[2]?'':'<div class="learn-step">'+esc(a[0])+'</div>').join('');
+ html+='<div class="learn-actions">'+btn('read','Xem bài')+btn('review','Xem lời giải')+(right<n?btn('retry','Ôn '+(n-right)+' câu sai'):'')+btn('unit'+(index+1),index===2?'ECG bệnh lý →':'Học phần tiếp →','primary')+'</div>';
+ }else{
+ const selected=p.a[j],answered=selected!==null,ok=selected===q[2];
+ html='<div class="learn-top"><span>'+u.short+' · Câu '+(j+1)+'/'+n+'</span><span>Chuỗi đúng '+state.gifts.run+'/3</span></div><h2 style="font-size:19px">'+esc(q[0])+'</h2>'+(q[4]?trace:'')+q[1].map((opt,k)=>'<button type="button" data-act="pick'+k+'" class="answer '+(answered&&k===q[2]?'good':selected===k?'bad':'')+'" '+(answered?'disabled':'')+'><b>'+('ABCD'[k])+'</b><span>'+esc(opt)+(answered&&k===q[2]?' ✓':'')+(selected===k?' · Đã chọn':'')+'</span></button>').join('');
+ if(answered)html+='<div class="learn-hint"><b>'+(ok?'Chính xác':'Đáp án '+ 'ABCD'[q[2]])+'</b><br>'+esc(q[3])+'</div>';
+ html+='<div class="learn-actions">'+btn('read','Xem bài')+(j?btn('back','← Trước'):'')+(answered?btn('next',j===n-1?'Kết quả →':'Câu tiếp →','primary'):'')+'</div>';
+ }
+ body.innerHTML='<div class="learn-card">'+html+'<div class="learn-hint" style="font-size:13px">Mỗi 3 câu đúng liên tiếp ở lượt đầu được 1 điểm đổi lễ. Mỗi phần đạt 80% được 2 điểm, đạt 100% được tổng 3 điểm thưởng. Ôn lại chỉ nhận phần thưởng mốc còn thiếu.</div>';
+ if(dir)glide(body,dir);
+ }
+ function move(dir){
+ data.unit=index;save();draw(dir);
+ const node=index===3||!data.parts[index].quiz?target:body;
+ node.scrollIntoView({block:'start',behavior:'instant'});
+ if(index!==3&&data.parts[index].quiz)body.focus({preventScroll:true});
+ }
+ function zoom(){
+ const d=document.createElement('dialog');d.className='learn-dialog';
+ d.innerHTML='<div class="learn-top">ECG 12 chuyển đạo · Chạm để đổi cỡ<button type="button">Đóng</button></div><div><img src="./ecg-paper.svg" alt="ECG mẫu"></div>';
+ const img=d.querySelector('img');
+ img.onclick=()=>img.style.width=img.style.width?'':'max(200%,1100px)';
+ d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();document.body.append(d);d.showModal();glide(d);
+ }
+ box.onclick=e=>{
+ const b=e.target.closest('[data-act]');if(!b||b.disabled||!box.isConnected)return;
+ const act=b.dataset.act;
+ if(act==='zoom')return zoom();
+ if(act.startsWith('unit')){const next=Number(act.slice(4)),dir=next<index?-1:1;index=next;move(dir);return}
+ const p=data.parts[index],u=units[index],j=p.pos;
+ if(act==='video'){
+ const frame=root.querySelector('.lx-main iframe'),url=new URL(frame.src);
+ url.pathname='/embed/'+lectureList.tim.find(r=>r[0]==='ecg')[2];url.searchParams.set('start',u.mark.split(':').reduce((a,x)=>60*a+Number(x),0));
+ frame.src=url.href;frame.title='ECG · đọc nhanh ECG';
+ root.querySelectorAll('.lx-tabs a').forEach((a,i)=>{if(i===0)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');a.textContent=a.textContent.replace(/^▶\s*/,'')});
+ root.querySelector('.lx-top a[target]').href='https://youtu.be/'+url.pathname.split('/').pop()+'?t='+url.searchParams.get('start');
+ history.replaceState(null,'','#khoa/tim/ecg/1');frame.scrollIntoView({block:'center'});return;
+ }
+ if(act.startsWith('pick')){
+ if(!p.quiz||p.a[j]!==null)return;
+ const choice=Number(act.slice(4)),right=choice===u.qs[j][2],old=giftBalance();
+ p.a[j]=choice;
+ if(!p.attempted[j])scoreAnswer(right);
+ p.attempted[j]=true;
+ if(!p.a.includes(null)){
+ const ratio=score(p,index)/p.a.length,bonus=ratio===1?3:ratio>=.8?2:0;
+ state.gifts.earned+=Math.max(0,bonus-p.earned);p.earned=Math.max(p.earned,bonus);
+ }
+ save();draw();window.quizFeedback?.(right);
+ if(giftBalance()>old)toast('+'+(giftBalance()-old)+' điểm đổi lễ');
+ const next=body.querySelector('[data-act=next]');next?.focus({preventScroll:true});
+ if(next?.getBoundingClientRect().bottom>innerHeight-20)next.scrollIntoView({block:'nearest'});
+ return;
+ }
+ if(act==='read')p.quiz=false;
+ if(act==='begin'){p.quiz=true;if(!p.a.includes(null))p.pos=p.a.length}
+ if(act==='retry'){p.redo=true;p.a=p.a.map((x,k)=>x===u.qs[k][2]?x:null);p.pos=p.a.indexOf(null)}
+ if(act==='review'){p.redo=false;p.pos=0;}
+ if(act==='back')p.pos=Math.max(0,j-1);
+ if(act==='next'){p.pos=p.redo?p.a.length:j+1;if(p.pos===p.a.length&&p.a.includes(null))p.pos=p.a.indexOf(null)}
+ move(act==='back'||act==='read'?-1:1);
+ };
+ draw();
+}
+document.addEventListener('click',event=>{
+ if(event.target.closest('[data-cm]'))glide(root.querySelector('.cm-panels'));
+ 
+});
+
+
 function route(scroll=true){
  const [page,param]=location.hash.slice(1).split("/");
  current="";
@@ -947,6 +1163,7 @@ function route(scroll=true){
  }else{
   root.innerHTML=home();
  }
+ if(noi2){startECG();navMotion(scroll)}
  document.title=title+" | Cầu qua môn";
  if(noi2){
   for(const link of document.querySelectorAll("[data-nav]")){
@@ -956,7 +1173,7 @@ function route(scroll=true){
    else link.removeAttribute("aria-current");
   }
  }
-const grid=root.querySelector?.(".qgrid");if(grid){const item=grid.querySelector(".current");if(item)grid.scrollTop=item.getBoundingClientRect().top-grid.getBoundingClientRect().top-grid.clientHeight/2}if(scroll)window.scrollTo(0,0)}
+const grid=root.querySelector?.(".qgrid");if(grid){const item=grid.querySelector(".current");if(item)grid.scrollTop=item.getBoundingClientRect().top-grid.getBoundingClientRect().top-grid.clientHeight/2}if(scroll)window.scrollTo({top:0,behavior:"instant"})}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.order){changeOrder(b.dataset.order);return}if(b.dataset.lab){lab.click(b);return}if(b.dataset.jrReset){restartPath(b.dataset.jrReset);return}if(b.dataset.jr){pathFinish(b.dataset.jr);return}if(b.id==="quiz-reset"){const target=quizState(current);
  if(current===mixed){
   if(Object.keys(target.answers).length&&!confirm("Bốc đề mới và thay kết quả đề hiện tại?"))return;
@@ -983,6 +1200,9 @@ document.addEventListener("keydown",e=>{
  if(root.inert||document.hidden||e.target?.isContentEditable||
     e.target?.closest?.("input,textarea,select,[contenteditable],[role=textbox],[role=slider],#room,#official-player,#cqm-pomo,#music-panel")||
     document.querySelector("dialog[open],#pomo-panel:not([hidden]),#music-panel:not([hidden])"))return;
+ const action=step?(step===1?"next":"back"):"pick"+(+e.key-1);
+ const eb=root.querySelector('.learn-body:not([hidden]) [data-act="'+action+'"]');
+ if(eb&&!eb.disabled){e.preventDefault();eb.click();return}
  const btn=step?
    root.querySelector(`.quiz-nav button[data-quiz-step="${step}"],.quiz-nav button[data-lab-step="${step}"]`):
    root.querySelector(`.quiz-options button[data-choice="${+e.key-1}"],.quiz-options button[data-lab="choose"][data-id="${+e.key-1}"]`);
@@ -1052,7 +1272,7 @@ function cleanProgress(p){
  const rewards={};
  for(const id of ids)if(s.rewards?.["l:"+id]===true)rewards["l:"+id]=true;
  for(const item of bank.values())if(s.rewards?.[item.credit]===true)rewards[item.credit]=true;
- return {version:1,study:{bankVersion,previousPass:marked(s.previousPass),gifts:cleanGifts(s.gifts),training:lab.clean(s.training,{quizProgress}),rewards,merit:count(s.merit),today:count(s.today),date:dates(s.date),prayerCredits:count(s.prayerCredits),earnedTotal:count(s.earnedTotal),earnedDay,done:picks(s.done),saved:picks(s.saved),oral,quizProgress,last:ids.has(s.last)?s.last:""},path:{read:marked(r.read),solved:marked(r.solved),last:ids.has(r.last)?r.last:""}};
+ return {version:1,study:{bankVersion,ecgStudy:ecgClean(s.ecgStudy),previousPass:marked(s.previousPass),gifts:cleanGifts(s.gifts),training:lab.clean(s.training,{quizProgress}),rewards,merit:count(s.merit),today:count(s.today),date:dates(s.date),prayerCredits:count(s.prayerCredits),earnedTotal:count(s.earnedTotal),earnedDay,done:picks(s.done),saved:picks(s.saved),oral,quizProgress,last:ids.has(s.last)?s.last:""},path:{read:marked(r.read),solved:marked(r.solved),last:ids.has(r.last)?r.last:""}};
 }
 if(window.setupNhiAccount){
  let applying=false;
@@ -1076,3 +1296,4 @@ if(window.setupNhiAccount){
 
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=noi2-3").catch(()=>{});
 })();
+
