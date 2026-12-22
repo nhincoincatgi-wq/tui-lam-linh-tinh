@@ -969,8 +969,20 @@ const units=[
  ['Đã kiểm tra điện cực. QRS âm rõ ở cả DI và aVF. Mô tả phù hợp?',['Lệch phải đơn thuần','Lệch trái đơn thuần','Trục cực đoan','Trục 0°'],2,'Cả hai âm đặt hướng khử cực trung bình vào góc phần tư trên phải của người bệnh.']
  ]}
 ];
+function cleanPathology(raw){
+ const ids=Array.from({length:33},(_,i)=>i);
+ const answers=ids.map(i=>[0,1,2,3].includes(raw?.answers?.[i])?raw.answers[i]:null);
+ let order=Array.isArray(raw?.order)?[...new Set(raw.order.filter(i=>ids.includes(i)))]:[];
+ if(!order.length)order=ids.slice();
+ for(const i of ids)if(answers[i]===null&&!order.includes(i))order.push(i);
+ let pos=Number.isInteger(raw?.pos)&&raw.pos>=0&&raw.pos<=order.length?raw.pos:0;
+ if(pos===order.length&&answers.includes(null))pos=order.findIndex(i=>answers[i]===null);
+ return {answers,order,pos,active:raw?.active===true,review:raw?.review===true,
+ attempted:ids.map(i=>answers[i]!==null||raw?.attempted?.[i]===true),
+ earned:[2,3].includes(raw?.earned)?raw.earned:0};
+}
 function ecgClean(raw){
- return {unit:[0,1,2,3].includes(raw?.unit)?raw.unit:0,parts:units.map((u,i)=>{
+ return {pathology:cleanPathology(raw?.pathology),unit:[0,1,2,3].includes(raw?.unit)?raw.unit:0,parts:units.map((u,i)=>{
  const r=raw?.parts?.[i],a=u.qs.map((q,j)=>[0,1,2,3].includes(r?.a?.[j])?r.a[j]:null);
  return {a,attempted:a.map((x,j)=>x!==null||r?.attempted?.[j]===true),earned:[2,3].includes(r?.earned)?r.earned:0,
  pos:Number.isInteger(r?.pos)&&r.pos>=0&&r.pos<=a.length?r.pos:0,redo:r?.redo===true,quiz:r?.quiz===true};
@@ -1050,18 +1062,40 @@ function startECG(){
  if(!lesson)return;
  const data=state.ecgStudy=ecgClean(state.ecgStudy);
  let index=location.hash.includes('/m')||location.hash.endsWith('/xem')?3:data.unit;
+ // Use the same wallet, streak and account snapshot as the foundation units.
+ const pathology=data.pathology;
+ lesson.ecgReview={
+  progress:pathology,
+  wallet:()=>({balance:giftBalance(),run:state.gifts.run}),
+  persist(id,correct,score){
+   if(!lesson.isConnected||state.ecgStudy!==data)return;
+   const old=giftBalance();
+   if(Number.isInteger(id)&&id>=0&&id<33&&Number.isInteger(pathology.answers[id])){
+    if(!pathology.attempted[id])scoreAnswer(correct);
+    pathology.attempted[id]=true;
+    if(!pathology.answers.includes(null)){
+     const bonus=score===33?3:score>=27?2:0;
+     state.gifts.earned+=Math.max(0,bonus-pathology.earned);
+     pathology.earned=Math.max(pathology.earned,bonus);
+    }
+   }
+   data.unit=3;save();draw();
+   if(giftBalance()>old)toast('+'+(giftBalance()-old)+' điểm đổi lễ');
+  }
+ };
  const box=document.createElement('div');box.className='learn-box';
- box.innerHTML='<div class="learn-top"><span>ECG · Nền tảng</span><span data-progress></span></div><div class="learn-track"><i></i></div><div class="learn-tabs" role="group" aria-label="Phần học"></div><div class="learn-body" aria-live="polite" tabindex="-1"></div>';
+ box.innerHTML='<div class="learn-top"><span>ECG · Tiến độ</span><span data-progress></span></div><div class="learn-track"><i></i></div><div class="learn-tabs" role="group" aria-label="Phần học"></div><div class="learn-body" aria-live="polite" tabindex="-1"></div>';
  target.prepend(box);
  const body=box.querySelector('.learn-body'),tabs=box.querySelector('.learn-tabs');
  const btn=(action,label,cls='')=>'<button type="button" class="'+cls+'" data-act="'+action+'">'+label+'</button>';
  const trace='<button class="trace" type="button" data-act="zoom" aria-label="Phóng to ECG 12 chuyển đạo"><img width="1520" height="686" src="./ecg-paper.svg" alt="ECG 12 chuyển đạo kèm dải DII dài"></button><small>ThS. Nguyễn Thế Quyền · Điện tâm đồ bệnh lý, tr. 3 · Chạm để phóng to</small>';
  const score=(p,i)=>p.a.filter((x,j)=>x===units[i].qs[j][2]).length;
  function draw(dir=0){
- const done=data.parts.reduce((n,p)=>n+p.attempted.filter(Boolean).length,0);
- box.querySelector('[data-progress]').textContent=done+'/19 câu · '+giftBalance()+' điểm đổi lễ';
- box.querySelector('.learn-track i').style.width=done/19*100+'%';
- tabs.innerHTML=[...units.map(x=>x.short),'ECG bệnh lý'].map((name,i)=>'<button type="button" data-act="unit'+i+'" aria-pressed="'+(i===index)+'"><small>'+(i===3?'Tra cứu':'0'+(i+1)+' · '+data.parts[i].attempted.filter(Boolean).length+'/'+units[i].qs.length)+'</small>'+name+'</button>').join('');
+ const extra=pathology.attempted.filter(Boolean).length;
+ const done=extra+data.parts.reduce((n,p)=>n+p.attempted.filter(Boolean).length,0);
+ box.querySelector('[data-progress]').textContent=done+'/52 câu · '+giftBalance()+' điểm đổi lễ';
+ box.querySelector('.learn-track i').style.width=done/52*100+'%';
+ tabs.innerHTML=[...units.map(x=>x.short),'ECG bệnh lý'].map((name,i)=>'<button type="button" data-act="unit'+i+'" aria-pressed="'+(i===index)+'"><small>'+(i===3?'04 · '+extra+'/33':'0'+(i+1)+' · '+data.parts[i].attempted.filter(Boolean).length+'/'+units[i].qs.length)+'</small>'+name+'</button>').join('');
  lesson.hidden=index!==3;body.hidden=index===3;
  if(index===3){if(dir)glide(lesson,dir);return}
  const u=units[index],p=data.parts[index],j=p.pos,q=u.qs[j],n=u.qs.length;
