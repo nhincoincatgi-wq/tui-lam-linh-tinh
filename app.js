@@ -474,11 +474,13 @@ const lectureList={
   [
    "ecg",
    "ECG",
-   "vp6-GNDDU4k"
+   "vp6-GNDDU4k",
+   "qPMOUO3_EYc"
   ],
   [
    "tang-huyet-ap",
-   "Tăng huyết áp"
+   "Tăng huyết áp",
+   "PWWFJxzr4lU"
   ],
   [
    "van-tim",
@@ -489,12 +491,15 @@ const lectureList={
    "suy-tim",
    "Suy tim cấp và mạn",
    "QHB58h9EXwM",
-   "RwC9Ud_geq4"
+   "RwC9Ud_geq4",
+   "o6DTEyd9pu4",
+   "N8w4XRpRVyc"
   ],
   [
    "vanh-cap",
    "Hội chứng mạch vành cấp",
-   "XXUKJzarZV8"
+   "XXUKJzarZV8",
+   "D0SzyU549uk"
   ],
   [
    "vanh-man",
@@ -518,7 +523,8 @@ const lectureList={
   [
    "lipid",
    "Rối loạn lipid máu",
-   "3xKcP6ZXrIA"
+   "3xKcP6ZXrIA",
+   "Sg5w_wRISn8"
   ]
  ],
  "ho-hap": [
@@ -530,12 +536,14 @@ const lectureList={
   [
    "hen",
    "Hen",
-   "iTSI4CLJt78"
+   "iTSI4CLJt78",
+   "sgu7zrxHHug"
   ],
   [
    "copd",
    "COPD",
-   "zL0wigQIBT4"
+   "zL0wigQIBT4",
+   "g8TKTJ6fGYs"
   ],
   [
    "ho-ra-mau",
@@ -545,7 +553,8 @@ const lectureList={
   [
    "nkhhd",
    "Nhiễm khuẩn hô hấp dưới",
-   "i4cViEn8THI"
+   "i4cViEn8THI",
+   "8kCEzCMO9AU"
   ],
   [
    "tdmp",
@@ -557,19 +566,36 @@ const lectureList={
   [
    "viem-gan",
    "Viêm gan",
-   "AV-UFXXH_Lg"
+   "AV-UFXXH_Lg",
+   "TPDgnsdKJlI"
   ],
   [
    "viem-tuy",
    "Viêm tụy cấp",
    "Wj6Nm6hL4Bo"
+  ],
+  [
+   "xhth",
+   "Xuất huyết tiêu hóa",
+   "PPgvDbLmsfU"
+  ],
+  [
+   "xo-gan",
+   "Xơ gan và biến chứng",
+   "S6vV-sHSPKY"
+  ],
+  [
+   "acid",
+   "Bệnh lý tiêu hóa liên quan đến acid dịch vị",
+   "U0VzMpcmjg0"
   ]
  ],
  "than": [
   [
    "than-man",
    "Bệnh thận mạn",
-   "PydH5K1HMqo"
+   "PydH5K1HMqo",
+   "9YV06c8LtRI"
   ],
   [
    "nktn",
@@ -581,7 +607,13 @@ const lectureList={
    "than-cap",
    "Tổn thương thận cấp",
    "J9xoHIq6U3Y",
-   "HQjfl9-6HWY"
+   "HQjfl9-6HWY",
+   "3mEBmR68lZs"
+  ],
+  [
+   "hcth",
+   "Hội chứng thận hư ở người lớn",
+   "u3rBm-zIMm0"
   ]
  ]
 };
@@ -591,22 +623,34 @@ function lectureLink(id,[slug,title,...videos]){
 function lectureIndex(id,start=0){
  return `<article class="article"><h2>${start?"Bài giảng bổ sung":"Bài giảng"}</h2><ol>${lectureList[id].slice(start).map(row=>`<li style="padding:8px 0">${lectureLink(id,row)}</li>`).join("")}</ol></article>`;
 }
+// Keep existing numbered links stable while presenting diagnosis before treatment.
+const lectureChoices={
+ ecg:[[1,"đọc nhanh ECG"],[2,"ECG bệnh lý"]],
+ "suy-tim":[[3,"Cấp · Chẩn đoán"],[1,"Cấp · Điều trị"],[4,"Mạn · Chẩn đoán"],[2,"Mạn · Điều trị"]],
+ "vanh-cap":[[2,"Tổng quan"],[1,"Điều trị"]],
+ "than-cap":[[3,"Tiếp cận"],[1,"Điều trị 1"],[2,"Điều trị 2"]],
+ nkhhd:[[2,"Tiếp cận"],[1,"Điều trị"]],
+ hen:[[2,"Chẩn đoán"],[1,"Chẩn đoán & điều trị"]],
+ copd:[[2,"Chẩn đoán"],[1,"Chẩn đoán & điều trị"]],
+ ...Object.fromEntries(["lipid","viem-gan","than-man"].map(key=>[key,[[2,"Chẩn đoán"],[1,"Điều trị"]]]))
+};
 function lecturePage(id,[slug,title,...videos],part){
- const index=videos[Number(part)-1]?Number(part)-1:0;
- const video=videos[index];
- const label=slug==="ecg"?"đọc nhanh ECG":"Bài giảng";
- const tabs=videos.length>1?videos.map((v,i)=>{
-  const name=slug==="suy-tim"?["Suy tim cấp","Suy tim mạn"][i]:"Phần "+(i+1);
-  return `<a class="${i===index?"btn":"secondary"}" ${i===index?'aria-current="page"':''} href="#khoa/${id}/${slug}/${i+1}">${name}</a>`;
- }).join(""):"";
+ const choices=lectureChoices[slug]||videos.map((v,i)=>[i+1,"Phần "+(i+1)]);
+ const [number,name]=choices.find(([n])=>String(n)===part)||choices[0];
+ const video=videos[number-1];
+ const tabs=videos.length>1?choices.map(([n,label])=>
+  `<a class="${n===number?"btn":"secondary"}" style="width:auto;min-height:40px;display:inline-flex;align-items:center;padding:8px 14px;border-radius:12px;text-decoration:none" ${n===number?'aria-current="page"':''} href="#khoa/${id}/${slug}/${n}">${esc(label)}</a>`
+ ).join(""):"";
  return `<a class="crumb" href="#khoa/${id}">‹ ${departments[id]}</a>
  <div class="page-head"><h1>${esc(title)}</h1></div>
  <article class="article" style="max-width:960px;margin-inline:auto">
- <h2 style="margin-top:0">${label}</h2>
- ${tabs?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${tabs}</div>`:""}
- ${video?`<iframe title="${label} · ${esc(title)}" src="https://www.youtube.com/embed/${video}?playsinline=1" style="display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:14px;background:#111" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; fullscreen; picture-in-picture; web-share" allowfullscreen></iframe>
- <p><a href="https://youtu.be/${video}" target="_blank" rel="noopener">Mở trên YouTube ↗</a></p>`:'<p class="muted">Chưa có video riêng cho bài này trong danh sách Nội 2 NTTU.</p>'}
- </article>`;
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+ <h2 style="margin:0">Bài giảng</h2>
+ <a style="font-size:.88rem" href="https://youtu.be/${video}" target="_blank" rel="noopener">Mở trên YouTube ↗</a></div>
+ ${tabs?`<div role="group" aria-label="Chọn video" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${tabs}</div>`:""}
+ <iframe title="${esc(title)}${tabs?' · '+esc(name):''}" src="https://www.youtube.com/embed/${video}?playsinline=1" style="display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:14px;background:#111" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; fullscreen; picture-in-picture; web-share" allowfullscreen></iframe>
+ </article>
+ <div id="lesson-theory" data-lesson="${id}/${slug}"></div>`;
 }
 function departmentPage(id){
  const heading=`<div class="page-head"><h1>${departments[id]}</h1></div>`;
