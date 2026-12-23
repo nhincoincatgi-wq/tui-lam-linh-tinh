@@ -987,6 +987,76 @@ const maps={
  ]
 };
 const colors=['#147863','#385abc','#92521a','#a23868','#6e48aa','#166b87'];
+const criteriaStyle=document.createElement('style');
+criteriaStyle.textContent=`
+.cm-panels .cm-criteria{margin:8px 0 18px;line-height:1.55;font-size:15px}
+.cm-criteria table{width:100%;table-layout:fixed;border-spacing:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:8px 0 12px;font-size:inherit}
+.cm-criteria :is(td,th){text-align:left;vertical-align:top;padding:9px 10px;overflow-wrap:anywhere}
+.cm-criteria thead th,.cm-criteria .cm-rule{color:var(--green);background:var(--soft);font-weight:700}
+.cm-criteria tbody :is(td,th){border-top:1px solid var(--border)}
+.cm-criteria tbody th{color:var(--green);font-weight:650}
+.cm-criteria tr>*+*{border-left:1px solid var(--border)}
+.cm-criteria ul{margin:0;padding-left:1.15em;list-style:disc}
+.cm-criteria li+li{margin-top:6px}
+.cm-criteria li::marker{color:var(--tone)}
+.cm-criteria .cm-rule{padding:11px 12px;border-radius:11px;margin-bottom:12px}
+.cm-criteria .cm-rule span{display:block}
+@media(max-width:480px){.cm-criteria :is(td,th){padding:8px 6px}.cm-criteria td ul{padding-left:1em}}
+`;
+document.head.append(criteriaStyle);
+function criteria(slug,idx,points,esc){
+ const list=xs=>'<ul>'+xs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+ const rule=(...xs)=>'<div class="cm-rule">'+xs.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>';
+ const table=(a,b,rows,width=30)=>'<table><colgroup><col style="width:'+width+'%"><col></colgroup><thead><tr><th scope="col">'+esc(a)+'</th><th scope="col">'+esc(b)+'</th></tr></thead><tbody>'+rows.map(([k,v])=>'<tr><th scope="row">'+esc(k)+'</th><td>'+(Array.isArray(v)?list(v):esc(v))+'</td></tr>').join('')+'</tbody></table>';
+ const box=x=>'<div class="cm-criteria">'+x+'</div>';
+ let top='';
+ function replace(label,html,n=1){
+  const pos=points.findIndex(p=>p[0]===label);
+  if(pos>=0)points.splice(pos,n,[label,'',null,box(html)]);
+ }
+ const key=slug+'/'+idx;
+ if(key==='suy-tim/1'){
+  points.length=0;
+  top=box(rule('≥ 2 tiêu chuẩn chính','hoặc 1 chính + ≥ 2 phụ')+
+   table('Nhóm','Tiêu chuẩn',[
+    ['Chính',['Khó thở khi nằm hoặc khó thở kịch phát về đêm','Tĩnh mạch cổ nổi','Ran phổi','Tim to trên X-quang','Phù phổi cấp','Tiếng tim T3','Áp lực tĩnh mạch tăng >16 cmH₂O','Phản hồi gan–tĩnh mạch cổ dương tính']],
+    ['Phụ',['Phù mắt cá hai bên','Ho về đêm','Khó thở khi gắng sức','Gan to','Tràn dịch màng phổi','Dung tích sống giảm 1/3 so với mức tối đa','Nhịp tim >120 lần/phút']],
+    ['Chính hoặc phụ','Giảm >4,5 kg trong 5 ngày nhờ điều trị (theo giáo trình).']
+   ],24)+'<b>Cách đếm</b>'+list(['Khó thở khi nằm và khó thở kịch phát về đêm chỉ tính chung một tiêu chuẩn.','Chỉ tính tiêu chuẩn phụ khi không giải thích được bằng bệnh khác.','Giảm cân sau điều trị chỉ tính một lần.']));
+ }
+ if(key==='suy-tim/2')replace('Bối cảnh cấp',table('Dấu ấn','Ít gợi suy tim cấp',[['BNP','<100 pg/mL'],['NT-proBNP','<300 pg/mL']],40)+list(['Béo phì có thể làm giảm nồng độ.','Rung nhĩ và suy thận có thể làm tăng nồng độ.']));
+ if(key==='suy-tim/3'){
+  replace('Phân nhóm EF',table('Phân suất tống máu','EF',[['Giảm','≤40%'],['Giảm nhẹ','41–49%'],['Bảo tồn','≥50%']],62)+'EF bảo tồn cần bằng chứng khách quan phù hợp tăng áp lực đổ đầy hoặc bất thường cấu trúc, chức năng tim.');
+  replace('NYHA khi ổn định',table('Độ','Mức hoạt động gây triệu chứng',[['I','Không hạn chế hoạt động.'],['II','Hoạt động thông thường.'],['III','Gắng sức nhẹ hơn bình thường.'],['IV','Có thể có triệu chứng ngay khi nghỉ.']],19));
+ }
+ if(key==='tang-huyet-ap/0')replace('Ngưỡng chẩn đoán',table('Nơi đo','HA (mmHg)',[['Phòng khám','≥140/90'],['Tại nhà','≥135/85'],['Trung bình 24 giờ','≥130/80']],53)+'Theo bảng châu Âu trong giáo trình, chỉ cần tâm thu hoặc tâm trương đạt ngưỡng.');
+ if(key==='tang-huyet-ap/1')replace('Phân độ tại phòng khám',table('Độ','Tâm thu hoặc tâm trương (mmHg)',[['1','140–159 hoặc 90–99'],['2','160–179 hoặc 100–109'],['3','≥180 hoặc ≥110']],18)+rule('Nếu hai trị số khác độ, chọn độ cao hơn.')+'Ví dụ 168/96 mmHg thuộc độ 2.');
+ if(key==='tang-huyet-ap/2')replace('Kiểu hình',table('Chỉ tăng HA','Gợi ý khi chưa điều trị',[['Tại phòng khám','Áo choàng trắng'],['Ngoài phòng khám','Tăng HA ẩn giấu']],45));
+ if(key==='van-tim/3')replace('Nặng chênh áp cao',table('Chỉ số điển hình','Ngưỡng',[['Vmax','≥4 m/s'],['Chênh áp trung bình','≥40 mmHg'],['Diện tích van','≤1 cm²']],58));
+ if(key==='vanh-cap/1'){
+  replace('Phân nhóm',rule('ST mới chênh lên ở ≥2 chuyển đạo liên tiếp')+table('Chuyển đạo','Ngưỡng ST',[['Ngoài V2–V3','Thường ≥1 mm'],['V2–V3','Nam <40 tuổi ≥2,5 mm'],['V2–V3','Nam ≥40 tuổi ≥2 mm'],['V2–V3','Nữ ≥1,5 mm']],38)+'Áp dụng khi không có phì đại thất trái hoặc block nhánh trái.');
+  replace('Định khu',table('Vùng','Chuyển đạo gợi ý',[['Dưới','DII, DIII, aVF'],['Bên','DI, aVL, V5–V6'],['Trước vách','V1–V4']],36)+'So với ECG cũ và tìm biến đổi đối ứng.');
+ }
+ if(key==='vanh-cap/3'){
+  replace('Killip I–II',table('Killip','Dấu hiệu',[['I','Chưa có dấu suy tim.'],['II','Ran ẩm dưới nửa phế trường, T3 hoặc tĩnh mạch cổ nổi.'],['III','Phù phổi cấp.'],['IV','Sốc tim với giảm tưới máu ngoại vi.']],24)+'Đánh giá lại khi huyết động thay đổi.',2);
+  if(points[0]?.[3])points[0][0]='Phân độ Killip';
+ }
+ if(key==='vanh-man/0'){
+  replace('Ba đặc điểm',list(['Khó chịu sau xương ức phù hợp về tính chất và thời gian.','Khởi phát khi gắng sức hoặc xúc động.','Giảm trong vài phút sau nghỉ hoặc dùng nitrate tác dụng nhanh.']));
+  replace('Phân loại theo sách',table('Số ý','Đau thắt ngực',[['3/3','Điển hình'],['2/3','Không điển hình'],['0–1/3','Ít gợi ý']])+list(['Vẫn đánh giá nguy cơ nền.','Đau mới khi nghỉ hoặc tăng dần phải loại trừ hội chứng vành cấp.']));
+ }
+ if(key==='vanh-man/1')replace('Phân độ CCS',table('CCS','Mức hoạt động gây đau',[['I','Chỉ khi gắng sức mạnh.'],['II','Hạn chế nhẹ khi đi nhanh, leo dốc.'],['III','Đi 1–2 dãy nhà hoặc lên một tầng lầu.'],['IV','Hoạt động tối thiểu hoặc lúc nghỉ.']],20));
+ if(key==='huyet-khoi/4'){
+  points.splice(0,3);
+  top=box(table('Điểm','Yếu tố nguy cơ Padua',[
+   ['3 mỗi ý',['Giảm vận động','Ung thư hoạt động','Tiền sử huyết khối tĩnh mạch sâu hoặc thuyên tắc phổi','Tình trạng tăng đông đã biết']],
+   ['2','Chấn thương hoặc phẫu thuật trong tháng qua'],
+   ['1 mỗi ý',['Tuổi ≥70','Suy tim hoặc suy hô hấp','Nhồi máu cơ tim cấp hoặc đột quỵ thiếu máu','Nhiễm trùng cấp hoặc bệnh khớp viêm','Béo phì','Điều trị nội tiết']]],25));
+ }
+ if(key==='rung-nhi/3')replace('Nguy cơ theo bài giảng',table('Điểm','CHA₂DS₂-VASc',[['2 mỗi ý',['Tuổi ≥75','Tiền sử đột quỵ, TIA hoặc thuyên tắc hệ thống']],['1 mỗi ý',['Suy tim','Tăng huyết áp','Đái tháo đường','Bệnh mạch','Tuổi 65–74','Giới nữ']]],25)+rule('Chỉ chọn một nhóm tuổi.'));
+ if(key==='lipid/3')replace('Mục tiêu LDL-C',table('Nguy cơ','Đích LDL-C theo châu Âu',[['Rất cao','<55 mg/dL'],['Cao','<70 mg/dL']],34)+rule('Cả hai nhóm đều cần giảm ≥50% so với trước điều trị.'));
+ return top;
+}
 window.timMindMap=(slug,title,rows,esc)=>{
  const nodes=maps[slug]||rows.map(([heading,body])=>[heading,"",[],[["",body]]]);
  if(!nodes)return "";
@@ -997,7 +1067,7 @@ window.timMindMap=(slug,title,rows,esc)=>{
  const buttons=nodes.map(([name,hint],i)=>`<button type="button" class="cm-branch" style="--tone:${colors[i]};--r:${i%3+1};--c:${i<3?1:3}" data-cm="${i}" aria-pressed="${i===0}" aria-controls="cm-panel-${i}"><span>${i+1}</span><b>${esc(name)}</b><small>${esc(hint)}</small></button>`).join("");
  const sections=nodes.map(([name,hint,refs,extra],i)=>{
  const points=[...refs.map(n=>rows[n]),...extra];
- return `<section id="cm-panel-${i}" style="--tone:${colors[i]}" ${i?'hidden':''}><h3><span>${i+1}</span>${esc(name)}</h3>${points.map(([label,body,time])=>time?`<div class="cm-point" style="padding-bottom:17px"><details style="margin:0;border:0;background:transparent;padding:0"><summary style="cursor:pointer;font-weight:700;color:var(--green);line-height:1.6">${esc(label)}</summary><div style="padding:7px 0">${esc(body)}</div></details><div data-strip="${esc(time)}"></div><a style="display:inline-flex;align-items:center;background:var(--soft);color:var(--green);border-radius:10px;padding:5px 10px;margin-top:6px;font-size:13px;font-weight:600" href="#khoa/tim/ecg/2/m${time.split(':').reduce((n,x)=>60*n+Number(x),0)}">▶ ${esc(time)} · Xem video</a></div>`:`<div class="cm-point">${label?"<b>"+esc(label)+"</b>":""}<div>${esc(body)}</div></div>`).join("")}</section>`;
+ return `<section id="cm-panel-${i}" style="--tone:${colors[i]}" ${i?'hidden':''}><h3><span>${i+1}</span>${esc(name)}</h3>${criteria(slug,i,points,esc)}${points.map(([label,body,time,formatted])=>time?`<div class="cm-point" style="padding-bottom:17px"><details style="margin:0;border:0;background:transparent;padding:0"><summary style="cursor:pointer;font-weight:700;color:var(--green);line-height:1.6">${esc(label)}</summary><div style="padding:7px 0">${esc(body)}</div></details><div data-strip="${esc(time)}"></div><a style="display:inline-flex;align-items:center;background:var(--soft);color:var(--green);border-radius:10px;padding:5px 10px;margin-top:6px;font-size:13px;font-weight:600" href="#khoa/tim/ecg/2/m${time.split(':').reduce((n,x)=>60*n+Number(x),0)}">▶ ${esc(time)} · Xem video</a></div>`:`<div class="cm-point">${label?"<b>"+esc(label)+"</b>":""}${formatted||"<div>"+esc(body)+"</div>"}</div>`).join("")}</section>`;
  }).join("");
  return `<div class="cm-wrap"><div class="cm-head"><h2>${slug==="ecg"?"Nhận diện ECG":"Sơ đồ tư duy"}</h2><button type="button" data-cm="all" aria-pressed="false">Mở tất cả</button></div>
  ${slug==="ecg"?'<p style="font-size:14px;color:var(--text)">ECG bệnh lý · ThS.BS Nguyễn Thế Quyền</p><div style="padding:14px 16px;background:var(--soft);border-radius:14px;font-size:14px"><b>Nhìn DII dài → V1 và V6 → nhóm ST–T.</b><br>RR đều không? Có P và P có dẫn xuống thất không? QRS rộng hay hẹp? ST thay đổi ở vùng nào?<br><small>25 mm/s · 10 mm/mV. Ngang 1 ô nhỏ = 40 ms, dọc 1 ô nhỏ = 0,1 mV.</small></div>':""}
