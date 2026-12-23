@@ -64,6 +64,14 @@
 .nt-marks a:hover,.nt-marks .nt-selected{background:var(--soft);border-color:var(--green)}
 .nt p{font-size:13px;color:var(--muted);margin:6px 0}
 @media(max-width:650px){.nt dl>div{grid-template-columns:1fr;gap:4px;padding:14px 16px}.nt-marks a{width:100%}}
+/* Nội 2 · mục tiêu đợt 21/12/2026 – 29/01/2027 */
+.lx-row a:is([href="#khoa/tim/huyet-khoi"],[href="#khoa/tim/rung-nhi"],[href="#khoa/tim/lipid"],
+ [href="#khoa/ho-hap/suy-ho-hap"],[href="#khoa/ho-hap/ho-ra-mau"],[href="#khoa/tieu-hoa/viem-gan"]){
+ --review-label:"Ôn lại";--review-bg:#ffebcd;--review-ink:#813f07
+}
+.lx-row a[href="#khoa/tim/ecg"]{--review-label:"Nền tảng";--review-bg:#e2edff;--review-ink:#234e89}
+.lx-row a .lx-num{background:var(--review-bg,var(--soft));color:var(--review-ink,var(--accent))}
+.lx-row a b::after{content:var(--review-label,none);display:inline-block;vertical-align:middle;margin:2px 0 2px 7px;padding:2px 7px;line-height:1.5;font-size:12px;white-space:nowrap;border-radius:7px;background:var(--review-bg);color:var(--review-ink)}
 </style><script defer src="./bp.js?v=2"></script>
 <script defer src="./suy-tim.js?v=1"></script>
 <script defer src="./tim-practice.js?v=1"></script>
