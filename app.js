@@ -210,7 +210,8 @@ if(noi2&&!state.noi2Plan){
 }
 function giftBalance(){return state.gifts.earned-spent(state.gifts)}
 // The existing ranking uses raw bows. Titles and shrine use total merit.
-function totalMerit(){return state.merit+giftMerit()}
+function clinicalMerit(){return window.timCases?.count(state.timCases)||0}
+function totalMerit(){return state.merit+giftMerit()+clinicalMerit()}
 function scoreAnswer(right){
  const b=state.gifts;
  b.run=right?b.run+1:0;
@@ -247,7 +248,7 @@ function shop(){
    <small class="gift-need">${giftBalance()>=g.price?"Đủ điểm":"Thiếu "+(g.price-giftBalance())+" điểm"}</small></button>`).join("")}</div>
   <div class="gift-total" id="gift-summary" role="status">${offerHint()}</div>
   <div class="gift-buttons"><a class="secondary" href="${noi2?"#khoa/tim":"#study"}">Ôn tập</a><button type="button" class="btn" id="gift-submit" data-gift="submit" disabled>Dâng lễ</button></div>
-  <p class="gift-history" id="gift-history">${fmt(state.merit)} lần lạy + ${fmt(giftMerit())} công đức cúng dường = ${fmt(totalMerit())} công đức</p>
+  <p class="gift-history" id="gift-history">${fmt(state.merit)} lần lạy + ${fmt(giftMerit())} công đức cúng dường + ${clinicalMerit()} từ ca Tim mạch = ${fmt(totalMerit())} công đức</p>
  </dialog>`;
 }
 let basket=new Set();
@@ -271,7 +272,7 @@ function giftAction(op){
    `−${pay} điểm · +${sum("merit")} công đức · Còn ${fmt(remaining)} điểm`:
    offerHint();
  }
- if(op==="open"){basket.clear();update();document.getElementById("gift-history").textContent=fmt(state.merit)+" lần lạy + "+fmt(giftMerit())+" công đức cúng dường = "+fmt(totalMerit())+" công đức";modal.showModal();return}
+ if(op==="open"){basket.clear();update();document.getElementById("gift-history").textContent=fmt(state.merit)+" lần lạy + "+fmt(giftMerit())+" công đức cúng dường + "+clinicalMerit()+" từ ca Tim mạch = "+fmt(totalMerit())+" công đức";modal.showModal();return}
  if(!modal.open)return;
  if(op==="close"){modal.close();return}
  if(op==="submit"){
@@ -1185,8 +1186,19 @@ function route(scroll=true){
  }else if(noi2&&page==="khoa"&&Object.hasOwn(departments,param)){
   const [,,slug,part]=location.hash.split("/");
   const row=lectureList[param].find(x=>x[0]===slug);
-  root.innerHTML=row?lecturePage(param,row,part):departmentPage(param);
-  title=row?row[1]+" · "+departments[param]:departments[param];
+  if(param==='tim'&&slug==='ca'&&window.timCases){
+   window.timCases.open(root,part,state.timCases,(progress,right)=>{
+    state.timCases=progress;
+    if(typeof right==='boolean')scoreAnswer(right);
+    save();
+   },toast);
+   title='Thực hành lâm sàng · Tim mạch';
+  }else{
+   root.innerHTML=row?lecturePage(param,row,part):departmentPage(param);
+   title=row?row[1]+" · "+departments[param]:departments[param];
+   if(param==='tim'&&!row&&window.timCases)root.querySelector('.lx-list').insertAdjacentHTML('beforebegin',window.timCases.entry(state.timCases));
+  }
+
  }else if(page==="atlas"){
   window.openAtlas(root,param);title="Nhận diện ảnh và 3D";
  }else if(page==="quiz" && numbered.some(l=>l.id===param)){
@@ -1306,7 +1318,7 @@ function cleanProgress(p){
  const rewards={};
  for(const id of ids)if(s.rewards?.["l:"+id]===true)rewards["l:"+id]=true;
  for(const item of bank.values())if(s.rewards?.[item.credit]===true)rewards[item.credit]=true;
- return {version:1,study:{bankVersion,ecgStudy:ecgClean(s.ecgStudy),previousPass:marked(s.previousPass),gifts:cleanGifts(s.gifts),training:lab.clean(s.training,{quizProgress}),rewards,merit:count(s.merit),today:count(s.today),date:dates(s.date),prayerCredits:count(s.prayerCredits),earnedTotal:count(s.earnedTotal),earnedDay,done:picks(s.done),saved:picks(s.saved),oral,quizProgress,last:ids.has(s.last)?s.last:""},path:{read:marked(r.read),solved:marked(r.solved),last:ids.has(r.last)?r.last:""}};
+ return {version:1,study:{bankVersion,timCases:window.timCases?.clean(s.timCases)??s.timCases,ecgStudy:ecgClean(s.ecgStudy),previousPass:marked(s.previousPass),gifts:cleanGifts(s.gifts),training:lab.clean(s.training,{quizProgress}),rewards,merit:count(s.merit),today:count(s.today),date:dates(s.date),prayerCredits:count(s.prayerCredits),earnedTotal:count(s.earnedTotal),earnedDay,done:picks(s.done),saved:picks(s.saved),oral,quizProgress,last:ids.has(s.last)?s.last:""},path:{read:marked(r.read),solved:marked(r.solved),last:ids.has(r.last)?r.last:""}};
 }
 if(window.setupNhiAccount){
  let applying=false;
@@ -1330,4 +1342,5 @@ if(window.setupNhiAccount){
 
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=noi2-3").catch(()=>{});
 })();
+
 
